@@ -149,7 +149,7 @@ export function ServiceDetailPage() {
               <span className="absolute -left-3 top-4 bottom-4 z-10 w-2.5 hazard" aria-hidden="true" />
               <div className="overflow-hidden border border-steel-3">
                 <img
-                  src={siteMedia[`services.${service.slug}`] || service.imageUrl}
+                  src={service.slug === "spare-parts" ? "/images/11-spare-parts.png" : siteMedia[`services.${service.slug}`] || service.imageUrl}
                   alt={service.name}
                   loading="lazy"
                   className="aspect-[4/3] w-full object-cover"
