@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { business, telHref } from "../lib/business";
 import { waHref, waProductMessage, waRentalMessage } from "../lib/whatsapp";
 import { usePageMeta, siteTitle } from "../lib/seo";
-import { fetchProducts, fetchProductBySlug } from "../lib/data/products";
+import { fetchProducts, fetchProductBySlug, fetchProductsByBrand } from "../lib/data/products";
 import { fetchBrands, fetchBrand, getBrandLogoUrl } from "../lib/data/brands";
 import { fetchRentalItems } from "../lib/data/rental";
 import { categories } from "../lib/data/categories";
@@ -81,6 +81,7 @@ export default function ArabicPages() {
   const [product,setProduct] = useState<Product | undefined>();
   const [brands,setBrands] = useState<Brand[]>([]);
   const [brand,setBrand] = useState<Brand | undefined>();
+  const [brandProducts,setBrandProducts] = useState<Product[]>([]);
   const [rentals,setRentals] = useState<RentalItem[]>([]);
   const [loading,setLoading] = useState(false);
   const [search,setSearch] = useState("");
@@ -98,7 +99,7 @@ export default function ArabicPages() {
   useEffect(()=>{
     let live=true; setLoading(true);
     const task = section==="products" ? (isProductDetail ? fetchProductBySlug(slug).then((p)=>{if(live)setProduct(p);}) : fetchProducts().then((v)=>{if(live)setProducts(v);}))
-      : section==="brands" ? (isBrandDetail ? fetchBrand(slug).then((v)=>{if(live)setBrand(v);}) : fetchBrands().then((v)=>{if(live)setBrands(v);}))
+      : section==="brands" ? (isBrandDetail ? fetchBrand(slug).then((v)=>{if(live){setBrand(v);if(v)fetchProductsByBrand(v.slug).then((rows)=>live&&setBrandProducts(rows));}}) : fetchBrands().then((v)=>{if(live)setBrands(v);}))
       : section==="rental" ? fetchRentalItems().then((v)=>{if(live)setRentals(v);})
       : Promise.resolve();
     Promise.resolve(task).finally(()=>{if(live)setLoading(false);});
@@ -120,7 +121,7 @@ export default function ArabicPages() {
       ? `تفاصيل ${productFacts} من الصفوة للتجارة في نزوى، سلطنة عُمان. تواصل معنا لتأكيد السعر والتوفر وطلب عرض سعر.`.replace(/\\s+/g," ").trim().slice(0,300)
       : section === "contact"
         ? "تواصل مع الصفوة للتجارة في نزوى، محافظة الداخلية، سلطنة عُمان عبر الهاتف أو واتساب لاستفسارات المنتجات والتأجير والإصلاح وطلب عروض الأسعار."
-        : isProductDetail && slug === "makita-makita-router-bit-reversible-glue-joint-bit-straight-profile-d-48913" ? "لقمة راوتر ماكيتا D-48913 ذات وصلة مستقيمة، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تواصل معنا لتأكيد التوافق والمواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
+        : isProductDetail && slug === "makita-makita-router-bit-reversible-glue-joint-bit-straight-profile-d-48913" ? "لقمة راوتر ماكيتا D-48913 ذات وصلة مستقيمة، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تواصل معنا لتأكيد التوافق والمواصفات والتوفر." : isBrandDetail && brand ? `منتجات ${brand.name} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.` : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
     const path = location.pathname.replace(/\/$/,"") || "/ar";
     return {title,description,path};
   },[section,isProductDetail,product,isBrandDetail,brand,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
@@ -153,7 +154,7 @@ export default function ArabicPages() {
   </Page>;
 
   if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><img src={getBrandLogoUrl(b.logoPath)} alt={b.name} className="h-14 w-20 object-contain"/><span className="font-display text-xl font-semibold">{b.name}</span></Link>)}</div></Page>;
-  if(isBrandDetail) return <Page title={brand?.name || "العلامة التجارية"} lead={brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-5"><p className="leading-8 text-smoke">{brandAbout}</p><Link to={`/ar/products/?brand=${encodeURIComponent(brand.name)}`} className="inline-block bg-safety px-5 py-3 font-semibold text-white">عرض المنتجات</Link></div>}</Page>;
+  if(isBrandDetail) return <Page title={brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? "منتجات " + brand.name + " المدرجة في كتالوج الصفوة للتجارة." : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7"><p className="leading-8 text-smoke">{brand.about || brandAbout}</p><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">المنتجات المدرجة · {brandProducts.length}</h2><Link to={\`/ar/products/?brand=\${encodeURIComponent(brand.name)}\`} className="inline-block bg-safety px-5 py-3 font-semibold text-white">عرض جميع المنتجات</Link></div>{brandProducts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{brandProducts.slice(0,12).map((p)=><ProductTile key={p.slug} p={p}/>)}</div> : <p className="text-smoke">لا توجد منتجات منشورة لهذه العلامة التجارية حالياً. تواصل معنا للاستفسار عن الطراز المطلوب.</p>}</div>}</Page>;
 
   if(section==="rental") return <Page title="تأجير المعدات والآليات" lead="خيارات تأجير المعدات للمشاريع والمواقع والورش. يتم تأكيد تفاصيل المعدة ومدة التأجير والسعر قبل الاتفاق.">
     {loading?<p>جارٍ تحميل المعدات...</p>:<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rentals.map(r=><RentalTile key={r.id} r={r}/>)}</div>}
