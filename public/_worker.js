@@ -68,6 +68,13 @@ const ROUTES = {
   }
 };
 
+// Ensure both language versions receive a server-rendered self-canonical and
+// reciprocal hreflang links, even when only one locale was in the GSC report.
+for (const route of Object.values(ROUTES)) {
+  if (!ROUTES[route.en]) ROUTES[route.en] = route;
+  if (!ROUTES[route.ar]) ROUTES[route.ar] = route;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
