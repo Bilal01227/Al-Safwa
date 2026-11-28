@@ -203,7 +203,12 @@ for (const [route, details] of pages) {
   }
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(title) + "</title>");
-  html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?\s*>/i, '<link rel="canonical" href="' + canonical + '" />');
+  const canonicalTag = '<link rel="canonical" href="' + canonical + '" />';
+  if (/<link\\s+rel="canonical"\\s+href="[^"]*"\\s*\\/?\\s*>/i.test(html)) {
+    html = html.replace(/<link\\s+rel="canonical"\\s+href="[^"]*"\\s*\\/?\\s*>/i, canonicalTag);
+  } else {
+    html = html.replace("</head>", canonicalTag + "</head>");
+  }
   html = replaceMeta(html, "description", description);
   html = replaceMeta(html, "og:title", title, "property");
   html = replaceMeta(html, "og:description", description, "property");
