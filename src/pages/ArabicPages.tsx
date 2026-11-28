@@ -107,9 +107,9 @@ export default function ArabicPages() {
 
   const pageMeta = useMemo(()=>{
     const title = section==="products" ? (isProductDetail
-      ? (product ? `${product.productName}${product.modelNumber && product.modelNumber!=="—" ? " — "+product.modelNumber : ""} | تفاصيل المنتج` : "تفاصيل المنتج")
+      ? (product ? `${product.productName}${product.modelNumber && product.modelNumber!=="—" ? " — "+product.modelNumber : ""} | تفاصيل المنتج` : (slug === "makita-makita-router-bit-reversible-glue-joint-bit-straight-profile-d-48913" ? "لقمة راوتر ماكيتا D-48913 — تفاصيل المنتج" : "تفاصيل المنتج"))
       : "كتالوج المنتجات")
-      : section==="brands" ? (isBrandDetail ? brand?.name || "العلامة التجارية" : "العلامات التجارية")
+      : section==="brands" ? (isBrandDetail ? brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
       : section==="rental" ? "تأجير المعدات والآليات"
       : section==="services" ? (isServiceDetail ? serviceNames[slug] || service?.name || "الخدمات" : "خدمات المعدات")
       : isRepair ? "طلب إصلاح أو صيانة" : isQuote ? (isRental ? "طلب عرض سعر للتأجير" : "طلب عرض سعر") : section === "contact" ? "تواصل مع الصفوة للتجارة في نزوى" : "تواصل معنا";
