@@ -120,7 +120,7 @@ export default function ArabicPages() {
       ? `تفاصيل ${productFacts} من الصفوة للتجارة في نزوى، سلطنة عُمان. تواصل معنا لتأكيد السعر والتوفر وطلب عرض سعر.`.replace(/\\s+/g," ").trim().slice(0,300)
       : section === "contact"
         ? "تواصل مع الصفوة للتجارة في نزوى، محافظة الداخلية، سلطنة عُمان عبر الهاتف أو واتساب لاستفسارات المنتجات والتأجير والإصلاح وطلب عروض الأسعار."
-        : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
+        : isProductDetail && slug === "makita-makita-router-bit-reversible-glue-joint-bit-straight-profile-d-48913" ? "لقمة راوتر ماكيتا D-48913 ذات وصلة مستقيمة، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تواصل معنا لتأكيد التوافق والمواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
     const path = location.pathname.replace(/\/$/,"") || "/ar";
     return {title,description,path};
   },[section,isProductDetail,product,isBrandDetail,brand,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
