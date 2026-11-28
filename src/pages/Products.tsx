@@ -303,13 +303,13 @@ export function ProductDetailPage() {
 
   const fallbackMeta = slug ? productSeoFallbacks[slug] : undefined;
   const productTitle = product
-    ? \`\${product.brand} \${product.productName}\${product.modelNumber && product.modelNumber !== "—" ? \` (\${product.modelNumber})\` : ""}\`
+    ? `${product.brand} ${product.productName}${product.modelNumber && product.modelNumber !== "—" ? ` (${product.modelNumber})` : ""}`
     : fallbackMeta?.title || "Product";
   usePageMeta({
     title: siteTitle(productTitle),
     description: product
-      ? \`\${product.shortDescription || product.description || product.productName} \${product.brand}\${product.modelNumber && product.modelNumber !== "—" ? \` (\${product.modelNumber})\` : ""} — supplied by \${business.name} in Oman. Request an OMR quotation on WhatsApp.\`.replace(/\\s+/g, " ").trim().slice(0, 300)
-      : fallbackMeta?.description || \`Product details from \${business.name}, Oman.\`,
+      ? `${product.shortDescription || product.description || product.productName} ${product.brand}${product.modelNumber && product.modelNumber !== "—" ? ` (${product.modelNumber})` : ""} — supplied by ${business.name} in Oman. Request an OMR quotation on WhatsApp.`.replace(/\s+/g, " ").trim().slice(0, 300)
+      : fallbackMeta?.description || `Product details from ${business.name}, Oman.`,
     path: `/products/${slug ?? ""}`,
     image: product?.imageUrl || undefined,
     type: "product",
@@ -370,7 +370,7 @@ export function ProductDetailPage() {
   }
 
   const p = product;
-  const displayName = p.productName.toLowerCase().startsWith(p.brand.toLowerCase()) ? p.productName : \`\${p.brand} \${p.productName}\`;
+  const displayName = p.productName.toLowerCase().startsWith(p.brand.toLowerCase()) ? p.productName : `${p.brand} ${p.productName}`;
   const specificationEntries = Object.entries(p.specifications || {});
   const showPrice = p.verified && p.price !== null;
 
