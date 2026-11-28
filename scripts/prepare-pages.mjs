@@ -204,8 +204,8 @@ for (const [route, details] of pages) {
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(title) + "</title>");
   const canonicalTag = '<link rel="canonical" href="' + canonical + '" />';
-  if (/<link\\s+rel="canonical"\\s+href="[^"]*"\\s*\\/?\\s*>/i.test(html)) {
-    html = html.replace(/<link\\s+rel="canonical"\\s+href="[^"]*"\\s*\\/?\\s*>/i, canonicalTag);
+  if (/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?\s*>/i.test(html)) {
+    html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?\s*>/i, canonicalTag);
   } else {
     html = html.replace("</head>", canonicalTag + "</head>");
   }
