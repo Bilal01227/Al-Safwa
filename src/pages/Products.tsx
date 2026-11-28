@@ -270,6 +270,18 @@ export function ProductsPage() {
 }
 
 /* ── Product detail page ───────────────────────────────────────── */
+const productSeoFallbacks: Record<string, { title: string; description: string }> = {
+  "chicago-pneumatic-screwdrivers-cp2612": { title: "Chicago Pneumatic CP2612 Screwdrivers", description: "Chicago Pneumatic CP2612 screwdriver product listing from Al Safwa Trading in Oman. Contact us to confirm technical specifications, availability and quotation." },
+  "makita-makita-router-bit-reversible-glue-joint-bit-straight-profile-d-48913": { title: "Makita D-48913 Reversible Glue Joint Router Bit", description: "Makita D-48913 reversible glue joint router bit with straight profile, listed by Al Safwa Trading in Oman. Confirm fitment, specifications and availability before ordering." },
+  "makita-cordless-percussion-driver-drill-dhp484": { title: "Makita DHP484 Cordless Percussion Driver Drill", description: "Makita DHP484 cordless percussion driver drill listed by Al Safwa Trading in Oman. Contact us for model-specific specifications, battery compatibility and availability." },
+  "makita-80v-40v-40v-max-vc003gl": { title: "Makita VC003GL 40Vmax Cordless Vacuum Cleaner", description: "Makita VC003GL 40Vmax wet and dry cordless vacuum cleaner listed by Al Safwa Trading in Oman. Contact us to confirm configuration and availability." },
+  "makita-makita-router-bit-v-groove-bit-d-68177": { title: "Makita D-68177 V-Groove Router Bit", description: "Makita D-68177 V-groove router bit listed by Al Safwa Trading in Oman. Contact us to confirm the profile, compatibility and availability." },
+  "makita-cordless-finishing-sander-dbo380": { title: "Makita DBO380 Cordless Finishing Sander", description: "Makita DBO380 cordless finishing sander listed by Al Safwa Trading in Oman. Contact us for model specifications, battery compatibility and quotation." },
+  "chicago-pneumatic-percussive-tools-cp7165k": { title: "Chicago Pneumatic CP7165K Percussive Tool", description: "Chicago Pneumatic CP7165K percussive tool listed by Al Safwa Trading in Oman. Contact our team to confirm the tool configuration, specifications and availability." },
+  "makita-cordless-angle-grinder-dga452": { title: "Makita DGA452 Cordless Angle Grinder", description: "Makita DGA452 cordless angle grinder listed by Al Safwa Trading in Oman. Contact us to confirm disc compatibility, battery platform and availability." },
+  "chicago-pneumatic-angle-grinders-cp3450-12aa5": { title: "Chicago Pneumatic CP3450-12AA5 Angle Grinder", description: "Chicago Pneumatic CP3450-12AA5 angle grinder listed by Al Safwa Trading in Oman. Contact us for specifications, accessory compatibility and availability." },
+  "makita-4100nh-marble-cutter": { title: "Makita 4100NH Marble Cutter", description: "Makita 4100NH marble cutter listed by Al Safwa Trading in Oman for tile and stone cutting applications. Contact us to confirm the exact specification and availability." }
+};
 export function ProductDetailPage() {
   const { slug } = useParams();
   const [product, setProduct] = useState<Product | null | undefined>(null);
@@ -289,11 +301,15 @@ export function ProductDetailPage() {
     };
   }, [slug]);
 
+  const fallbackMeta = slug ? productSeoFallbacks[slug] : undefined;
+  const productTitle = product
+    ? \`\${product.brand} \${product.productName}\${product.modelNumber && product.modelNumber !== "—" ? \` (\${product.modelNumber})\` : ""}\`
+    : fallbackMeta?.title || "Product";
   usePageMeta({
-    title: siteTitle(product ? product.productName : "Product"),
+    title: siteTitle(productTitle),
     description: product
-      ? `${product.shortDescription || product.description || product.productName} ${product.brand}${product.modelNumber && product.modelNumber !== "—" ? ` (${product.modelNumber})` : ""} — supplied by ${business.name} in Oman. Request an OMR quotation on WhatsApp.`.replace(/\s+/g, " ").trim().slice(0, 300)
-      : `Product details from ${business.name}, Oman.`,
+      ? \`\${product.shortDescription || product.description || product.productName} \${product.brand}\${product.modelNumber && product.modelNumber !== "—" ? \` (\${product.modelNumber})\` : ""} — supplied by \${business.name} in Oman. Request an OMR quotation on WhatsApp.\`.replace(/\\s+/g, " ").trim().slice(0, 300)
+      : fallbackMeta?.description || \`Product details from \${business.name}, Oman.\`,
     path: `/products/${slug ?? ""}`,
     image: product?.imageUrl || undefined,
     type: "product",
@@ -354,6 +370,7 @@ export function ProductDetailPage() {
   }
 
   const p = product;
+  const displayName = p.productName.toLowerCase().startsWith(p.brand.toLowerCase()) ? p.productName : \`\${p.brand} \${p.productName}\`;
   const specificationEntries = Object.entries(p.specifications || {});
   const showPrice = p.verified && p.price !== null;
 
@@ -398,7 +415,7 @@ export function ProductDetailPage() {
                   </span>
                 </div>
                 <h1 className="mt-3 font-display text-4xl font-semibold uppercase leading-[0.98] md:text-5xl">
-                  {p.productName}
+                  {displayName}
                 </h1>
                 <div className="mt-4 flex flex-wrap items-center gap-4">
                   {p.modelNumber && p.modelNumber !== "—" && (
