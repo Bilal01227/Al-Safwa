@@ -42,7 +42,7 @@ export default function ContactPage() {
       <section className="grid-light bg-paper py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {cards.map((c, i) => (
+            {cards.map((c) => (
               <div key={c.label}>
                 <div className="card-hard flex h-full flex-col p-6">
                   <div className="flex items-center justify-between">
@@ -79,9 +79,9 @@ export default function ContactPage() {
                 Shop location: RGVW+9WM, Nizwa, Sinaya, Al Dakhiliyah Governorate, Oman.
               </p>
             </div>
-          </Reveal>
+          </div>
 
-          <Reveal>
+          <div>
             <div className="mt-12 flex flex-wrap items-center justify-between gap-6 bg-ink p-6 md:p-8">
               <div>
                 <h2 className="font-display text-3xl font-semibold uppercase text-paper">Start with a quote request</h2>
@@ -93,7 +93,7 @@ export default function ContactPage() {
                 <CTAButton href={telHref} variant="outlineLight"><IcPhone /> Call</CTAButton>
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
     </>
