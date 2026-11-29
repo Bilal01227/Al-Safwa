@@ -16,15 +16,15 @@ export const business = {
 
   email: "",
 
-  // Exact locality and pin from the confirmed Google Maps listing.
+  // Exact shop pin supplied in DMS: 22°50'36.5\"N, 57°32'41.0\"E.\n  // Decimal coordinates: 22.8434722222, 57.5447222222.
   addressLine1: "RGVW+9WM, Nizwa, Sinaya",
   addressLine2: "Al Dakhiliyah Governorate, Sultanate of Oman",
 
   // Published Google Maps hours: daytime split shifts, with a short Friday morning session.
   hours: "Sun–Wed & Sat: 7:00 AM–1:00 PM and 3:30 PM–8:00 PM · Thu: 7:00 AM–1:00 PM and 1:30 PM–8:00 PM · Fri: 8:30 AM–11:00 AM",
 
-  googleMapsEmbedUrl: "https://www.google.com/maps?q=22.843471522989287,57.54471937476527&z=17&output=embed",
-  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=22.843471522989287%2C57.54471937476527",
+  googleMapsEmbedUrl: "https://www.google.com/maps?q=22.8434722222%2C57.5447222222&z=19&output=embed",
+  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=22.8434722222%2C57.5447222222",
 
   registration: "",
   placeholdersPending: false,
