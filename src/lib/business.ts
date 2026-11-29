@@ -23,8 +23,8 @@ export const business = {
   // Published Google Maps hours: daytime split shifts, with a short Friday morning session.
   hours: "Sun–Wed & Sat: 7:00 AM–1:00 PM and 3:30 PM–8:00 PM · Thu: 7:00 AM–1:00 PM and 1:30 PM–8:00 PM · Fri: 8:30 AM–11:00 AM",
 
-  googleMapsEmbedUrl: "https://www.google.com/maps?output=embed&q=place_id%3AChIJJ2Frsf77jj4RyRewZBd2WIY",
-  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=place_id%3AChIJJ2Frsf77jj4RyRewZBd2WIY",
+  googleMapsEmbedUrl: "https://www.google.com/maps?output=embed&q=RGVW%2B9WM%2C%20Nizwa%2C%20Sinaya%2C%20Al%20Dakhiliyah%20Governorate%2C%20Oman",
+  googleMapsUrl: "https://maps.app.goo.gl/Kio6JfHHFFtjPV1w9",
 
   registration: "",
   placeholdersPending: false,
