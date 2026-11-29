@@ -1,7 +1,7 @@
 import { business, telHref, mailHref } from "../lib/business";
 import { waHref, waGeneralMessage } from "../lib/whatsapp";
 import { usePageMeta, siteTitle } from "../lib/seo";
-import { CTAButton, PageHeader, Reveal } from "../components/kit";
+import { CTAButton, PageHeader } from "../components/kit";
 import { IcPhone, IcWhatsApp, IcMail, IcPin, IcClock, IcArrowUpRight } from "../components/icons";
 import type { ReactNode } from "react";
 
@@ -43,7 +43,7 @@ export default function ContactPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((c, i) => (
-              <Reveal key={c.label} delay={(i % 3) * 80}>
+              <div key={c.label}>
                 <div className="card-hard flex h-full flex-col p-6">
                   <div className="flex items-center justify-between">
                     <span className="grid h-11 w-11 place-items-center bg-ink text-safety">{c.icon}</span>
@@ -62,11 +62,11 @@ export default function ContactPage() {
                   )}
                   {c.sub && <p className="mt-1.5 text-sm text-smoke">{c.sub}</p>}
                 </div>
-              </Reveal>
+              </div>
             ))}
           </div>
 
-          <Reveal>
+          <div>
             <div className="mt-12 border border-ink/15 bg-card p-2">
               <iframe
                 src={business.googleMapsEmbedUrl}
