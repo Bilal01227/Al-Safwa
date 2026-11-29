@@ -313,11 +313,27 @@ export function ProductDetailPage() {
     path: `/products/${slug ?? ""}`,
     image: product?.imageUrl || undefined,
     type: "product",
-    // Quote-only products have no public price or genuine review data.
-    // Keep breadcrumb markup, but omit Product rich-result markup until valid
-    // Offer or review information is available.
+    // Publish factual Product entity data without inventing price, availability,
+    // aggregate rating or review signals. The breadcrumb remains a separate node.
     jsonLd: product
       ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: productTitle,
+            description: `${product.shortDescription || product.description || product.productName} Supplied by ${business.name} in Oman.`.replace(/\\s+/g, " ").trim().slice(0, 500),
+            image: product.imageUrl ? [product.imageUrl] : undefined,
+            url: `https://alsafwaoman.com/products/${slug}/`,
+            brand: { "@type": "Brand", name: product.brand },
+            manufacturer: { "@type": "Organization", name: product.brand },
+            model: product.modelNumber && product.modelNumber !== "—" ? product.modelNumber : undefined,
+            category: categories.find((item) => item.slug === product.category)?.name || product.category,
+            additionalProperty: Object.entries(product.specifications || {}).map(([name, value]) => ({
+              "@type": "PropertyValue",
+              name,
+              value: String(value),
+            })),
+          },
           {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
