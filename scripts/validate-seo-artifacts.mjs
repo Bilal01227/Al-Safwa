@@ -30,13 +30,25 @@ for (const url of urls) {
   if (parsed.pathname.startsWith("/ar/") && !/<html lang="ar-OM" dir="rtl">/i.test(html)) {
     throw new Error("Arabic route missing Arabic language and RTL attributes: " + url);
   }
-  if (/^\\/(?:ar\\/)?products\\/[^/]+\\/$/.test(parsed.pathname)) {
-    if (!html.includes('id="static-product-content"')) {
+  const pathParts = parsed.pathname.split("/").filter(Boolean);
+  const isEnglishProductDetail = pathParts.length === 2 && pathParts[0] === "products";
+  const isArabicProductDetail = pathParts.length === 3 && pathParts[0] === "ar" && pathParts[1] === "products";
+  if (isEnglishProductDetail || isArabicProductDetail) {
+    const marker = html.indexOf('id="static-product-content"');
+    if (marker < 0) {
       throw new Error("Product route is missing pre-rendered product content: " + url);
     }
-    const heading = html.match(/<main id="static-product-content"[^>]*>[\\s\\S]*?<h1>([\\s\\S]*?)<\\/h1>/i)?.[1] || "";
-    if (!heading.trim()) throw new Error("Product route is missing its pre-rendered H1: " + url);
-    if (parsed.pathname.startsWith("/ar/products/") && !/[\\u0600-\\u06FF]/.test(heading)) {
+    const headingStart = html.indexOf("<h1>", marker);
+    const headingEnd = html.indexOf("</h1>", headingStart);
+    const heading = headingStart >= 0 && headingEnd > headingStart
+      ? html.slice(headingStart + 4, headingEnd).trim()
+      : "";
+    if (!heading) throw new Error("Product route is missing its pre-rendered H1: " + url);
+    const containsArabic = Array.from(heading).some((character) => {
+      const point = character.codePointAt(0) || 0;
+      return point >= 0x0600 && point <= 0x06FF;
+    });
+    if (isArabicProductDetail && !containsArabic) {
       throw new Error("Arabic product route has no Arabic-language H1: " + url);
     }
   }
