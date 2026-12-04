@@ -211,8 +211,79 @@ export async function fetchProducts(): Promise<Product[]> {
 }
 
 export async function fetchProductBySlug(slug: string): Promise<Product | undefined> {
-  const all = await fetchProducts();
-  return all.find((p) => p.slug === slug);
+  // Product detail routes must make a small, exact lookup. Fetching the entire
+  // catalogue and every product image for a single URL can time out in crawlers.
+  const { data: x, error } = await supabase
+    .from("products")
+    .select("id,name,slug,brand_id,category_id,subcategory_id,model_number,short_description,full_description,specifications,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active")
+    .eq("slug", slug)
+    .eq("active", true)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Product detail lookup failed:", slug, error);
+    throw error;
+  }
+  if (!x) return undefined;
+
+  const [brandResult, categoryResult, subcategoryResult, imageResult] = await Promise.all([
+    supabase.from("brands").select("id,name,slug").eq("id", x.brand_id || "00000000-0000-0000-0000-000000000000").maybeSingle(),
+    supabase.from("categories").select("id,name,slug,image_path,parent_id").eq("id", x.category_id || "00000000-0000-0000-0000-000000000000").maybeSingle(),
+    supabase.from("categories").select("id,name,slug").eq("id", x.subcategory_id || "00000000-0000-0000-0000-000000000000").maybeSingle(),
+    supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").eq("product_id", x.id).order("sort_order"),
+  ]);
+
+  const brand = brandResult.error ? null : brandResult.data as Ref | null;
+  const category = (categoryResult.error ? null : categoryResult.data) as (Ref & { parent_id?: string | null }) | null;
+  const subcategory = subcategoryResult.error ? null : subcategoryResult.data as Ref | null;
+  const image = imageResult.error
+    ? undefined
+    : (imageResult.data || []).sort((a, z) => Number(z.is_primary) - Number(a.is_primary) || a.sort_order - z.sort_order)[0];
+
+  let parentCategory: Ref | null = null;
+  if (category?.parent_id) {
+    const parentResult = await supabase.from("categories").select("id,name,slug").eq("id", category.parent_id).maybeSingle();
+    if (!parentResult.error) parentCategory = parentResult.data as Ref | null;
+  }
+
+  const primaryCategory = parentCategory || category;
+  const categoryImage = category?.image_path
+    ? supabase.storage.from("category-images").getPublicUrl(category.image_path).data.publicUrl
+    : null;
+  const fallbackImageUrl =
+    categoryFallbackImages[primaryCategory?.slug || ""] ||
+    categoryFallbackImages[category?.slug || ""] ||
+    "/images/16-rental-equipment.png";
+  const imageUrl = image
+    ? ((image.storage_path.startsWith("https://") || image.storage_path.startsWith("http://"))
+      ? image.storage_path
+      : supabase.storage.from("product-images").getPublicUrl(image.storage_path).data.publicUrl)
+    : categoryImage || fallbackImageUrl;
+
+  return {
+    slug: x.slug,
+    productName: x.name,
+    brand: brand?.name || "Al Safwa",
+    brandSlug: brand?.slug || "al-safwa",
+    modelNumber: x.model_number || "—",
+    category: primaryCategory?.slug || "industrial-equipment",
+    subcategory: subcategory?.name || category?.name || "Industrial Equipment",
+    shortDescription: x.short_description || "",
+    description: x.full_description || x.short_description || "",
+    specifications: x.specifications || {},
+    imageUrl,
+    fallbackImageUrl,
+    imageIsCategoryFallback: !image && !categoryImage,
+    sourceUrl: x.source_url || "",
+    sourceCompany: x.source_company || "",
+    availability: x.availability_status,
+    currency: x.currency,
+    price: x.price,
+    priceType: (x.price_type || "request_quote") as Product["priceType"],
+    verified: x.verified,
+    lastVerified: x.last_verified_at,
+    featured: x.featured,
+  };
 }
 
 export async function fetchProductsByBrand(brandSlug: string): Promise<Product[]> {
