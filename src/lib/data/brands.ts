@@ -32,7 +32,11 @@ export async function fetchBrands(): Promise<Brand[]> {
 
 export async function fetchBrand(slug: string): Promise<Brand | undefined> {
   const { data, error } = await supabase.from("brands").select("name,slug,logo_path,description,active,sort_order").eq("slug", slug).eq("active", true).maybeSingle();
-  if (error || !data) return brands.find((b) => b.slug === slug);
+  if (error) {
+    console.error("Brand detail lookup failed:", slug, error);
+    throw error;
+  }
+  if (!data) return brands.find((b) => b.slug === slug);
   return mapLiveBrand(data);
 }
 
