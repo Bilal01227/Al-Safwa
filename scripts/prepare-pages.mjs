@@ -65,20 +65,20 @@ async function fetchProductRecords() {
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if (!base || !key) throw new Error("Supabase credentials are required for product metadata generation.");
   const records = [];
-  for (let offset = 0; ; offset += 1000) {
+  for (let offset = 0; ; offset += 250) {
     const url = new URL(base.replace(/\/$/, "") + "/rest/v1/products");
     url.searchParams.set("select", "id,slug,name,brand_id,category_id,subcategory_id,model_number,short_description,full_description,specifications,price,currency,price_type,availability_status,verified,source_url,source_company");
     url.searchParams.set("active", "eq.true");
-    url.searchParams.set("limit", "1000");
+    url.searchParams.set("limit", "250");
     url.searchParams.set("offset", String(offset));
     const response = await fetch(url, {
       headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/json" },
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(45000),
     });
     if (!response.ok) throw new Error("Product metadata HTTP " + response.status);
     const rows = await response.json();
     records.push(...rows.filter((row) => typeof row.slug === "string" && /^[A-Za-z0-9-]+$/.test(row.slug)));
-    if (rows.length < 1000) break;
+    if (rows.length < 250) break;
   }
   return records;
 }
