@@ -2,14 +2,21 @@
 import { useEffect } from "react";
 import { business } from "./business";
 interface PageMeta { title:string; description:string; path:string; image?:string; type?:"website"|"article"|"product"; keywords?:string[]; jsonLd?:Record<string,unknown>|Record<string,unknown>[]; indexable?:boolean; }
+const SITE_ORIGIN = "https://alsafwaoman.com";
+const normalizePath = (value: string): string => {
+  const clean = (value || "/").split(/[?#]/, 1)[0] || "/";
+  const rooted = clean.startsWith("/") ? clean : "/" + clean;
+  return rooted === "/" ? "/" : rooted.replace(/\/+$/, "") + "/";
+};
 const upsertMeta=(selector:string,attrs:Record<string,string>,content:string)=>{let node=document.querySelector<HTMLMetaElement>(selector);if(!node){node=document.createElement("meta");Object.entries(attrs).forEach(([key,value])=>node!.setAttribute(key,value));document.head.appendChild(node);}node.content=content;};
 export function usePageMeta({title,description,path,image,type="website",keywords,jsonLd,indexable=true}:PageMeta):void{
 useEffect(()=>{
-const canonicalUrl=window.location.origin+(path==="/" ? "/" : path.replace(/\/$/,"")+"/");
-const isArabic=path==="/ar"||path.startsWith("/ar/");
-const englishPath=isArabic?(path.replace(/^\/ar(?=\/|$)/,"")||"/"):path;
-const arabicPath=isArabic?path:(path==="/" ? "/ar" : "/ar"+path);
-const localizedUrl=(value:string)=>window.location.origin+(value==="/" ? "/" : value.replace(/\/$/,"")+"/");
+const canonicalPath = normalizePath(path);
+const canonicalUrl = SITE_ORIGIN + canonicalPath;
+const isArabic=canonicalPath==="/ar/"||canonicalPath.startsWith("/ar/");
+const englishPath=isArabic?(canonicalPath.replace(/^\/ar(?=\/|$)/,"")||"/"):canonicalPath;
+const arabicPath=isArabic?canonicalPath:(canonicalPath==="/" ? "/ar/" : "/ar"+canonicalPath);
+const localizedUrl=(value:string)=>SITE_ORIGIN+normalizePath(value);
 document.title=title;
 upsertMeta('meta[name="description"]',{name:"description"},description);
 upsertMeta('meta[name="robots"]',{name:"robots"},indexable?"index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1":"noindex,follow");

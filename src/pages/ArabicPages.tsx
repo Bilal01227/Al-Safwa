@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { business, telHref } from "../lib/business";
 import { waHref, waProductMessage, waRentalMessage } from "../lib/whatsapp";
-import { usePageMeta, siteTitle } from "../lib/seo";
+import { usePageMeta } from "../lib/seo";
 import { fetchProducts, fetchProductBySlug, fetchProductsByBrand } from "../lib/data/products";
 import { fetchBrands, fetchBrand, getBrandLogoUrl } from "../lib/data/brands";
 import { fetchRentalItems } from "../lib/data/rental";
@@ -32,10 +32,104 @@ const rentalCategoryNames: Record<string,string> = {
 };
 const brandAbout = "تعرّف على المنتجات المدرجة ضمن كتالوج الصفوة للتجارة. يتم تأكيد السعر والمواصفات والتفاصيل الخاصة بكل طلب قبل إصدار عرض السعر.";
 
+const arabicProductTerms: Array<[RegExp, string]> = [
+  [/diesel generator set/gi, "مجموعة توليد ديزل"],
+  [/industrial generator/gi, "مولد صناعي"],
+  [/generator set/gi, "مجموعة توليد كهرباء"],
+  [/diesel generator/gi, "مولد ديزل"],
+  [/generator/gi, "مولد كهربائي"],
+  [/electric power engine/gi, "محرك لتوليد الطاقة الكهربائية"],
+  [/submersible pump/gi, "مضخة غاطسة"],
+  [/borewell/gi, "مضخة آبار عميقة"],
+  [/water pump/gi, "مضخة مياه"],
+  [/pump/gi, "مضخة"],
+  [/jig saw/gi, "منشار أركت"],
+  [/angle grinder/gi, "جلاخة زاوية"],
+  [/rotary hammer/gi, "مطرقة دورانية"],
+  [/hammer drill/gi, "مثقاب طرقي"],
+  [/impact wrench/gi, "مفتاح ربط بالصدمات"],
+  [/impact driver/gi, "مفك صدمات"],
+  [/electric drill/gi, "مثقاب كهربائي"],
+  [/circular saw/gi, "منشار دائري"],
+  [/mitre saw/gi, "منشار زاوية"],
+  [/chainsaw/gi, "منشار سلسلة"],
+  [/chain saw/gi, "منشار سلسلة"],
+  [/vacuum cleaner/gi, "مكنسة كهربائية"],
+  [/air compressor/gi, "ضاغط هواء"],
+  [/compressor/gi, "ضاغط"],
+  [/welding machine/gi, "آلة لحام"],
+  [/spray gun/gi, "مسدس رش"],
+  [/power tool/gi, "أداة كهربائية"],
+  [/safety helmet/gi, "خوذة سلامة"],
+  [/gloves/gi, "قفازات"],
+  [/cordless/gi, "لاسلكي"],
+];
+const arabicSpecLabels: Record<string, string> = {
+  "model / sku": "رقم الطراز / رمز المنتج",
+  "model": "رقم الطراز",
+  "manufacturer": "الشركة المصنعة",
+  "manufacturer category": "فئة الشركة المصنعة",
+  "manufacturer description": "وصف الشركة المصنعة",
+  "published technical details": "البيانات الفنية المنشورة",
+  "product_family": "فئة المنتج",
+  "source": "المصدر المرجعي",
+  "application": "الاستخدام",
+  "emissions": "الانبعاثات",
+  "gross_mechanical_output_kwm": "القدرة الميكانيكية الإجمالية (kWm)",
+  "typical_electrical_output_kva": "القدرة الكهربائية النموذجية (kVA)",
+  "voltage": "الجهد الكهربائي",
+  "input power": "قدرة الإدخال",
+  "cutting capacity": "سعة القطع",
+  "wood": "الخشب",
+  "steel": "الفولاذ",
+  "no-load speed": "سرعة الدوران دون حمل",
+  "frequency": "التردد",
+  "power": "القدرة",
+};
+function arabicProductName(p: Product): string {
+  let name = String(p.productName || "").trim();
+  const brandPrefix = String(p.brand || "").trim();
+  while (brandPrefix && name.toLowerCase().startsWith(brandPrefix.toLowerCase() + " ")) {
+    name = name.slice(brandPrefix.length).trim();
+  }
+  const original = name;
+  for (const [pattern, replacement] of arabicProductTerms) name = name.replace(pattern, replacement);
+  if (!/[\u0600-\u06FF]/.test(name) || name === original) {
+    name = categoryNames[p.category] || "المعدات والمنتجات الصناعية";
+  }
+  return name + " من " + p.brand;
+}
+function arabicSpecLabel(label: string): string {
+  const key = String(label || "").trim().toLowerCase();
+  return arabicSpecLabels[key] || ("تفصيل فني: " + label);
+}
+function arabicSpecValue(value: string): string {
+  const raw = String(value ?? "").trim();
+  const known: Record<string, string> = {
+    "fuel optimised": "محسن لاستهلاك الوقود",
+    "electric power generation": "توليد الطاقة الكهربائية",
+    "diesel generators": "مولدات ديزل",
+    "industrial stationary generators": "مولدات صناعية ثابتة",
+    "jig saw": "منشار أركت",
+    "wood": "الخشب",
+    "steel": "الفولاذ",
+  };
+  return known[raw.toLowerCase()] || raw;
+}
 function arabicProductDescription(p: Product) {
   const category = categoryNames[p.category] || "المعدات والمنتجات الصناعية";
-  const model = p.modelNumber && p.modelNumber !== "—" ? ` ورقم الطراز ${p.modelNumber}` : "";
-  return `هذا المنتج من علامة ${p.brand}، ${p.productName}${model}، مدرج ضمن فئة ${category} في كتالوج الصفوة للتجارة. راجع اسم المنتج ورقم الطراز لمطابقة العنصر المطلوب قبل تقديم الطلب. يتم تأكيد المواصفات الفنية الدقيقة والتكوين والملحقات والتوافق والتوفر في سلطنة عُمان قبل إصدار عرض السعر. تواصل معنا مع ذكر رقم الطراز والكمية والاستخدام المطلوب للحصول على عرض مناسب.`;
+  const model = p.modelNumber && p.modelNumber !== "—" ? " رقم الطراز " + p.modelNumber : "";
+  const specSummary = Object.entries(p.specifications || {})
+    .filter(([, value]) => String(value ?? "").trim())
+    .slice(0, 5)
+    .map(([label, value]) => arabicSpecLabel(label) + ": " + arabicSpecValue(value))
+    .join("؛ ");
+  const technicalText = specSummary
+    ? " وتشمل البيانات الفنية المتاحة: " + specSummary + "."
+    : " لا توجد مواصفات تفصيلية منشورة في سجل المنتج الحالي؛ اطلب ورقة البيانات الخاصة بالطراز قبل الشراء.";
+  return "يعرض هذا الإدراج " + arabicProductName(p) + " ضمن فئة " + category +
+    " في كتالوج الصفوة للتجارة." + model + "." + technicalText +
+    " يرجى مطابقة رقم الطراز والتكوين والملحقات مع متطلبات الاستخدام. يتم تأكيد المواصفات النهائية والتوفر والسعر في سلطنة عُمان عند طلب عرض السعر.";
 }
 const serviceAbout: Record<string,string> = {
   "equipment-repair":"خدمات فحص وتشخيص وإصلاح المعدات الصناعية، مع تقديم عرض سعر قبل بدء العمل.",
@@ -57,8 +151,8 @@ function Page({title,lead,children}:{title:string;lead:string;children:ReactNode
 function PriceLabel(){return <span className="inline-flex border border-safety/30 px-2 py-1 font-mono text-[10px] font-semibold text-safety">تواصل معنا لمعرفة السعر</span>;}
 function ProductTile({p}:{p:Product}) {
   return <article className="card-hard overflow-hidden">
-    <Link to={`/ar/products/${p.slug}/`} className="block bg-paper-2"><img src={p.imageUrl} alt={p.productName} loading="lazy" className="aspect-[4/3] w-full object-contain" /></Link>
-    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{p.brand}</p><h2 className="font-display text-xl font-semibold uppercase"><Link to={`/ar/products/${p.slug}/`}>{p.productName}</Link></h2><p className="text-sm leading-7 text-smoke">{arabicProductDescription(p)}</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" to={`/ar/request-quote/?product=${encodeURIComponent(p.productName)}`}>اطلب عرض سعر</Link><a className="grid w-11 place-items-center border border-wa text-wa" href={waHref(waProductMessage(p))} target="_blank" rel="noopener noreferrer" aria-label="استفسار عبر واتساب">واتساب</a></div></div>
+    <Link to={`/ar/products/${p.slug}/`} className="block bg-paper-2"><img src={p.imageUrl} alt={arabicProductName(p)} loading="lazy" className="aspect-[4/3] w-full object-contain" /></Link>
+    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{p.brand}</p><h2 className="font-display text-xl font-semibold uppercase"><Link to={`/ar/products/${p.slug}/`}>{arabicProductName(p)}</Link></h2><p className="text-sm leading-7 text-smoke">{arabicProductDescription(p)}</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" to={`/ar/request-quote/?product=${encodeURIComponent(p.productName)}`}>اطلب عرض سعر</Link><a className="grid w-11 place-items-center border border-wa text-wa" href={waHref(waProductMessage(p))} target="_blank" rel="noopener noreferrer" aria-label="استفسار عبر واتساب">واتساب</a></div></div>
   </article>;
 }
 function RentalTile({r}:{r:RentalItem}) {
@@ -108,24 +202,51 @@ export default function ArabicPages() {
 
   const pageMeta = useMemo(()=>{
     const title = section==="products" ? (isProductDetail
-      ? (product ? `${product.productName}${product.modelNumber && product.modelNumber!=="—" ? " — "+product.modelNumber : ""} | تفاصيل المنتج` : (slug === "makita-makita-router-bit-reversible-glue-joint-bit-straight-profile-d-48913" ? "لقمة راوتر ماكيتا D-48913 — تفاصيل المنتج" : "تفاصيل المنتج"))
+      ? (product ? arabicProductName(product) + (product.modelNumber && product.modelNumber!=="—" ? " | رقم الطراز " + product.modelNumber : "") + " | تفاصيل المنتج" : "تفاصيل المنتج")
       : "كتالوج المنتجات")
       : section==="brands" ? (isBrandDetail ? brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
       : section==="rental" ? "تأجير المعدات والآليات"
       : section==="services" ? (isServiceDetail ? serviceNames[slug] || service?.name || "الخدمات" : "خدمات المعدات")
       : isRepair ? "طلب إصلاح أو صيانة" : isQuote ? (isRental ? "طلب عرض سعر للتأجير" : "طلب عرض سعر") : section === "contact" ? "تواصل مع الصفوة للتجارة في نزوى" : "تواصل معنا";
-    const productFacts = product
-      ? `${product.brand} ${product.modelNumber && product.modelNumber!=="—" ? product.modelNumber : ""}. ${product.shortDescription || product.description || ""}`
-      : "";
     const description = isProductDetail && product
-      ? `تفاصيل ${productFacts} من الصفوة للتجارة في نزوى، سلطنة عُمان. تواصل معنا لتأكيد السعر والتوفر وطلب عرض سعر.`.replace(/\\s+/g," ").trim().slice(0,300)
+      ? arabicProductDescription(product).slice(0, 300)
       : section === "contact"
         ? "تواصل مع الصفوة للتجارة في نزوى، محافظة الداخلية، سلطنة عُمان عبر الهاتف أو واتساب لاستفسارات المنتجات والتأجير والإصلاح وطلب عروض الأسعار."
-        : isProductDetail && slug === "makita-makita-router-bit-reversible-glue-joint-bit-straight-profile-d-48913" ? "لقمة راوتر ماكيتا D-48913 ذات وصلة مستقيمة، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تواصل معنا لتأكيد التوافق والمواصفات والتوفر." : isBrandDetail && brand ? `منتجات ${brand.name} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.` : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
+        : isBrandDetail && brand ? `منتجات ${brand.name} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.` : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
     const path = location.pathname.replace(/\/$/,"") || "/ar";
-    return {title,description,path};
+    const jsonLd = isProductDetail && product ? [
+      {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: arabicProductName(product),
+        description: arabicProductDescription(product),
+        image: product.imageUrl ? [product.imageUrl] : undefined,
+        url: "https://alsafwaoman.com/ar/products/" + product.slug + "/",
+        inLanguage: "ar-OM",
+        brand: { "@type": "Brand", name: product.brand },
+        manufacturer: { "@type": "Organization", name: product.brand },
+        model: product.modelNumber && product.modelNumber !== "—" ? product.modelNumber : undefined,
+        category: categoryNames[product.category] || product.category,
+        additionalProperty: Object.entries(product.specifications || {}).map(([name, value]) => ({
+          "@type": "PropertyValue",
+          name: arabicSpecLabel(name),
+          value: arabicSpecValue(value),
+        })),
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: "https://alsafwaoman.com/ar/" },
+          { "@type": "ListItem", position: 2, name: "المنتجات", item: "https://alsafwaoman.com/ar/products/" },
+          { "@type": "ListItem", position: 3, name: arabicProductName(product), item: "https://alsafwaoman.com/ar/products/" + product.slug + "/" },
+        ],
+      },
+    ] : undefined;
+    return {title,description,path,jsonLd};
   },[section,isProductDetail,product,isBrandDetail,brand,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
-  usePageMeta({title:siteTitle(pageMeta.title),description:pageMeta.description,path:pageMeta.path});
+  const filteredArabicCatalogue = section === "products" && !isProductDetail && params.toString().length > 0;
+  usePageMeta({title:pageMeta.title + " | الصفوة للتجارة في عُمان",description:pageMeta.description,path:pageMeta.path,jsonLd:pageMeta.jsonLd,indexable:!filteredArabicCatalogue});
 
   const visibleProducts = products.filter((p)=> (!search || `${p.productName} ${p.brand} ${p.modelNumber}`.toLowerCase().includes(search.toLowerCase())) && (!category || p.category===category) && (!brandFilter || p.brand===brandFilter));
   const setField=(key:string,value:string)=>setForm((current)=>({...current,[key]:value}));
@@ -149,8 +270,26 @@ export default function ArabicPages() {
     {loading ? <p>جارٍ تحميل المنتجات...</p> : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visibleProducts.map(p=><ProductTile key={p.id} p={p}/>)}</div>}
   </Page>;
 
-  if(isProductDetail) return <Page title={product?.productName || "تفاصيل المنتج"} lead={product ? `${product.brand} · ${product.modelNumber && product.modelNumber!=="—" ? product.modelNumber : "منتج صناعي"} · اطلب السعر والتوفر من الصفوة للتجارة.` : "تفاصيل المنتج وطلب السعر من الصفوة للتجارة."}>
-    {!product ? <p>{loading?"جارٍ تحميل المنتج...":"لم يتم العثور على هذا المنتج."}</p> : <div className="grid gap-8 md:grid-cols-2"><div className="bg-paper-2"><img src={product.imageUrl} alt={product.productName} className="w-full object-contain"/></div><div><p className="text-safety">{product.brand}</p><h2 className="mt-3 font-display text-3xl font-bold">{product.productName}</h2>{product.modelNumber && product.modelNumber!=="—" && <p className="mt-3 text-sm text-smoke">رقم الطراز: {product.modelNumber}</p>}<p className="mt-5 leading-8 text-smoke">{arabicProductDescription(product)}</p>{product.description && product.description!==product.shortDescription && <div className="mt-5 border-r-2 border-safety pr-4"><p className="mb-2 text-xs font-semibold text-safety">الوصف الفني المتاح في سجل المنتج</p><p dir="ltr" className="text-left leading-7 text-smoke">{product.description}</p></div>}{Object.keys(product.specifications || {}).length>0 && <dl className="mt-5 divide-y divide-ink/10 border-y border-ink/10">{Object.entries(product.specifications).map(([label,value])=><div key={label} className="grid grid-cols-2 gap-3 py-3 text-sm"><dt className="text-smoke">{label}</dt><dd className="font-semibold">{value}</dd></div>)}</dl>}<div className="mt-5"><PriceLabel/></div><Link to={`/ar/request-quote/?product=${encodeURIComponent(product.productName)}`} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link></div></div>}
+  if(isProductDetail) return <Page title={product ? arabicProductName(product) : "تفاصيل المنتج"} lead={product ? arabicProductDescription(product) : "تفاصيل المنتج وطلب السعر من الصفوة للتجارة في سلطنة عُمان."}>
+    {!product ? <p>{loading?"جارٍ تحميل المنتج...":"لم يتم العثور على هذا المنتج."}</p> : <div className="grid gap-8 md:grid-cols-2">
+      <div className="bg-paper-2"><img src={product.imageUrl} alt={arabicProductName(product)} className="w-full object-contain"/></div>
+      <div>
+        <p className="text-safety">العلامة التجارية: <span dir="ltr">{product.brand}</span></p>
+        <h2 className="mt-3 font-display text-3xl font-bold">{arabicProductName(product)}</h2>
+        <p dir="ltr" className="mt-2 text-sm text-smoke">الاسم التجاري المسجل: {product.productName}</p>
+        {product.modelNumber && product.modelNumber!=="—" && <p className="mt-3 text-sm text-smoke">رقم الطراز: <span dir="ltr">{product.modelNumber}</span></p>}
+        <p className="mt-5 leading-8 text-smoke">{arabicProductDescription(product)}</p>
+        {Object.keys(product.specifications || {}).length>0 && <section className="mt-5">
+          <h3 className="mb-2 font-display text-xl font-bold">البيانات الفنية المسجلة</h3>
+          <dl className="divide-y divide-ink/10 border-y border-ink/10">
+            {Object.entries(product.specifications).map(([label,value])=><div key={label} className="grid grid-cols-2 gap-3 py-3 text-sm"><dt className="text-smoke">{arabicSpecLabel(label)}</dt><dd dir="auto" className="font-semibold">{arabicSpecValue(value)}</dd></div>)}
+          </dl>
+        </section>}
+        {product.sourceUrl && /^https?:\/\//i.test(product.sourceUrl) && <p className="mt-5 text-sm"><a href={product.sourceUrl} target="_blank" rel="nofollow noopener noreferrer" className="text-safety underline">فتح المصدر المرجعي للمنتج</a></p>}
+        <div className="mt-5"><PriceLabel/></div>
+        <Link to={`/ar/request-quote/?product=${encodeURIComponent(product.productName)}`} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
+      </div>
+    </div>}
   </Page>;
 
   if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><img src={getBrandLogoUrl(b.logoPath)} alt={b.name} className="h-14 w-20 object-contain"/><span className="font-display text-xl font-semibold">{b.name}</span></Link>)}</div></Page>;

@@ -67,7 +67,7 @@ async function fetchProductRecords() {
   const records = [];
   for (let offset = 0; ; offset += 1000) {
     const url = new URL(base.replace(/\/$/, "") + "/rest/v1/products");
-    url.searchParams.set("select", "slug,name,model_number,short_description,full_description");
+    url.searchParams.set("select", "id,slug,name,brand_id,category_id,subcategory_id,model_number,short_description,full_description,specifications,price,currency,price_type,availability_status,verified,source_url,source_company");
     url.searchParams.set("active", "eq.true");
     url.searchParams.set("limit", "1000");
     url.searchParams.set("offset", String(offset));
@@ -82,6 +82,30 @@ async function fetchProductRecords() {
   }
   return records;
 }
+
+async function fetchReferenceRows(table, select) {
+  const base = process.env.VITE_SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!base || !key) throw new Error("Supabase credentials are required for catalogue page generation.");
+  const result = [];
+  for (let offset = 0; ; offset += 1000) {
+    const url = new URL(base.replace(/\/$/, "") + "/rest/v1/" + table);
+    url.searchParams.set("select", select);
+    url.searchParams.set("limit", "1000");
+    url.searchParams.set("offset", String(offset));
+    if (table !== "product_images") url.searchParams.set("active", "eq.true");
+    const response = await fetch(url, {
+      headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/json" },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error(table + " HTTP " + response.status);
+    const rows = await response.json();
+    result.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return result;
+}
+
 const humanize = (slug) => slug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
 const brands = new Set();
 const services = await collectOneFile("src/lib/data/services.ts");
@@ -110,6 +134,241 @@ const incompleteDescriptions = productRecords.filter((record) => !String(record.
 if (incompleteDescriptions.length) {
   throw new Error('Refusing to publish product pages with missing catalogue descriptions: ' + incompleteDescriptions.map((record) => record.slug).join(', '));
 }
+
+const [brandRecords, categoryRecords, productImageRecords] = await Promise.all([
+  fetchReferenceRows("brands", "id,name,slug"),
+  fetchReferenceRows("categories", "id,name,slug,parent_id"),
+  fetchReferenceRows("product_images", "product_id,storage_path,is_primary,sort_order"),
+]);
+const productBySlug = new Map(productRecords.map((record) => [record.slug, record]));
+const brandById = new Map(brandRecords.map((record) => [record.id, record]));
+const categoryById = new Map(categoryRecords.map((record) => [record.id, record]));
+productImageRecords.sort((a, b) =>
+  Number(Boolean(b.is_primary)) - Number(Boolean(a.is_primary)) ||
+  Number(a.sort_order || 0) - Number(b.sort_order || 0)
+);
+const imageByProductId = new Map();
+for (const image of productImageRecords) {
+  if (!imageByProductId.has(image.product_id)) imageByProductId.set(image.product_id, image);
+}
+const arabicCategoryMap = {
+  "Generators": "المولدات الكهربائية",
+  "Power Tools": "الأدوات الكهربائية",
+  "Cutting & Grinding": "معدات القطع والجلخ",
+  "Industrial Equipment": "المعدات الصناعية",
+  "Motors & Pumps": "المحركات والمضخات",
+  "Pumps": "المضخات",
+  "Safety Equipment": "معدات السلامة",
+  "Hand Tools": "الأدوات اليدوية",
+  "Spare Parts": "قطع الغيار",
+  "Heavy Machinery": "الآلات الثقيلة",
+  "Welding Equipment": "معدات اللحام",
+  "Cleaning Equipment": "معدات التنظيف",
+  "Measuring Tools": "أدوات القياس والفحص",
+  "Agricultural Equipment": "المعدات الزراعية",
+  "Lifting Equipment": "معدات الرفع",
+};
+const arabicProductTerms = [
+  [/diesel generator set/gi, "مجموعة توليد ديزل"],
+  [/industrial generator/gi, "مولد صناعي"],
+  [/generator set/gi, "مجموعة توليد كهرباء"],
+  [/diesel generator/gi, "مولد ديزل"],
+  [/generator/gi, "مولد كهربائي"],
+  [/electric power engine/gi, "محرك لتوليد الطاقة الكهربائية"],
+  [/submersible pump/gi, "مضخة غاطسة"],
+  [/borewell/gi, "مضخة آبار عميقة"],
+  [/water pump/gi, "مضخة مياه"],
+  [/pump/gi, "مضخة"],
+  [/jig saw/gi, "منشار أركت"],
+  [/angle grinder/gi, "جلاخة زاوية"],
+  [/rotary hammer/gi, "مطرقة دورانية"],
+  [/hammer drill/gi, "مثقاب طرقي"],
+  [/impact wrench/gi, "مفتاح ربط بالصدمات"],
+  [/impact driver/gi, "مفك صدمات"],
+  [/electric drill/gi, "مثقاب كهربائي"],
+  [/circular saw/gi, "منشار دائري"],
+  [/mitre saw/gi, "منشار زاوية"],
+  [/chainsaw/gi, "منشار سلسلة"],
+  [/chain saw/gi, "منشار سلسلة"],
+  [/vacuum cleaner/gi, "مكنسة كهربائية"],
+  [/air compressor/gi, "ضاغط هواء"],
+  [/compressor/gi, "ضاغط"],
+  [/welding machine/gi, "آلة لحام"],
+  [/spray gun/gi, "مسدس رش"],
+  [/power tool/gi, "أداة كهربائية"],
+  [/safety helmet/gi, "خوذة سلامة"],
+  [/gloves/gi, "قفازات"],
+  [/cordless/gi, "لاسلكي"],
+];
+const arabicSpecLabels = {
+  "model / sku": "رقم الطراز / رمز المنتج",
+  "model": "رقم الطراز",
+  "manufacturer": "الشركة المصنعة",
+  "manufacturer category": "فئة الشركة المصنعة",
+  "manufacturer description": "وصف الشركة المصنعة",
+  "published technical details": "البيانات الفنية المنشورة",
+  "product_family": "فئة المنتج",
+  "source": "المصدر المرجعي",
+  "application": "الاستخدام",
+  "emissions": "الانبعاثات",
+  "gross_mechanical_output_kwm": "القدرة الميكانيكية الإجمالية (kWm)",
+  "typical_electrical_output_kva": "القدرة الكهربائية النموذجية (kVA)",
+  "voltage": "الجهد الكهربائي",
+  "input power": "قدرة الإدخال",
+  "cutting capacity": "سعة القطع",
+  "wood": "الخشب",
+  "steel": "الفولاذ",
+  "no-load speed": "سرعة الدوران دون حمل",
+  "frequency": "التردد",
+  "power": "القدرة",
+};
+function cleanText(value) {
+  return String(value ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ")
+    .replace(/\s+/g, " ").trim();
+}
+function htmlEscape(value) {
+  return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+function productBrand(record) {
+  return brandById.get(record.brand_id)?.name || "Al Safwa";
+}
+function productCategory(record) {
+  const direct = categoryById.get(record.category_id);
+  const parent = direct?.parent_id ? categoryById.get(direct.parent_id) : null;
+  return parent || direct || categoryById.get(record.subcategory_id) || null;
+}
+function arabicCategoryName(categoryName) {
+  return arabicCategoryMap[categoryName] || "المعدات والمنتجات الصناعية";
+}
+function arabicProductName(record) {
+  const brandName = productBrand(record);
+  let name = cleanText(record.name || humanize(record.slug));
+  while (brandName && name.toLowerCase().startsWith(brandName.toLowerCase() + " ")) {
+    name = name.slice(brandName.length).trim();
+  }
+  const original = name;
+  for (const [pattern, replacement] of arabicProductTerms) name = name.replace(pattern, replacement);
+  if (!/[\u0600-\u06FF]/.test(name) || name === original) {
+    const category = productCategory(record);
+    name = "معدات " + arabicCategoryName(category?.name);
+  }
+  return name + " من " + brandName;
+}
+function arabicSpecLabel(label) {
+  const key = cleanText(label).toLowerCase();
+  return arabicSpecLabels[key] || ("تفصيل فني: " + cleanText(label));
+}
+function arabicSpecValue(value) {
+  const raw = cleanText(value);
+  const known = {
+    "fuel optimised": "محسن لاستهلاك الوقود",
+    "electric power generation": "توليد الطاقة الكهربائية",
+    "diesel generators": "مولدات ديزل",
+    "industrial stationary generators": "مولدات صناعية ثابتة",
+    "jig saw": "منشار أركت",
+    "wood": "الخشب",
+    "steel": "الفولاذ",
+  };
+  return known[raw.toLowerCase()] || raw;
+}
+function productSpecifications(record, arabic) {
+  const specs = record.specifications && typeof record.specifications === "object" ? record.specifications : {};
+  const entries = Object.entries(specs).filter(([key, value]) => cleanText(key) && cleanText(value)).slice(0, 24);
+  if (!entries.length) return "";
+  return '<dl class="product-specifications">' + entries.map(([key, value]) =>
+    '<div><dt>' + htmlEscape(arabic ? arabicSpecLabel(key) : cleanText(key)) + '</dt><dd dir="auto">' +
+    htmlEscape(arabic ? arabicSpecValue(value) : cleanText(value)) + '</dd></div>'
+  ).join("") + "</dl>";
+}
+function productImageUrl(record) {
+  const image = imageByProductId.get(record.id);
+  if (!image?.storage_path) return "";
+  if (/^https?:\/\//i.test(image.storage_path)) return image.storage_path;
+  const base = process.env.VITE_SUPABASE_URL.replace(/\/$/, "");
+  const encodedPath = String(image.storage_path).split("/").map(encodeURIComponent).join("/");
+  return base + "/storage/v1/object/public/product-images/" + encodedPath;
+}
+function renderStaticProductContent(record, route) {
+  const arabic = route.startsWith("/ar/");
+  const brandName = productBrand(record);
+  const category = productCategory(record);
+  const categoryName = category?.name || "Industrial Equipment";
+  const categoryArabic = arabicCategoryName(categoryName);
+  const model = cleanText(record.model_number);
+  const rawName = cleanText(record.name || humanize(record.slug));
+  const shortDescription = cleanText(record.short_description);
+  const fullDescription = cleanText(record.full_description);
+  const imageUrl = productImageUrl(record);
+  const url = site + route + "/";
+  const specsHtml = productSpecifications(record, arabic);
+  const sourceUrl = /^https?:\/\//i.test(String(record.source_url || "")) ? String(record.source_url) : "";
+  const localizedName = arabic ? arabicProductName(record) : (model && !rawName.toLowerCase().includes(model.toLowerCase()) ? rawName + " (" + model + ")" : rawName);
+  const summary = arabic
+    ? "هذا الإدراج مخصص لمطابقة المنتج والطراز والبيانات الفنية المتاحة قبل طلب عرض السعر. يرجى مراجعة رقم الطراز والبيانات المنشورة والتأكد من مطابقة التكوين المطلوب مع الشركة المصنعة."
+    : (shortDescription || fullDescription || rawName);
+  const arabicIntro = "يعرض هذا السجل " + localizedName + " ضمن فئة " + categoryArabic + " في كتالوج الصفوة للتجارة في سلطنة عُمان." +
+    (model ? " رقم الطراز المسجل هو " + model + "." : " يُرجى استخدام الاسم التجاري ورقم المنتج عند الاستفسار.") +
+    (Object.keys(record.specifications || {}).length ? " وتعرض الصفحة البيانات الفنية المتاحة في سجل المنتج لمراجعة الخصائص قبل طلب السعر." : " لا يحتوي السجل الحالي على جدول مواصفات منشور؛ يرجى طلب ورقة البيانات الخاصة بالطراز قبل الشراء.") +
+    " قد تختلف التجهيزات والملحقات حسب النسخة والسوق؛ يتم تأكيد التكوين والتوفر والسعر عند طلب عرض السعر.";
+  const imageHtml = imageUrl
+    ? '<figure><img src="' + htmlEscape(imageUrl) + '" alt="' + htmlEscape(arabic ? localizedName : rawName) + '" width="900" height="700" loading="eager" /></figure>'
+    : "";
+  const breadcrumb = arabic
+    ? '<nav aria-label="مسار التنقل"><a href="/ar/">الرئيسية</a> / <a href="/ar/products/">المنتجات</a> / <span>' + htmlEscape(localizedName) + '</span></nav>'
+    : '<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/products/">Products</a> / <span>' + htmlEscape(rawName) + '</span></nav>';
+  const body = arabic
+    ? '<main id="static-product-content" lang="ar-OM" dir="rtl">' + breadcrumb +
+      '<article><h1>' + htmlEscape(localizedName) + '</h1>' +
+      '<p dir="ltr">الاسم التجاري المسجل: ' + htmlEscape(rawName) + '</p>' +
+      '<p>العلامة التجارية: <span dir="ltr">' + htmlEscape(brandName) + '</span> · الفئة: ' + htmlEscape(categoryArabic) + '</p>' +
+      (model ? '<p>رقم الطراز: <span dir="ltr">' + htmlEscape(model) + '</span></p>' : "") +
+      imageHtml + '<section><h2>تفاصيل المنتج</h2><p>' + htmlEscape(arabicIntro) + '</p></section>' +
+      (specsHtml ? '<section><h2>البيانات الفنية المسجلة</h2>' + specsHtml + '</section>' : "") +
+      '<p>السعر والتوفر: يتم تأكيدهما بعد مراجعة الطراز والكمية ومتطلبات التسليم.</p>' +
+      (sourceUrl ? '<p><a href="' + htmlEscape(sourceUrl) + '" rel="nofollow noopener" target="_blank">المصدر المرجعي للمنتج</a></p>' : "") +
+      '<p><a href="/ar/request-quote/?product=' + encodeURIComponent(record.slug) + '">اطلب عرض سعر لهذا المنتج</a></p></article></main>'
+    : '<main id="static-product-content" lang="en-OM">' + breadcrumb +
+      '<article><h1>' + htmlEscape(localizedName) + '</h1>' +
+      '<p>' + htmlEscape(summary) + '</p>' +
+      '<p>Brand: ' + htmlEscape(brandName) + ' · Category: ' + htmlEscape(categoryName) +
+      (model ? ' · Model: ' + htmlEscape(model) : '') + '</p>' +
+      imageHtml +
+      (fullDescription && fullDescription !== shortDescription ? '<section><h2>Product details</h2><p>' + htmlEscape(fullDescription.slice(0, 2600)) + '</p></section>' : "") +
+      (specsHtml ? '<section><h2>Specifications</h2>' + specsHtml + '</section>' : "") +
+      '<p>Price and availability are confirmed against the exact model and requested quantity. Contact Al Safwa Trading in Nizwa, Oman for a quotation.</p>' +
+      (sourceUrl ? '<p><a href="' + htmlEscape(sourceUrl) + '" rel="nofollow noopener" target="_blank">Manufacturer reference</a></p>' : "") +
+      '<p><a href="/request-quote/?product=' + encodeURIComponent(record.slug) + '">Request a product quotation</a></p></article></main>';
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: localizedName,
+    description: (arabic ? arabicIntro : summary).slice(0, 4500),
+    image: imageUrl || undefined,
+    sku: model || undefined,
+    brand: { "@type": "Brand", name: brandName },
+    manufacturer: { "@type": "Organization", name: brandName },
+    category: arabic ? categoryArabic : categoryName,
+    url,
+    inLanguage: arabic ? "ar-OM" : "en-OM",
+    additionalProperty: Object.entries(record.specifications || {}).map(([name, value]) => ({
+      "@type": "PropertyValue",
+      name: arabic ? arabicSpecLabel(name) : name,
+      value: String(value),
+    })),
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: arabic ? "الرئيسية" : "Home", item: site + (arabic ? "/ar/" : "/") },
+      { "@type": "ListItem", position: 2, name: arabic ? "المنتجات" : "Products", item: site + (arabic ? "/ar/products/" : "/products/") },
+      { "@type": "ListItem", position: 3, name: localizedName, item: url },
+    ],
+  };
+  return { body, jsonLd: [productSchema, breadcrumbSchema], localizedName, arabicIntro };
+}
+
 for (const record of productRecords) {
   products.add(record.slug);
   const name = String(record.name || humanize(record.slug));
@@ -157,12 +416,20 @@ for (const [route, details] of Array.from(pages.entries())) {
   let description = "الصفوة للتجارة في سلطنة عُمان. تواصل معنا لمعرفة الأسعار وطلب عرض سعر.";
   if (route.startsWith("/products/")) {
     const productSlug = route.slice("/products/".length);
-    const productRecord = productRecords.find((record) => record.slug === productSlug);
-    const productName = String(productRecord?.name || title.split(" — Al Safwa")[0]).trim();
-    const model = String(productRecord?.model_number || "").trim();
-    const productLabel = productName + (model ? "، موديل " + model : "");
-    title = productLabel + " | مواصفات المنتج - الصفوة للتجارة";
-    description = "تعرف على تفاصيل " + productLabel + " واطلب المواصفات الفنية والسعر والتوافر من الصفوة للتجارة في نزوى، سلطنة عُمان.";
+    const productRecord = productBySlug.get(productSlug);
+    if (productRecord) {
+      const brandName = productBrand(productRecord);
+      const category = productCategory(productRecord);
+      const productLabel = arabicProductName(productRecord);
+      const model = String(productRecord.model_number || "").trim();
+      title = productLabel + (model ? " | رقم الطراز " + model : "") + " | الصفوة للتجارة";
+      description = "تفاصيل " + productLabel + " ضمن فئة " + arabicCategoryName(category?.name) +
+        (model ? "، رقم الطراز " + model : "") +
+        ". راجع البيانات الفنية المسجلة وتواصل مع الصفوة للتجارة في نزوى، سلطنة عُمان لتأكيد التكوين والسعر والتوفر. العلامة التجارية: " + brandName + ".";
+    } else {
+      title = "تفاصيل المنتج الصناعي | الصفوة للتجارة";
+      description = "راجع تفاصيل المنتج ورقم الطراز والبيانات الفنية المتاحة، ثم تواصل مع الصفوة للتجارة في نزوى، سلطنة عُمان لطلب عرض سعر.";
+    }
   } else if (route.startsWith("/brands/")) {
     const brandName = title.split(" Products")[0];
     title = "منتجات " + brandName + " | الصفوة للتجارة";
@@ -184,7 +451,7 @@ function replaceMeta(html, key, value, attribute = "name") {
 for (const [route, details] of pages) {
   const title = details[0];
   const description = details[1];
-  const structuredData = details[2];
+  let structuredData = details[2];
   const output = path.join(dist, route.slice(1), "index.html");
   await mkdir(path.dirname(output), { recursive: true });
   const canonical = site + route + "/";
@@ -215,6 +482,19 @@ for (const [route, details] of pages) {
   html = replaceMeta(html, "og:url", canonical, "property");
   html = replaceMeta(html, "twitter:title", title);
   html = replaceMeta(html, "twitter:description", description);
+  const productRouteMatch = route.match(/^\/(ar\/)?products\/([A-Za-z0-9-]+)$/);
+  if (productRouteMatch) {
+    const productRecord = productBySlug.get(productRouteMatch[2]);
+    if (productRecord) {
+      const productContent = renderStaticProductContent(productRecord, route);
+      const rootMarker = '<div id="root"></div>';
+      if (!html.includes(rootMarker)) throw new Error("Missing root mount for product prerender: " + route);
+      html = html.replace(rootMarker, '<div id="root">' + productContent.body + '</div>');
+      structuredData = productContent.jsonLd;
+    } else {
+      throw new Error("Product route has no active catalogue record: " + route);
+    }
+  }
   if (structuredData) {
     const safeJson = JSON.stringify(structuredData).replaceAll("</", "<\\/");
     html = html.replace("</head>", '<script id="route-jsonld" type="application/ld+json">' + safeJson + "</script></head>");

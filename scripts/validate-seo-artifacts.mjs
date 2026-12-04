@@ -30,6 +30,16 @@ for (const url of urls) {
   if (parsed.pathname.startsWith("/ar/") && !/<html lang="ar-OM" dir="rtl">/i.test(html)) {
     throw new Error("Arabic route missing Arabic language and RTL attributes: " + url);
   }
+  if (/^\\/(?:ar\\/)?products\\/[^/]+\\/$/.test(parsed.pathname)) {
+    if (!html.includes('id="static-product-content"')) {
+      throw new Error("Product route is missing pre-rendered product content: " + url);
+    }
+    const heading = html.match(/<main id="static-product-content"[^>]*>[\\s\\S]*?<h1>([\\s\\S]*?)<\\/h1>/i)?.[1] || "";
+    if (!heading.trim()) throw new Error("Product route is missing its pre-rendered H1: " + url);
+    if (parsed.pathname.startsWith("/ar/products/") && !/[\\u0600-\\u06FF]/.test(heading)) {
+      throw new Error("Arabic product route has no Arabic-language H1: " + url);
+    }
+  }
 }
 
 const productDir = path.join(dist, "products");
@@ -44,5 +54,12 @@ for (const slug of productSlugs) {
   const en = "https://alsafwaoman.com/products/" + slug + "/";
   const ar = "https://alsafwaoman.com/ar/products/" + slug + "/";
   if (!unique.has(en) || !unique.has(ar)) throw new Error("English/Arabic product URL pair missing from sitemap: " + slug);
+  const enHtml = await readFile(path.join(dist, "products", slug, "index.html"), "utf8");
+  const arHtml = await readFile(path.join(dist, "ar", "products", slug, "index.html"), "utf8");
+  const enHeading = enHtml.match(/<main id="static-product-content"[^>]*>[\\s\\S]*?<h1>([\\s\\S]*?)<\\/h1>/i)?.[1] || "";
+  const arHeading = arHtml.match(/<main id="static-product-content"[^>]*>[\\s\\S]*?<h1>([\\s\\S]*?)<\\/h1>/i)?.[1] || "";
+  if (!enHeading || !arHeading || enHeading === arHeading) {
+    throw new Error("English and Arabic product pages do not have distinct pre-rendered headings: " + slug);
+  }
 }
 console.log("SEO artifact audit passed: " + urls.length + " canonical sitemap URLs, " + productSlugs.length + " English product pages and matching Arabic product URLs.");
