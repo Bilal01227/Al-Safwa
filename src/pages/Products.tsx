@@ -286,15 +286,25 @@ export function ProductDetailPage() {
   const { slug } = useParams();
   const [product, setProduct] = useState<Product | null | undefined>(null);
   const [related, setRelated] = useState<Product[]>([]);
+  const [lookupError, setLookupError] = useState(false);
 
   useEffect(() => {
     let live = true;
     setProduct(null);
+    setRelated([]);
+    setLookupError(false);
     if (!slug) return;
     fetchProductBySlug(slug).then((p) => {
       if (!live) return;
       setProduct(p);
       if (p) fetchRelatedProducts(p).then((r) => live && setRelated(r));
+    }).catch((error) => {
+      console.error("Product detail could not be loaded:", slug, error);
+      if (!live) return;
+      // A temporary API failure is not evidence that this published route is a 404.
+      // Keep its server-generated indexable metadata and show a clear recovery state.
+      setLookupError(true);
+      setProduct(null);
     });
     return () => {
       live = false;
@@ -302,14 +312,19 @@ export function ProductDetailPage() {
   }, [slug]);
 
   const fallbackMeta = slug ? productSeoFallbacks[slug] : undefined;
+  const humanizedSlug = slug
+    ? slug.split("-").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ")
+    : "Product";
   const productTitle = product
     ? `${product.brand} ${product.productName}${product.modelNumber && product.modelNumber !== "—" ? ` (${product.modelNumber})` : ""}`
-    : fallbackMeta?.title || "Product";
+    : fallbackMeta?.title || humanizedSlug;
+  const fallbackDescription = fallbackMeta?.description ||
+    `${humanizedSlug} listed by ${business.name} in Oman. Contact us to confirm specifications, availability and a quotation.`;
   usePageMeta({
     title: siteTitle(productTitle),
     description: product
       ? `${product.shortDescription || product.description || product.productName} ${product.brand}${product.modelNumber && product.modelNumber !== "—" ? ` (${product.modelNumber})` : ""} — supplied by ${business.name} in Oman. Request an OMR quotation on WhatsApp.`.replace(/\s+/g, " ").trim().slice(0, 300)
-      : fallbackMeta?.description || `Product details from ${business.name}, Oman.`,
+      : fallbackDescription,
     path: `/products/${slug ?? ""}`,
     image: product?.imageUrl || undefined,
     type: "product",
@@ -347,6 +362,23 @@ export function ProductDetailPage() {
       : undefined,
     indexable: product !== undefined,
   });
+
+  if (product === null && lookupError) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+        <MonoTag tone="neutral">Catalogue temporarily unavailable</MonoTag>
+        <h1 className="mt-5 font-display text-4xl font-semibold uppercase">{productTitle}</h1>
+        <p className="mt-4 text-smoke">
+          We could not retrieve the live catalogue record at this moment. This product listing has not been marked as removed.
+          Please contact Al Safwa Trading to confirm the exact model, specifications and availability.
+        </p>
+        <div className="mt-8 flex justify-center gap-3">
+          <CTAButton href={waHref()} variant="wa"><IcWhatsApp /> WhatsApp</CTAButton>
+          <CTAButton to="/contact/" variant="dark">Contact us</CTAButton>
+        </div>
+      </div>
+    );
+  }
 
   if (product === null) {
     return (
