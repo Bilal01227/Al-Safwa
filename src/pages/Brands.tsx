@@ -81,36 +81,65 @@ export function BrandsPage() {
 
 export function BrandDetailPage() {
   const { brand: brandSlug } = useParams();
-  const [brand, setBrand] = useState<Brand | undefined>(undefined);
+  const [brand, setBrand] = useState<Brand | undefined | null>(null);
   const [items, setItems] = useState<Product[] | null>(null);
+  const [lookupError, setLookupError] = useState(false);
 
   useEffect(() => {
     let live = true;
-    setBrand(undefined);
+    setBrand(null);
     setItems(null);
+    setLookupError(false);
     if (brandSlug) {
       fetchBrand(brandSlug).then((row) => {
         if (!live) return;
         setBrand(row);
         if (row) fetchProductsByBrand(row.slug).then((list) => live && setItems(list));
         else setItems([]);
+      }).catch((error) => {
+        console.error("Brand detail could not be loaded:", brandSlug, error);
+        if (!live) return;
+        // Keep the published brand route indexable when the catalogue API is temporarily unavailable.
+        setLookupError(true);
+        setBrand(null);
+        setItems(null);
       });
+    } else {
+      setBrand(undefined);
+      setItems([]);
     }
     return () => { live = false; };
   }, [brandSlug]);
 
+  const fallbackBrand = brandSlug ? fallbackBrands.find((item) => item.slug === brandSlug) : undefined;
+  const fallbackBrandName = brand?.name || fallbackBrand?.name ||
+    (brandSlug ? brandSlug.split("-").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ") : "Brand");
+
   usePageMeta({
-    title: siteTitle(brand ? (brand.slug === "makita" ? "Makita Power Tools in Oman" : `${brand.name} in Oman`) : "Brand"),
+    title: siteTitle(brand
+      ? (brand.slug === "makita" ? "Makita Power Tools in Oman" : `${brand.name} in Oman`)
+      : (brandSlug === "makita" ? "Makita Power Tools in Oman" : `${fallbackBrandName} in Oman`)),
     description: brand
       ? brand.slug === "makita"
         ? `Browse listed Makita power tools and models from ${business.name} in Nizwa, Sinaya, Oman. Send the model number and quantity for a quotation; pricing and availability are confirmed per enquiry.`
         : `${brand.name} products supplied by ${business.name} in Oman — contact us for price by quotation or WhatsApp.`
-      : `Brands supplied by ${business.name}, Oman.`,
+      : `${fallbackBrandName} products listed by ${business.name} in Oman. Contact us to confirm models, availability and quotation.`,
     path: `/brands/${brandSlug ?? ""}`,
     indexable: brand !== undefined,
   });
 
-  if (brandSlug && brand === undefined && items === null) {
+  if (lookupError) {
+    return <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+      <h1 className="font-display text-4xl font-semibold uppercase">{fallbackBrandName}</h1>
+      <p className="mt-4 text-smoke">Brand information is temporarily unavailable. Please contact Al Safwa Trading to confirm listed products and availability.</p>
+      <div className="mt-8 flex justify-center gap-3">
+        <CTAButton href={waHref(waBrandMessage(fallbackBrandName))} variant="wa"><IcWhatsApp /> WhatsApp</CTAButton>
+        <CTAButton to="/contact/" variant="dark">Contact us</CTAButton>
+      </div>
+    </div>;
+  }
+
+  if (brandSlug && brand === null && items === null) {
     return <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6"><div className="skel mx-auto h-12 w-56" /><div className="skel mx-auto mt-5 h-4 w-72" /></div>;
   }
 
