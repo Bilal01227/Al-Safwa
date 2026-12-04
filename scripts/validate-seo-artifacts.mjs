@@ -68,8 +68,15 @@ for (const slug of productSlugs) {
   if (!unique.has(en) || !unique.has(ar)) throw new Error("English/Arabic product URL pair missing from sitemap: " + slug);
   const enHtml = await readFile(path.join(dist, "products", slug, "index.html"), "utf8");
   const arHtml = await readFile(path.join(dist, "ar", "products", slug, "index.html"), "utf8");
-  const enHeading = enHtml.match(/<main id="static-product-content"[^>]*>[\\s\\S]*?<h1>([\\s\\S]*?)<\\/h1>/i)?.[1] || "";
-  const arHeading = arHtml.match(/<main id="static-product-content"[^>]*>[\\s\\S]*?<h1>([\\s\\S]*?)<\\/h1>/i)?.[1] || "";
+  function readHeading(html) {
+    const marker = html.indexOf('id="static-product-content"');
+    if (marker < 0) return "";
+    const start = html.indexOf("<h1>", marker);
+    const end = html.indexOf("</h1>", start);
+    return start >= 0 && end > start ? html.slice(start + 4, end).trim() : "";
+  }
+  const enHeading = readHeading(enHtml);
+  const arHeading = readHeading(arHtml);
   if (!enHeading || !arHeading || enHeading === arHeading) {
     throw new Error("English and Arabic product pages do not have distinct pre-rendered headings: " + slug);
   }
