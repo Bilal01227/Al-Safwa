@@ -272,13 +272,32 @@ function arabicSpecValue(value) {
   };
   return known[raw.toLowerCase()] || raw;
 }
+function specificationEntries(specifications) {
+  if (Array.isArray(specifications)) {
+    return specifications.map((item) => {
+      if (!item || typeof item !== "object") return ["", ""];
+      const name = cleanText(item.name || item.propertyID || item.identifier || item.label);
+      const value = cleanText(item.value ?? item.valueReference ?? item.description ?? "");
+      return [name, value];
+    }).filter(([name, value]) => name && value).slice(0, 24);
+  }
+  if (specifications && typeof specifications === "object") {
+    return Object.entries(specifications)
+      .map(([name, value]) => [cleanText(name), cleanText(
+        value && typeof value === "object" && !Array.isArray(value)
+          ? (value.value ?? value.description ?? JSON.stringify(value))
+          : value
+      )])
+      .filter(([name, value]) => name && value).slice(0, 24);
+  }
+  return [];
+}
 function productSpecifications(record, arabic) {
-  const specs = record.specifications && typeof record.specifications === "object" ? record.specifications : {};
-  const entries = Object.entries(specs).filter(([key, value]) => cleanText(key) && cleanText(value)).slice(0, 24);
+  const entries = specificationEntries(record.specifications);
   if (!entries.length) return "";
   return '<dl class="product-specifications">' + entries.map(([key, value]) =>
-    '<div><dt>' + htmlEscape(arabic ? arabicSpecLabel(key) : cleanText(key)) + '</dt><dd dir="auto">' +
-    htmlEscape(arabic ? arabicSpecValue(value) : cleanText(value)) + '</dd></div>'
+    '<div><dt>' + htmlEscape(arabic ? arabicSpecLabel(key) : key) + '</dt><dd dir="auto">' +
+    htmlEscape(arabic ? arabicSpecValue(value) : value) + '</dd></div>'
   ).join("") + "</dl>";
 }
 function productImageUrl(record) {
@@ -351,10 +370,10 @@ function renderStaticProductContent(record, route) {
     category: arabic ? categoryArabic : categoryName,
     url,
     inLanguage: arabic ? "ar-OM" : "en-OM",
-    additionalProperty: Object.entries(record.specifications || {}).map(([name, value]) => ({
+    additionalProperty: specificationEntries(record.specifications).map(([name, value]) => ({
       "@type": "PropertyValue",
       name: arabic ? arabicSpecLabel(name) : name,
-      value: String(value),
+      value,
     })),
   };
   const breadcrumbSchema = {
