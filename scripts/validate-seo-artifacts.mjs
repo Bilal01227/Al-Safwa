@@ -104,5 +104,22 @@ if (!Array.from(dewaltHeading).some((character) => {
 })) {
   throw new Error("The Arabic DeWalt DW621 page does not have an Arabic H1.");
 }
+const dewaltEnglishHtml = await readFile(path.join(dist, "products", dewaltSlug, "index.html"), "utf8");
+for (const [label, html] of [["English", dewaltEnglishHtml], ["Arabic", dewaltArabicHtml]]) {
+  if (/"@type"\s*:\s*"Product"/i.test(html)) {
+    throw new Error(label + " DeWalt page emits Product rich-result markup without a verified Offer or review.");
+  }
+  if (/\[object Object\]/i.test(html)) {
+    throw new Error(label + " DeWalt page contains an unserialized object in visible or structured content.");
+  }
+  if (!html.includes('"@type":"BreadcrumbList"')) {
+    throw new Error(label + " DeWalt page is missing BreadcrumbList structured data.");
+  }
+}
+for (const term of ["Product Type", "Router", "Cordless or Corded", "Corded", "Maximum Speed"]) {
+  if (!dewaltArabicHtml.includes(term)) {
+    throw new Error("Arabic DeWalt page is missing normalized technical property: " + term);
+  }
+}
 
 console.log("SEO artifact audit passed: " + urls.length + " canonical sitemap URLs, " + productSlugs.length + " English product pages and matching Arabic product URLs.");
