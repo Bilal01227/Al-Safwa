@@ -4,6 +4,7 @@ import path from "node:path";
 const dist = path.resolve("dist");
 const site = "https://alsafwaoman.com";
 const pages = new Map([
+  ["/", ["Power Tools & Industrial Equipment in Nizwa, Oman | Al Safwa Trading", "Power tools, industrial equipment, safety gear, motors and pumps in Nizwa, Oman. Al Safwa Trading provides equipment rental, repair and maintenance across Oman."]],
   ["/products", ["Power Tools & Industrial Equipment Catalogue in Nizwa, Oman — Al Safwa Trading", "Browse industrial power tools, safety equipment, motors, pumps and spare parts in Nizwa, Oman. Al Safwa Trading supplies contractors across the Sultanate."]],
   ["/brands", ["Industrial & Power Tool Brands in Oman — Al Safwa Trading", "Explore power tool and industrial equipment brands listed by Al Safwa Trading in Nizwa, Oman. Contact the shop to confirm model availability and request a quotation."]],
   ["/rental", ["Equipment Rental in Nizwa & Oman — Al Safwa Trading", "Ask about power tool, generator and site equipment rental from Al Safwa Trading in Nizwa, Oman, for projects across the Sultanate."]],
@@ -473,7 +474,7 @@ for (const [route, details] of pages) {
   let structuredData = details[2];
   const output = path.join(dist, route.slice(1), "index.html");
   await mkdir(path.dirname(output), { recursive: true });
-  const canonical = site + route + "/";
+  const canonical = site + (route === "/" ? "/" : route + "/");
   const isArabicRoute = route === "/ar" || route.startsWith("/ar/");
   const englishRoute = isArabicRoute ? (route.replace(/^\/ar(?=\/|$)/, "") || "/") : route;
   const arabicRoute = isArabicRoute ? route : (route === "/" ? "/ar" : "/ar" + route);
@@ -521,7 +522,7 @@ for (const [route, details] of pages) {
   html = html.replace("</head>", alternateLinks + "</head>");
   await writeFile(output, html, "utf8");
 }
-const sitemapRoutes = ["/", ...Array.from(pages.keys())];
+const sitemapRoutes = Array.from(new Set(["/", ...pages.keys()]));
 const urls = sitemapRoutes.map((route) => site + (route === "/" ? "/" : route + "/"));
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
   sitemapRoutes.map((route) => {
