@@ -89,8 +89,10 @@ jobs:
           test -s "dist/ar/$DEWALT_ROUTE/index.html"
           grep -Fq 'DW621' "dist/ar/$DEWALT_ROUTE/index.html"
           grep -Fq 'DeWalt' "dist/ar/$DEWALT_ROUTE/index.html"
-          # BreadcrumbList is emitted by the product-detail runtime after route data loads.
-          ! grep -Fq '"@type":"Product"' "dist/$TEXMO_ROUTE/index.html"
+          # Product schema may describe the factual catalogue record, but must not invent offers or review signals.
+          ! grep -Fq '"@type":"Offer"' "dist/$TEXMO_ROUTE/index.html"
+          ! grep -Fq '"aggregateRating"' "dist/$TEXMO_ROUTE/index.html"
+          ! grep -Fq '"review"' "dist/$TEXMO_ROUTE/index.html"
           test -f dist/brands/index.html
           test -f dist/rental/index.html
           test -f dist/services/index.html
@@ -240,4 +242,4 @@ jobs:
             rm -f "$output"
             echo "Redirect destination verified: $old_url"
           done
-                    echo "Live production routes, sitemap, robots and Search Console regression products passed."
+          echo "Live production routes, sitemap, robots and Search Console regression products passed."
