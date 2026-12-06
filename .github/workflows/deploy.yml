@@ -76,13 +76,19 @@ jobs:
           # Regression guards for both product URLs reported in Search Console.
           TEXMO_ROUTE="products/texmo-motors-tspp-2-0-swimming-pool-pump-tspp-2-0"
           MAKITA_ROUTE="products/makita-4100nh-marble-cutter"
-          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE"; do
+          DEWALT_ROUTE="products/dewalt-dw621-2-hp-corded-electric-electronic-variable-speed-plunge-router"
+          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE"; do
             test -s "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap.xml"
           done
           grep -Fq 'Swimming Pool Pump TSPP 2.0' "dist/$TEXMO_ROUTE/index.html"
           grep -Fq 'Makita 4100NH Marble Cutter' "dist/$MAKITA_ROUTE/index.html"
+          grep -Fq '2 HP Corded Electric Electronic Variable Speed Plunge Router' "dist/$DEWALT_ROUTE/index.html"
+          grep -Fq 'DW621' "dist/$DEWALT_ROUTE/index.html"
+          test -s "dist/ar/$DEWALT_ROUTE/index.html"
+          grep -Fq 'DW621' "dist/ar/$DEWALT_ROUTE/index.html"
+          grep -Fq 'DeWalt' "dist/ar/$DEWALT_ROUTE/index.html"
           # BreadcrumbList is emitted by the product-detail runtime after route data loads.
           ! grep -Fq '"@type":"Product"' "dist/$TEXMO_ROUTE/index.html"
           test -f dist/brands/index.html
@@ -163,7 +169,14 @@ jobs:
             /ar/services/ \
             /ar/repair/ \
             /ar/request-quote/ \
-            /ar/contact/; do
+            /ar/contact/ \
+            /brands/dongcheng/ \
+            /brands/ideal/ \
+            /services/spare-parts/ \
+            /products/ideal-is0632-spanner-set/ \
+            /products/imperial-imp-ear-corded-earplugs/ \
+            /products/dewalt-dw621-2-hp-corded-electric-electronic-variable-speed-plunge-router/ \
+            /ar/products/dewalt-dw621-2-hp-corded-electric-electronic-variable-speed-plunge-router/; do
             output="$(mktemp)"
             status="$(curl --show-error --silent --location --output "$output" --write-out '%{http_code}' \
               --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
@@ -206,4 +219,25 @@ jobs:
             rm -f "$output"
             echo "HTTP 200 + canonical verified: $path"
           done
-          echo "Live production routes, sitemap, robots and Search Console regression products passed."
+          # Confirm the ten URLs reported by Search Console resolve to working canonical destinations.
+          for old_url in \
+            "/contact" \
+            "/brands/dongcheng" \
+            "/rental" \
+            "/services" \
+            "/request-quote?product=Submersible%20Pump%204-inch%20Series&model=4-inch%20Submersible%20Pump" \
+            "/brands/ideal" \
+            "/request-quote?product=Bosch%20GSR%20185-LI%20Cordless%20Drill%2FDriver&model=GSR%20185-LI" \
+            "/services/spare-parts" \
+            "/products/ideal-is0632-spanner-set" \
+            "/products/imperial-imp-ear-corded-earplugs"; do
+            output="$(mktemp)"
+            status="$(curl --show-error --silent --location --output "$output" --write-out '%{http_code}' \
+              --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
+              "https://alsafwaoman.com$old_url")"
+            test "$status" = "200"
+            grep -qi '<title>' "$output"
+            rm -f "$output"
+            echo "Redirect destination verified: $old_url"
+          done
+                    echo "Live production routes, sitemap, robots and Search Console regression products passed."
