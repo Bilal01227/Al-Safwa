@@ -274,24 +274,53 @@ function arabicSpecValue(value) {
   return known[raw.toLowerCase()] || raw;
 }
 function specificationEntries(specifications) {
+  const entries = [];
+  const scalar = (value) => {
+    if (value == null || typeof value === "boolean") return "";
+    if (typeof value === "string" || typeof value === "number") return cleanText(value);
+    return "";
+  };
+  const visit = (name, value) => {
+    if (value == null) return;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item && typeof item === "object") {
+          const itemName = item.name || item.propertyID || item.identifier || item.label;
+          const itemValue = item.value ?? item.valueReference ?? item.description;
+          if (itemName && itemValue != null && typeof itemValue !== "object") {
+            visit(String(itemName), itemValue);
+          } else {
+            for (const [childName, childValue] of Object.entries(item)) {
+              if (childName === "@type" || childName === "unitCode") continue;
+              if (childName === "name" || childName === "value") continue;
+              if (childValue != null && typeof childValue !== "object") visit(childName, childValue);
+            }
+          }
+        }
+      }
+      return;
+    }
+    if (typeof value === "object") {
+      const directValue = value.value ?? value.valueReference ?? value.description;
+      if (directValue != null && typeof directValue !== "object") {
+        visit(name, directValue);
+        return;
+      }
+      for (const [childName, childValue] of Object.entries(value)) {
+        if (childName !== "@type" && childName !== "unitCode") visit(childName, childValue);
+      }
+      return;
+    }
+    const text = scalar(value);
+    const label = cleanText(name);
+    if (label && text && entries.length < 24) entries.push([label, text]);
+  };
   if (Array.isArray(specifications)) {
-    return specifications.map((item) => {
-      if (!item || typeof item !== "object") return ["", ""];
-      const name = cleanText(item.name || item.propertyID || item.identifier || item.label);
-      const value = cleanText(item.value ?? item.valueReference ?? item.description ?? "");
-      return [name, value];
-    }).filter(([name, value]) => name && value).slice(0, 24);
+    visit("", specifications);
+  } else if (specifications && typeof specifications === "object") {
+    for (const [name, value] of Object.entries(specifications)) visit(name, value);
   }
-  if (specifications && typeof specifications === "object") {
-    return Object.entries(specifications)
-      .map(([name, value]) => [cleanText(name), cleanText(
-        value && typeof value === "object" && !Array.isArray(value)
-          ? (value.value ?? value.description ?? JSON.stringify(value))
-          : value
-      )])
-      .filter(([name, value]) => name && value).slice(0, 24);
-  }
-  return [];
+  return entries;
 }
 function productSpecifications(record, arabic) {
   const entries = specificationEntries(record.specifications);
@@ -359,24 +388,8 @@ function renderStaticProductContent(record, route) {
       '<p>Price and availability are confirmed against the exact model and requested quantity. Contact Al Safwa Trading in Nizwa, Oman for a quotation.</p>' +
       (sourceUrl ? '<p><a href="' + htmlEscape(sourceUrl) + '" rel="nofollow noopener" target="_blank">Manufacturer reference</a></p>' : "") +
       '<p><a href="/request-quote/?product=' + encodeURIComponent(record.slug) + '">Request a product quotation</a></p></article></main>';
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: localizedName,
-    description: (arabic ? arabicIntro : summary).slice(0, 4500),
-    image: imageUrl || undefined,
-    sku: model || undefined,
-    brand: { "@type": "Brand", name: brandName },
-    manufacturer: { "@type": "Organization", name: brandName },
-    category: arabic ? categoryArabic : categoryName,
-    url,
-    inLanguage: arabic ? "ar-OM" : "en-OM",
-    additionalProperty: specificationEntries(record.specifications).map(([name, value]) => ({
-      "@type": "PropertyValue",
-      name: arabic ? arabicSpecLabel(name) : name,
-      value,
-    })),
-  };
+  // This catalogue is quote-only and does not publish verified prices or genuine reviews.
+  // Do not emit Product rich-result markup until a compliant Offer or review signal exists.
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -386,7 +399,7 @@ function renderStaticProductContent(record, route) {
       { "@type": "ListItem", position: 3, name: localizedName, item: url },
     ],
   };
-  return { body, jsonLd: [productSchema, breadcrumbSchema], localizedName, arabicIntro };
+  return { body, jsonLd: [breadcrumbSchema], localizedName, arabicIntro };
 }
 
 for (const record of productRecords) {
