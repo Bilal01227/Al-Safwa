@@ -81,4 +81,28 @@ for (const slug of productSlugs) {
     throw new Error("English and Arabic product pages do not have distinct pre-rendered headings: " + slug);
   }
 }
+const dewaltSlug = "dewalt-dw621-2-hp-corded-electric-electronic-variable-speed-plunge-router";
+const dewaltEnglishUrl = "https://alsafwaoman.com/products/" + dewaltSlug + "/";
+const dewaltArabicUrl = "https://alsafwaoman.com/ar/products/" + dewaltSlug + "/";
+if (!unique.has(dewaltEnglishUrl) || !unique.has(dewaltArabicUrl)) {
+  throw new Error("The active DeWalt DW621 English/Arabic product pair is missing from the sitemap.");
+}
+const dewaltArabicHtml = await readFile(path.join(dist, "ar", "products", dewaltSlug, "index.html"), "utf8");
+if (!dewaltArabicHtml.includes("DW621") || !dewaltArabicHtml.includes("DeWalt") ||
+    !dewaltArabicHtml.includes('id="static-product-content"') ||
+    !dewaltArabicHtml.includes('"sku":"DW621"')) {
+  throw new Error("The Arabic DeWalt DW621 page is missing its product content or structured data.");
+}
+const dewaltHeadingStart = dewaltArabicHtml.indexOf("<h1>", dewaltArabicHtml.indexOf('id="static-product-content"'));
+const dewaltHeadingEnd = dewaltArabicHtml.indexOf("</h1>", dewaltHeadingStart);
+const dewaltHeading = dewaltHeadingStart >= 0 && dewaltHeadingEnd > dewaltHeadingStart
+  ? dewaltArabicHtml.slice(dewaltHeadingStart + 4, dewaltHeadingEnd)
+  : "";
+if (!Array.from(dewaltHeading).some((character) => {
+  const point = character.codePointAt(0) || 0;
+  return point >= 0x0600 && point <= 0x06FF;
+})) {
+  throw new Error("The Arabic DeWalt DW621 page does not have an Arabic H1.");
+}
+
 console.log("SEO artifact audit passed: " + urls.length + " canonical sitemap URLs, " + productSlugs.length + " English product pages and matching Arabic product URLs.");
