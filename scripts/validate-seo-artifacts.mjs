@@ -38,6 +38,18 @@ for (const url of urls) {
     if (marker < 0) {
       throw new Error("Product route is missing pre-rendered product content: " + url);
     }
+    // The pre-render must be outside #root. ReactDOM.createRoot() replaces the
+    // contents of #root; keeping this HTML separate preserves the SEO fallback
+    // while the client retrieves the live product record from Supabase.
+    const prerenderContainer = html.indexOf('<div id="static-product-prerender">');
+    const rootMount = html.indexOf('<div id="root"></div>');
+    if (prerenderContainer < 0 || rootMount < 0 || prerenderContainer > rootMount) {
+      throw new Error("Product pre-render is not preserved outside the React root: " + url);
+    }
+    if (!html.includes('class="static-product-prerender-active"') ||
+        !html.includes('id="static-product-prerender-styles"')) {
+      throw new Error("Product pre-render fallback is missing its initial loading guard: " + url);
+    }
     const headingStart = html.indexOf("<h1>", marker);
     const headingEnd = html.indexOf("</h1>", headingStart);
     const heading = headingStart >= 0 && headingEnd > headingStart
