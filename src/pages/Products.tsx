@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { business } from "../lib/business";
 import { waHref, waProductMessage } from "../lib/whatsapp";
-import { usePageMeta, siteTitle } from "../lib/seo";
+import { usePageMeta, siteTitle, revealStaticProductPrerender } from "../lib/seo";
 import { fetchProducts, fetchProductBySlug, fetchRelatedProducts } from "../lib/data/products";
 import { categories } from "../lib/data/categories";
 import type { Product } from "../lib/types";
@@ -305,6 +305,9 @@ export function ProductDetailPage() {
       // Keep its server-generated indexable metadata and show a clear recovery state.
       setLookupError(true);
       setProduct(null);
+    }).finally(() => {
+      // Reveal the interactive React product page only after the live lookup settles.
+      if (live) revealStaticProductPrerender();
     });
     return () => {
       live = false;
