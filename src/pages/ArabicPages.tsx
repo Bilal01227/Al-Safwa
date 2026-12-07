@@ -177,7 +177,8 @@ export default function ArabicPages() {
   const [brand,setBrand] = useState<Brand | undefined>();
   const [brandProducts,setBrandProducts] = useState<Product[]>([]);
   const [rentals,setRentals] = useState<RentalItem[]>([]);
-  const [loading,setLoading] = useState(false);
+  const [loading,setLoading] = useState(isProductDetail);
+  const [productLookupError,setProductLookupError] = useState(false);
   const [search,setSearch] = useState("");
   const brandFilter = params.get("brand") || "";
   const [category,setCategory] = useState("");
@@ -191,12 +192,28 @@ export default function ArabicPages() {
   const service = services.find((s)=>s.slug===slug);
 
   useEffect(()=>{
-    let live=true; setLoading(true);
-    const task = section==="products" ? (isProductDetail ? fetchProductBySlug(slug).then((p)=>{if(live)setProduct(p);}) : fetchProducts().then((v)=>{if(live)setProducts(v);}))
+    let live=true;
+    let lookupFailed=false;
+    setLoading(true);
+    if(isProductDetail){
+      setProduct(undefined);
+      setProductLookupError(false);
+    }
+    const task = section==="products" ? (isProductDetail
+      ? fetchProductBySlug(slug)
+          .then((p)=>{if(live)setProduct(p);})
+          .catch((fetchError)=>{if(live){lookupFailed=true;setProductLookupError(true);console.error("Arabic product detail could not be loaded:",slug,fetchError);}})
+      : fetchProducts().then((v)=>{if(live)setProducts(v);}))
       : section==="brands" ? (isBrandDetail ? fetchBrand(slug).then((v)=>{if(live){setBrand(v);if(v)fetchProductsByBrand(v.slug).then((rows)=>live&&setBrandProducts(rows));}}) : fetchBrands().then((v)=>{if(live)setBrands(v);}))
       : section==="rental" ? fetchRentalItems().then((v)=>{if(live)setRentals(v);})
       : Promise.resolve();
-    Promise.resolve(task).finally(()=>{if(live){setLoading(false);if(isProductDetail)revealStaticProductPrerender();}});
+    Promise.resolve(task).finally(()=>{
+      if(live){
+        setLoading(false);
+        // If the catalogue API is unavailable, leave the generated product document visible.
+        if(isProductDetail && !lookupFailed) revealStaticProductPrerender();
+      }
+    });
     return ()=>{
       live=false;
       if(isProductDetail) revealStaticProductPrerender();
@@ -249,7 +266,17 @@ export default function ArabicPages() {
     return {title,description,path,jsonLd};
   },[section,isProductDetail,product,isBrandDetail,brand,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
   const filteredArabicCatalogue = section === "products" && !isProductDetail && params.toString().length > 0;
-  usePageMeta({title:pageMeta.title + " | الصفوة للتجارة في عُمان",description:pageMeta.description,path:pageMeta.path,jsonLd:pageMeta.jsonLd,indexable:!filteredArabicCatalogue});
+  const productMatchesSlug = product?.slug === slug;
+  const productMetaReady = !isProductDetail || productMatchesSlug || (!loading && product === undefined && !productLookupError);
+  usePageMeta({
+    title:pageMeta.title + " | الصفوة للتجارة في عُمان",
+    description:pageMeta.description,
+    path:pageMeta.path,
+    jsonLd:pageMeta.jsonLd,
+    indexable:isProductDetail ? productMatchesSlug : !filteredArabicCatalogue,
+    // Keep the build-time product metadata intact until the matching live record is loaded.
+    enabled:productMetaReady,
+  });
 
   const visibleProducts = products.filter((p)=> (!search || `${p.productName} ${p.brand} ${p.modelNumber}`.toLowerCase().includes(search.toLowerCase())) && (!category || p.category===category) && (!brandFilter || p.brand===brandFilter));
   const setField=(key:string,value:string)=>setForm((current)=>({...current,[key]:value}));
