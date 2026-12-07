@@ -290,6 +290,7 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     let live = true;
+    let lookupFailed = false;
     setProduct(null);
     setRelated([]);
     setLookupError(false);
@@ -303,11 +304,12 @@ export function ProductDetailPage() {
       if (!live) return;
       // A temporary API failure is not evidence that this published route is a 404.
       // Keep its server-generated indexable metadata and show a clear recovery state.
+      lookupFailed = true;
       setLookupError(true);
       setProduct(null);
     }).finally(() => {
-      // Reveal the interactive React product page only after the live lookup settles.
-      if (live) revealStaticProductPrerender();
+      // Keep the generated content visible if Supabase is temporarily unavailable.
+      if (live && !lookupFailed) revealStaticProductPrerender();
     });
     return () => {
       live = false;
@@ -325,6 +327,7 @@ export function ProductDetailPage() {
     : fallbackMeta?.title || humanizedSlug;
   const fallbackDescription = fallbackMeta?.description ||
     `${humanizedSlug} listed by ${business.name} in Oman. Contact us to confirm specifications, availability and a quotation.`;
+  const productMatchesSlug = product?.slug === slug;
   usePageMeta({
     title: siteTitle(productTitle),
     description: product
@@ -365,7 +368,9 @@ export function ProductDetailPage() {
           },
         ]
       : undefined,
-    indexable: product !== undefined,
+    indexable: productMatchesSlug,
+    // Leave the accurate build-time title/description in place while the live lookup is pending.
+    enabled: productMatchesSlug || product === undefined,
   });
 
   if (product === null && lookupError) {
