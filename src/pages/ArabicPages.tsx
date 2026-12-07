@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { business, telHref } from "../lib/business";
 import { waHref, waProductMessage, waRentalMessage } from "../lib/whatsapp";
-import { usePageMeta } from "../lib/seo";
+import { usePageMeta, revealStaticProductPrerender } from "../lib/seo";
 import { fetchProducts, fetchProductBySlug, fetchProductsByBrand } from "../lib/data/products";
 import { fetchBrands, fetchBrand, getBrandLogoUrl } from "../lib/data/brands";
 import { fetchRentalItems } from "../lib/data/rental";
@@ -196,7 +196,7 @@ export default function ArabicPages() {
       : section==="brands" ? (isBrandDetail ? fetchBrand(slug).then((v)=>{if(live){setBrand(v);if(v)fetchProductsByBrand(v.slug).then((rows)=>live&&setBrandProducts(rows));}}) : fetchBrands().then((v)=>{if(live)setBrands(v);}))
       : section==="rental" ? fetchRentalItems().then((v)=>{if(live)setRentals(v);})
       : Promise.resolve();
-    Promise.resolve(task).finally(()=>{if(live)setLoading(false);});
+    Promise.resolve(task).finally(()=>{if(live){setLoading(false);if(isProductDetail)revealStaticProductPrerender();}});
     return ()=>{live=false;};
   },[section,slug,isProductDetail,isBrandDetail]);
 
