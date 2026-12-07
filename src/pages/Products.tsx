@@ -311,6 +311,8 @@ export function ProductDetailPage() {
     });
     return () => {
       live = false;
+      // If the visitor leaves before the lookup settles, do not leave the app hidden.
+      revealStaticProductPrerender();
     };
   }, [slug]);
 
