@@ -1,7 +1,7 @@
 /** Route-aware technical SEO for the SPA. */
 import { useEffect } from "react";
 import { business } from "./business";
-interface PageMeta { title:string; description:string; path:string; image?:string; type?:"website"|"article"|"product"; keywords?:string[]; jsonLd?:Record<string,unknown>|Record<string,unknown>[]; indexable?:boolean; }
+interface PageMeta { title:string; description:string; path:string; image?:string; type?:"website"|"article"|"product"; keywords?:string[]; jsonLd?:Record<string,unknown>|Record<string,unknown>[]; indexable?:boolean; enabled?:boolean; }
 const SITE_ORIGIN = "https://alsafwaoman.com";
 
 /**
@@ -21,8 +21,9 @@ const normalizePath = (value: string): string => {
   return rooted === "/" ? "/" : rooted.replace(/\/+$/, "") + "/";
 };
 const upsertMeta=(selector:string,attrs:Record<string,string>,content:string)=>{let node=document.querySelector<HTMLMetaElement>(selector);if(!node){node=document.createElement("meta");Object.entries(attrs).forEach(([key,value])=>node!.setAttribute(key,value));document.head.appendChild(node);}node.content=content;};
-export function usePageMeta({title,description,path,image,type="website",keywords,jsonLd,indexable=true}:PageMeta):void{
+export function usePageMeta({title,description,path,image,type="website",keywords,jsonLd,indexable=true,enabled=true}:PageMeta):void{
 useEffect(()=>{
+if (!enabled) return;
 const canonicalPath = normalizePath(path);
 const canonicalUrl = SITE_ORIGIN + canonicalPath;
 const isArabic=canonicalPath==="/ar/"||canonicalPath.startsWith("/ar/");
@@ -50,5 +51,5 @@ let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
 if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}canonical.href=canonicalUrl;
 const oldLd=document.getElementById("route-jsonld");oldLd?.remove();
 if(jsonLd){const script=document.createElement("script");script.id="route-jsonld";script.type="application/ld+json";script.textContent=JSON.stringify(jsonLd);document.head.appendChild(script);}
-},[title,description,path,image,type,keywords,jsonLd,indexable]);}
+},[title,description,path,image,type,keywords,jsonLd,indexable,enabled]);}
 export const siteTitle=(page?:string):string=>page?`${page} — ${business.name} Nizwa, Oman`:`${business.name} — Power Tools & Industrial Equipment in Nizwa, Oman`;
