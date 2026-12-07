@@ -522,7 +522,29 @@ for (const [route, details] of pages) {
       const productContent = renderStaticProductContent(productRecord, route);
       const rootMarker = '<div id="root"></div>';
       if (!html.includes(rootMarker)) throw new Error("Missing root mount for product prerender: " + route);
-      html = html.replace(rootMarker, '<div id="root">' + productContent.body + '</div>');
+
+      // Keep the pre-rendered product document outside the React mount. createRoot()
+      // replaces the contents of #root, so putting SEO HTML inside #root silently
+      // removes the pre-rendered product as soon as the client bundle executes.
+      html = html.replace(/<html([^>]*)>/i, '<html$1 class="static-product-prerender-active">');
+      const prerenderStyles = `
+        <style id="static-product-prerender-styles">
+          html.static-product-prerender-active #root { display: none !important; }
+          #static-product-prerender { min-height: 60vh; padding: clamp(24px, 5vw, 64px) 20px; background: #f5f3ee; color: #17191d; font-family: Arial, Helvetica, sans-serif; line-height: 1.65; }
+          #static-product-prerender main { width: min(100%, 1120px); margin: 0 auto; }
+          #static-product-prerender nav { margin-bottom: 28px; color: #62666d; font-size: 13px; }
+          #static-product-prerender a { color: #c9441c; text-underline-offset: 3px; }
+          #static-product-prerender h1 { margin: 0 0 20px; font-size: clamp(28px, 4vw, 44px); line-height: 1.12; }
+          #static-product-prerender h2 { margin: 28px 0 10px; font-size: 20px; }
+          #static-product-prerender figure { margin: 24px 0; }
+          #static-product-prerender img { display: block; width: min(100%, 560px); height: auto; max-height: 520px; object-fit: contain; background: #fff; }
+          #static-product-prerender .product-specifications { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+          #static-product-prerender .product-specifications > div { padding: 12px; border: 1px solid rgba(23,25,29,.14); background: #fff; }
+          #static-product-prerender .product-specifications dt { color: #62666d; font-size: 12px; }
+          #static-product-prerender .product-specifications dd { margin: 4px 0 0; font-weight: 600; }
+        </style>`;
+      html = html.replace("</head>", prerenderStyles + "</head>");
+      html = html.replace(rootMarker, '<div id="static-product-prerender">' + productContent.body + '</div>' + rootMarker);
       structuredData = productContent.jsonLd;
     } else {
       throw new Error("Product route has no active catalogue record: " + route);
