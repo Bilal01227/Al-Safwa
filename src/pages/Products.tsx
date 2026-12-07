@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { business } from "../lib/business";
 import { waHref, waProductMessage } from "../lib/whatsapp";
-import { usePageMeta, siteTitle } from "../lib/seo";
+import { usePageMeta, siteTitle, revealStaticProductPrerender } from "../lib/seo";
 import { fetchProducts, fetchProductBySlug, fetchRelatedProducts } from "../lib/data/products";
 import { categories } from "../lib/data/categories";
 import type { Product } from "../lib/types";
@@ -290,6 +290,7 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     let live = true;
+    let lookupFailed = false;
     setProduct(null);
     setRelated([]);
     setLookupError(false);
@@ -303,11 +304,17 @@ export function ProductDetailPage() {
       if (!live) return;
       // A temporary API failure is not evidence that this published route is a 404.
       // Keep its server-generated indexable metadata and show a clear recovery state.
+      lookupFailed = true;
       setLookupError(true);
       setProduct(null);
+    }).finally(() => {
+      // Keep the generated content visible if Supabase is temporarily unavailable.
+      if (live && !lookupFailed) revealStaticProductPrerender();
     });
     return () => {
       live = false;
+      // If the visitor leaves before the lookup settles, do not leave the app hidden.
+      revealStaticProductPrerender();
     };
   }, [slug]);
 
@@ -320,6 +327,7 @@ export function ProductDetailPage() {
     : fallbackMeta?.title || humanizedSlug;
   const fallbackDescription = fallbackMeta?.description ||
     `${humanizedSlug} listed by ${business.name} in Oman. Contact us to confirm specifications, availability and a quotation.`;
+  const productMatchesSlug = product?.slug === slug;
   usePageMeta({
     title: siteTitle(productTitle),
     description: product
@@ -360,7 +368,9 @@ export function ProductDetailPage() {
           },
         ]
       : undefined,
-    indexable: product !== undefined,
+    indexable: productMatchesSlug,
+    // Leave the accurate build-time title/description in place while the live lookup is pending.
+    enabled: productMatchesSlug || product === undefined,
   });
 
   if (product === null && lookupError) {

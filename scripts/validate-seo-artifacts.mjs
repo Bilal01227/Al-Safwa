@@ -27,7 +27,7 @@ for (const url of urls) {
   if (/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(html)) throw new Error("Noindex URL listed in sitemap: " + url);
   const hreflangCount = (html.match(/rel="alternate" hreflang=/g) || []).length;
   if (hreflangCount < 3) throw new Error("Missing complete hreflang set: " + url);
-  if (parsed.pathname.startsWith("/ar/") && !/<html lang="ar-OM" dir="rtl">/i.test(html)) {
+  if (parsed.pathname.startsWith("/ar/") && !/<html\b[^>]*\blang="ar-OM"[^>]*\bdir="rtl"[^>]*>/i.test(html)) {
     throw new Error("Arabic route missing Arabic language and RTL attributes: " + url);
   }
   const pathParts = parsed.pathname.split("/").filter(Boolean);
@@ -37,6 +37,18 @@ for (const url of urls) {
     const marker = html.indexOf('id="static-product-content"');
     if (marker < 0) {
       throw new Error("Product route is missing pre-rendered product content: " + url);
+    }
+    // The pre-render must be outside #root. ReactDOM.createRoot() replaces the
+    // contents of #root; keeping this HTML separate preserves the SEO fallback
+    // while the client retrieves the live product record from Supabase.
+    const prerenderContainer = html.indexOf('<div id="static-product-prerender">');
+    const rootMount = html.indexOf('<div id="root"></div>');
+    if (prerenderContainer < 0 || rootMount < 0 || prerenderContainer > rootMount) {
+      throw new Error("Product pre-render is not preserved outside the React root: " + url);
+    }
+    if (!html.includes('class="static-product-prerender-active"') ||
+        !html.includes('id="static-product-prerender-styles"')) {
+      throw new Error("Product pre-render fallback is missing its initial loading guard: " + url);
     }
     const headingStart = html.indexOf("<h1>", marker);
     const headingEnd = html.indexOf("</h1>", headingStart);
