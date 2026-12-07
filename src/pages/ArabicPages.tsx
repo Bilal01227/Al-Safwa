@@ -197,7 +197,10 @@ export default function ArabicPages() {
       : section==="rental" ? fetchRentalItems().then((v)=>{if(live)setRentals(v);})
       : Promise.resolve();
     Promise.resolve(task).finally(()=>{if(live){setLoading(false);if(isProductDetail)revealStaticProductPrerender();}});
-    return ()=>{live=false;};
+    return ()=>{
+      live=false;
+      if(isProductDetail) revealStaticProductPrerender();
+    };
   },[section,slug,isProductDetail,isBrandDetail]);
 
   const pageMeta = useMemo(()=>{
