@@ -27,7 +27,7 @@ for (const url of urls) {
   if (/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(html)) throw new Error("Noindex URL listed in sitemap: " + url);
   const hreflangCount = (html.match(/rel="alternate" hreflang=/g) || []).length;
   if (hreflangCount < 3) throw new Error("Missing complete hreflang set: " + url);
-  if (parsed.pathname.startsWith("/ar/") && !/<html\\b[^>]*\\blang="ar-OM"[^>]*\\bdir="rtl"[^>]*>/i.test(html)) {
+  if (parsed.pathname.startsWith("/ar/") && !/<html\b[^>]*\blang="ar-OM"[^>]*\bdir="rtl"[^>]*>/i.test(html)) {
     throw new Error("Arabic route missing Arabic language and RTL attributes: " + url);
   }
   const pathParts = parsed.pathname.split("/").filter(Boolean);
