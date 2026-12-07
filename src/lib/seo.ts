@@ -3,6 +3,18 @@ import { useEffect } from "react";
 import { business } from "./business";
 interface PageMeta { title:string; description:string; path:string; image?:string; type?:"website"|"article"|"product"; keywords?:string[]; jsonLd?:Record<string,unknown>|Record<string,unknown>[]; indexable?:boolean; }
 const SITE_ORIGIN = "https://alsafwaoman.com";
+
+/**
+ * Reveal the client-rendered product page after its live catalogue lookup settles.
+ * The build-time product HTML lives outside #root so React createRoot cannot erase
+ * it before Google or a visitor has received meaningful product content.
+ */
+export function revealStaticProductPrerender(): void {
+  const prerender = document.getElementById("static-product-prerender");
+  if (!prerender) return;
+  prerender.remove();
+  document.documentElement.classList.remove("static-product-prerender-active");
+}
 const normalizePath = (value: string): string => {
   const clean = (value || "/").split(/[?#]/, 1)[0] || "/";
   const rooted = clean.startsWith("/") ? clean : "/" + clean;
