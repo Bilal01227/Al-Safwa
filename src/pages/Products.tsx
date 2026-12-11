@@ -323,16 +323,23 @@ export function ProductDetailPage() {
     ? slug.split("-").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ")
     : "Product";
   const productTitle = product
-    ? `${product.brand} ${product.productName}${product.modelNumber && product.modelNumber !== "—" ? ` (${product.modelNumber})` : ""}`
+    ? `${product.productName.toLowerCase().startsWith(product.brand.toLowerCase()) ? product.productName : `${product.brand} ${product.productName}`}${product.modelNumber && product.modelNumber !== "—" ? ` (${product.modelNumber})` : ""}`
     : fallbackMeta?.title || humanizedSlug;
   const fallbackDescription = fallbackMeta?.description ||
     `${humanizedSlug} listed by ${business.name} in Oman. Contact us to confirm specifications, availability and a quotation.`;
   const productMatchesSlug = product?.slug === slug;
+  const compactSeoText = (value: string, maxLength: number): string => {
+    const normalized = value.replace(/\s+/g, " ").trim();
+    if (normalized.length <= maxLength) return normalized;
+    const shortened = normalized.slice(0, maxLength - 1).replace(/\s+\S*$/, "");
+    return `${shortened}…`;
+  };
+  const productSeoTitle = compactSeoText(`${productTitle} | Al Safwa Trading`, 60);
+  const productDescriptionSource = product?.shortDescription || product?.description || productTitle;
+  const productSeoDescription = compactSeoText(`${compactSeoText(productDescriptionSource, 95)} Available from Al Safwa Trading in Oman. Request a quotation.`, 155);
   usePageMeta({
-    title: siteTitle(productTitle),
-    description: product
-      ? `${product.shortDescription || product.description || product.productName} ${product.brand}${product.modelNumber && product.modelNumber !== "—" ? ` (${product.modelNumber})` : ""} — supplied by ${business.name} in Oman. Request an OMR quotation on WhatsApp.`.replace(/\s+/g, " ").trim().slice(0, 300)
-      : fallbackDescription,
+    title: productSeoTitle,
+    description: product ? productSeoDescription : compactSeoText(fallbackDescription, 155),
     path: `/products/${slug ?? ""}`,
     image: product?.imageUrl || undefined,
     type: "product",
@@ -344,7 +351,7 @@ export function ProductDetailPage() {
             "@context": "https://schema.org",
             "@type": "Product",
             name: productTitle,
-            description: `${product.shortDescription || product.description || product.productName} Supplied by ${business.name} in Oman.`.replace(/\\s+/g, " ").trim().slice(0, 500),
+            description: `${product.shortDescription || product.description || product.productName} Supplied by ${business.name} in Oman.`.replace(/\s+/g, " ").trim().slice(0, 500),
             image: product.imageUrl ? [product.imageUrl] : undefined,
             url: `https://alsafwaoman.com/products/${slug}/`,
             brand: { "@type": "Brand", name: product.brand },
