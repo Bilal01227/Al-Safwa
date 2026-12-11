@@ -326,17 +326,17 @@ export function ProductDetailPage() {
     ? `${product.brand} ${product.productName}${product.modelNumber && product.modelNumber !== "—" ? ` (${product.modelNumber})` : ""}`
     : fallbackMeta?.title || humanizedSlug;
   const fallbackDescription = fallbackMeta?.description ||
-    \`\${humanizedSlug} listed by \${business.name} in Oman. Contact us to confirm specifications, availability and a quotation.\`;
+    `${humanizedSlug} listed by ${business.name} in Oman. Contact us to confirm specifications, availability and a quotation.`;
   const productMatchesSlug = product?.slug === slug;
   const compactSeoText = (value: string, maxLength: number): string => {
     const normalized = value.replace(/\s+/g, " ").trim();
     if (normalized.length <= maxLength) return normalized;
     const shortened = normalized.slice(0, maxLength - 1).replace(/\s+\S*$/, "");
-    return \`\${shortened}…\`;
+    return `${shortened}…`;
   };
-  const productSeoTitle = compactSeoText(\`\${productTitle} | Al Safwa Trading\`, 60);
+  const productSeoTitle = compactSeoText(`${productTitle} | Al Safwa Trading`, 60);
   const productDescriptionSource = product?.shortDescription || product?.description || productTitle;
-  const productSeoDescription = \`\${compactSeoText(productDescriptionSource, 95)} Available from Al Safwa Trading in Oman. Request a quotation.\`;
+  const productSeoDescription = `${compactSeoText(productDescriptionSource, 95)} Available from Al Safwa Trading in Oman. Request a quotation.`;
   usePageMeta({
     title: productSeoTitle,
     description: product ? productSeoDescription : compactSeoText(fallbackDescription, 155),
