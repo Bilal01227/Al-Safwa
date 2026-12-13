@@ -170,12 +170,18 @@ const arabicCategoryMap = {
   "Lifting Equipment": "معدات الرفع",
 };
 const arabicProductTerms = [
+  [/diesel generator engine/gi, "محرك مولد ديزل"],
+  [/generator engine/gi, "محرك مولد"],
+  [/engine generator/gi, "محرك مولد"],
+  [/diesel engine/gi, "محرك ديزل"],
+  [/gas engine/gi, "محرك غاز"],
   [/diesel generator set/gi, "مجموعة توليد ديزل"],
   [/industrial generator/gi, "مولد صناعي"],
   [/generator set/gi, "مجموعة توليد كهرباء"],
   [/diesel generator/gi, "مولد ديزل"],
   [/generator/gi, "مولد كهربائي"],
   [/electric power engine/gi, "محرك لتوليد الطاقة الكهربائية"],
+  [/engine/gi, "محرك"],
   [/submersible pump/gi, "مضخة غاطسة"],
   [/borewell/gi, "مضخة آبار عميقة"],
   [/water pump/gi, "مضخة مياه"],
@@ -373,6 +379,8 @@ function renderStaticProductContent(record, route) {
       '<p>العلامة التجارية: <span dir="ltr">' + htmlEscape(brandName) + '</span> · الفئة: ' + htmlEscape(categoryArabic) + '</p>' +
       (model ? '<p>رقم الطراز: <span dir="ltr">' + htmlEscape(model) + '</span></p>' : "") +
       imageHtml + '<section><h2>تفاصيل المنتج</h2><p>' + htmlEscape(arabicIntro) + '</p></section>' +
+      (shortDescription ? '<section><h2>الوصف المسجل للمنتج باللغة الإنجليزية</h2><p lang="en-OM" dir="ltr">' + htmlEscape(shortDescription) + '</p>' +
+        (fullDescription && fullDescription !== shortDescription ? '<p lang="en-OM" dir="ltr">' + htmlEscape(fullDescription.slice(0, 2600)) + '</p>' : "") + '</section>' : "") +
       (specsHtml ? '<section><h2>البيانات الفنية المسجلة</h2>' + specsHtml + '</section>' : "") +
       '<p>السعر والتوفر: يتم تأكيدهما بعد مراجعة الطراز والكمية ومتطلبات التسليم.</p>' +
       (sourceUrl ? '<p><a href="' + htmlEscape(sourceUrl) + '" rel="nofollow noopener" target="_blank">المصدر المرجعي للمنتج</a></p>' : "") +
