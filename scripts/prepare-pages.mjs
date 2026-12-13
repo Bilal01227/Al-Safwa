@@ -508,10 +508,10 @@ for (const [route, details] of pages) {
   if (isArabicRoute) {
     // Normalize document language and direction even if the root tag already has
     // additional attributes from another prerendering step.
-    html = html.replace(/<html\\b([^>]*)>/i, (_tag, attributes) => {
+    html = html.replace(/<html\b([^>]*)>/i, (_tag, attributes) => {
       const normalized = attributes
-        .replace(/\\s+lang="[^"]*"/i, "")
-        .replace(/\\s+dir="[^"]*"/i, "");
+        .replace(/\s+lang="[^"]*"/i, "")
+        .replace(/\s+dir="[^"]*"/i, "");
       return '<html' + normalized + ' lang="ar-OM" dir="rtl">';
     });
     html = replaceMeta(html, "og:locale", "ar_OM", "property");
