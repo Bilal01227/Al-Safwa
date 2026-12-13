@@ -4,6 +4,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main, master]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -77,10 +79,21 @@ jobs:
           TEXMO_ROUTE="products/texmo-motors-tspp-2-0-swimming-pool-pump-tspp-2-0"
           MAKITA_ROUTE="products/makita-4100nh-marble-cutter"
           DEWALT_ROUTE="products/dewalt-dw621-2-hp-corded-electric-electronic-variable-speed-plunge-router"
-          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE"; do
+          PERKINS_2206_ROUTE="products/perkins-engine-2206a-e13tag3"
+          ANGLE_GRINDER_ROUTE="products/id-ag125hq-electric-angle-grinder-machine-g-240v-27816"
+          PERKINS_1206_ROUTE="products/perkins-engine-1206d-e70ttag2"
+          BAUDOUIN_ROUTE="products/baudouin-4w105es"
+          CAT_DE150_ROUTE="products/cat-diesel-generator-de150e0"
+          GS_12V32_ROUTE="products/12v32-gs-60hz"
+          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE" "$PERKINS_2206_ROUTE" "$ANGLE_GRINDER_ROUTE" "$PERKINS_1206_ROUTE" "$BAUDOUIN_ROUTE" "$CAT_DE150_ROUTE" "$GS_12V32_ROUTE"; do
             test -s "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap.xml"
+            test -s "dist/ar/$PRODUCT_ROUTE/index.html"
+            grep -Fq 'rel="canonical" href="https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/ar/$PRODUCT_ROUTE/index.html"
+            grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/sitemap.xml"
+            grep -Fq 'id="static-product-content"' "dist/$PRODUCT_ROUTE/index.html"
+            grep -Fq 'id="static-product-content"' "dist/ar/$PRODUCT_ROUTE/index.html"
           done
           grep -Fq 'Swimming Pool Pump TSPP 2.0' "dist/$TEXMO_ROUTE/index.html"
           grep -Fq 'Makita 4100NH Marble Cutter' "dist/$MAKITA_ROUTE/index.html"
@@ -139,6 +152,7 @@ jobs:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -178,7 +192,19 @@ jobs:
             /products/ideal-is0632-spanner-set/ \
             /products/imperial-imp-ear-corded-earplugs/ \
             /products/dewalt-dw621-2-hp-corded-electric-electronic-variable-speed-plunge-router/ \
-            /ar/products/dewalt-dw621-2-hp-corded-electric-electronic-variable-speed-plunge-router/; do
+            /ar/products/dewalt-dw621-2-hp-corded-electric-electronic-variable-speed-plunge-router/ \
+            /products/perkins-engine-2206a-e13tag3/ \
+            /ar/products/perkins-engine-2206a-e13tag3/ \
+            /products/id-ag125hq-electric-angle-grinder-machine-g-240v-27816/ \
+            /ar/products/id-ag125hq-electric-angle-grinder-machine-g-240v-27816/ \
+            /products/perkins-engine-1206d-e70ttag2/ \
+            /ar/products/perkins-engine-1206d-e70ttag2/ \
+            /products/baudouin-4w105es/ \
+            /ar/products/baudouin-4w105es/ \
+            /products/cat-diesel-generator-de150e0/ \
+            /ar/products/cat-diesel-generator-de150e0/ \
+            /products/12v32-gs-60hz/ \
+            /ar/products/12v32-gs-60hz/; do
             output="$(mktemp)"
             status="$(curl --show-error --silent --location --output "$output" --write-out '%{http_code}' \
               --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
