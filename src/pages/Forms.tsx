@@ -103,6 +103,7 @@ export function RequestQuotePage() {
       ? `Request a rental quote from ${business.name} in Oman — daily, weekly and monthly equipment rental.`
       : `Request a quotation from ${business.name} in Oman — industrial tools, equipment, motors, pumps and spare parts.`,
     path: "/request-quote",
+    indexable: params.toString().length === 0,
   });
 
   const [form, setForm] = useState<FormState>({
