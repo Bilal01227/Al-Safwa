@@ -6,6 +6,31 @@ const sitemapPath = path.join(dist, "sitemap.xml");
 const xml = await readFile(sitemapPath, "utf8");
 const urls = Array.from(xml.matchAll(/<loc>(https:\/\/alsafwaoman\.com[^<]*)<\/loc>/g), (m) => m[1]);
 const unique = new Set(urls);
+
+const parameterGuardRoutes = [
+  "products/index.html",
+  "ar/products/index.html",
+  "request-quote/index.html",
+  "ar/request-quote/index.html",
+];
+for (const route of parameterGuardRoutes) {
+  const html = await readFile(path.join(dist, route), "utf8");
+  if (!html.includes('id="parameterized-url-robots-guard"')) {
+    throw new Error("Parameterized URL robots guard missing from " + route);
+  }
+}
+const rootDocument = await readFile(path.join(dist, "index.html"), "utf8");
+for (const expected of [
+  'route === "/products"',
+  'route === "/ar/products"',
+  'route === "/request-quote"',
+  'route === "/ar/request-quote"',
+  '"noindex,follow"',
+]) {
+  if (!rootDocument.includes(expected)) {
+    throw new Error("Parameterized URL robots guard is incomplete: " + expected);
+  }
+}
 if (!urls.length) throw new Error("Sitemap is empty.");
 if (unique.size !== urls.length) throw new Error("Sitemap contains duplicate URLs.");
 

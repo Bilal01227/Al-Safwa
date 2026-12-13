@@ -33,12 +33,18 @@ const rentalCategoryNames: Record<string,string> = {
 const brandAbout = "تعرّف على المنتجات المدرجة ضمن كتالوج الصفوة للتجارة. يتم تأكيد السعر والمواصفات والتفاصيل الخاصة بكل طلب قبل إصدار عرض السعر.";
 
 const arabicProductTerms: Array<[RegExp, string]> = [
+  [/diesel generator engine/gi, "محرك مولد ديزل"],
+  [/generator engine/gi, "محرك مولد"],
+  [/engine generator/gi, "محرك مولد"],
+  [/diesel engine/gi, "محرك ديزل"],
+  [/gas engine/gi, "محرك غاز"],
   [/diesel generator set/gi, "مجموعة توليد ديزل"],
   [/industrial generator/gi, "مولد صناعي"],
   [/generator set/gi, "مجموعة توليد كهرباء"],
   [/diesel generator/gi, "مولد ديزل"],
   [/generator/gi, "مولد كهربائي"],
   [/electric power engine/gi, "محرك لتوليد الطاقة الكهربائية"],
+  [/engine/gi, "محرك"],
   [/submersible pump/gi, "مضخة غاطسة"],
   [/borewell/gi, "مضخة آبار عميقة"],
   [/water pump/gi, "مضخة مياه"],
@@ -265,7 +271,7 @@ export default function ArabicPages() {
     ] : undefined;
     return {title,description,path,jsonLd};
   },[section,isProductDetail,product,isBrandDetail,brand,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
-  const filteredArabicCatalogue = section === "products" && !isProductDetail && params.toString().length > 0;
+  const nonIndexableQueryPage = (section === "products" || section === "request-quote") && params.toString().length > 0;
   const productMatchesSlug = product?.slug === slug;
   const productMetaReady = !isProductDetail || productMatchesSlug || (!loading && product === undefined && !productLookupError);
   usePageMeta({
@@ -273,7 +279,7 @@ export default function ArabicPages() {
     description:pageMeta.description,
     path:pageMeta.path,
     jsonLd:pageMeta.jsonLd,
-    indexable:isProductDetail ? productMatchesSlug : !filteredArabicCatalogue,
+    indexable:isProductDetail ? productMatchesSlug : !nonIndexableQueryPage,
     // Keep the build-time product metadata intact until the matching live record is loaded.
     enabled:productMetaReady,
   });
