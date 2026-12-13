@@ -12,15 +12,18 @@
     <!-- Keep faceted and prefilled URLs out of the index before the SPA hydrates. -->
     <script id="parameterized-url-robots-guard">
       (() => {
-        const route = window.location.pathname.replace(/\\/+$/, "") || "/";
+        const pathname = window.location.pathname;
+        const route = pathname.length > 1 && pathname.endsWith("/")
+          ? pathname.slice(0, -1)
+          : pathname;
         const params = new URLSearchParams(window.location.search);
         const filterKeys = ["q", "brand", "cat", "sub", "price"];
+        const isCatalogueRoute = route === "/products" || route === "/ar/products";
+        const isQuoteRoute = route === "/request-quote" || route === "/ar/request-quote";
         const isFilteredCatalogue =
-          /^\\/(?:ar\\/)?products$/.test(route) &&
+          isCatalogueRoute &&
           filterKeys.some((key) => Boolean((params.get(key) || "").trim()));
-        const isPrefilledQuote =
-          /^\\/(?:ar\\/)?request-quote$/.test(route) &&
-          Array.from(params.keys()).length > 0;
+        const isPrefilledQuote = isQuoteRoute && Array.from(params.keys()).length > 0;
         if (!isFilteredCatalogue && !isPrefilledQuote) return;
         const robots = document.querySelector('meta[name="robots"]');
         if (robots) robots.setAttribute("content", "noindex,follow");
