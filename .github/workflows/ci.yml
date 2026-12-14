@@ -20,6 +20,14 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Run code syntax and TypeScript checks
+        run: |
+          node --check scripts/translate-products.mjs
+          node --check scripts/prepare-pages.mjs
+          node --check scripts/prepare-error-pages.mjs
+          node --check scripts/validate-seo-artifacts.mjs
+          npm run typecheck
+
       - name: Translate missing catalogue localizations
         env:
           SUPABASE_URL: https://wdxjlfxepiqvklxlxwkw.supabase.co
