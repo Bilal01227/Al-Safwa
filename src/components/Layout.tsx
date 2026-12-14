@@ -308,6 +308,7 @@ function FloatingWhatsApp() {
 }
 
 export default function Layout({ children, locale = "en" }: { children: ReactNode; locale?: "en" | "ar" }) {
+  const navigate = useNavigate();
   useEffect(() => {
     const normalizeInternalAnchors = () => {
       document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]').forEach((anchor) => {
