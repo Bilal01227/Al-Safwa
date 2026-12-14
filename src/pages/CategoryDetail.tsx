@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import type { Category, Product } from "../lib/types";
 import { categories as fallbackCategories, fetchCategories } from "../lib/data/categories";
 import { fetchProducts } from "../lib/data/products";
-import { usePageMeta, siteTitle } from "../lib/seo";
+import { usePageMeta, siteTitle, revealStaticProductPrerender } from "../lib/seo";
 import ProductCard from "../components/ProductCard";
 import { PageHeader, SectionHead, CTAButton } from "../components/kit";
 
@@ -32,12 +32,14 @@ export default function CategoryDetailPage() {
         if (!live) return;
         setLoadError(true);
       })
-      .finally(() => live && setLoading(false));
+      .finally(() => { if (live) { setLoading(false); revealStaticProductPrerender(); } });
     return () => { live = false; };
   }, [slug]);
 
   const title = category?.name || humanize(slug);
   const description = category?.blurb || `${title} products listed by Al Safwa Trading in Nizwa, Oman. Contact us to confirm model details, price and availability.`;
+  const quickSummary = category?.quickSummaryEn || description;
+  const faqs = category?.faqEn || [];
   const jsonLd = useMemo(() => [
     {
       "@context": "https://schema.org",
@@ -56,7 +58,16 @@ export default function CategoryDetailPage() {
         { "@type": "ListItem", position: 3, name: title, item: `https://alsafwaoman.com/categories/${slug}/` },
       ],
     },
-  ], [title, description, slug]);
+    ...(faqs.length ? [{
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    }] : []),
+  ], [title, description, slug, faqs]);
 
   usePageMeta({
     title: siteTitle(title + " Equipment"),
@@ -76,6 +87,10 @@ export default function CategoryDetailPage() {
       />
       <section className="grid-light bg-paper py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mb-8 max-w-4xl border-l-2 border-safety bg-paper-2 px-5 py-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-safety">Quick Technical Summary</p>
+            <p className="mt-2 leading-relaxed text-smoke">{quickSummary}</p>
+          </div>
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <SectionHead index="01" title={`${title} Catalogue`} lead={`${products.length} matching catalogue entries. Confirm the exact model and configuration before ordering.`} />
             <Link to="/products/" className="text-sm font-semibold text-safety underline underline-offset-4">View full catalogue</Link>
@@ -95,6 +110,15 @@ export default function CategoryDetailPage() {
               <CTAButton to="/contact/" variant="dark" className="mt-6">Contact Al Safwa Trading</CTAButton>
             </div>
           )}
+          {faqs.length ? <section className="mt-12" aria-labelledby="category-faq-heading">
+            <h2 id="category-faq-heading" className="font-display text-2xl font-semibold uppercase">Frequently Asked Questions</h2>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {faqs.map((item,index) => <details key={index} className="border border-ink/10 bg-card p-4">
+                <summary className="cursor-pointer font-semibold">{item.question}</summary>
+                <p className="mt-3 text-sm leading-relaxed text-smoke">{item.answer}</p>
+              </details>)}
+            </div>
+          </section> : null}
         </div>
       </section>
     </>
