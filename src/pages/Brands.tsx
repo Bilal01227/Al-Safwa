@@ -166,7 +166,7 @@ export function BrandDetailPage() {
       : `${fallbackBrandName} products listed by ${business.name} in Oman. Contact us to confirm models, availability and quotation.`,
     path: `/brands/${brandSlug ?? ""}`,
     jsonLd: brandJsonLd,
-    indexable: Boolean(brandSlug),
+    indexable: Boolean(brandSlug && brand),
     enabled: Boolean(brandSlug) && brand !== null,
   });
 
