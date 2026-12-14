@@ -228,9 +228,27 @@ jobs:
             test "$status" = "200"
             grep -qi '<title>' "$output"
             grep -Fq "rel=\"canonical\" href=\"https://alsafwaoman.com$path" "$output"
+            case "$path" in
+              /ar/products/?*|/ar/brands/?*|/ar/categories/?*)
+                grep -Fq 'name="robots" content="noindex, follow"' "$output"
+                ;;
+              /products/*|/brands/*|/categories/*)
+                grep -Fq 'name="robots" content="index, follow' "$output"
+                ;;
+            esac
             rm -f "$output"
             echo "HTTP 200 + canonical verified: $path"
           done
+          # Check the served catalogue heads, not only the build artifacts.
+          query_page="$(mktemp)"
+          query_status="$(curl --show-error --silent --location --output "$query_page" --write-out '%{http_code}' \
+            --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
+            "https://alsafwaoman.com/products/?cat=generators")"
+          test "$query_status" = "200"
+          grep -Fq 'id="parameterized-url-robots-guard"' "$query_page"
+          grep -Fq 'robots.setAttribute("content", "noindex, follow")' "$query_page"
+          grep -Fq 'canonical.href = window.location.origin + window.location.pathname + window.location.search' "$query_page"
+          rm -f "$query_page"
           sitemap="$(mktemp)"
           curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
             https://alsafwaoman.com/sitemap.xml -o "$sitemap"
@@ -245,11 +263,24 @@ jobs:
             grep -q '<urlset' "$sitemap_part"
             rm -f "$sitemap_part"
           done
+          en_products="$(mktemp)"
+          curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
+            https://alsafwaoman.com/sitemap-products-en.xml -o "$en_products"
+          grep -Fq '<loc>https://alsafwaoman.com/products/cat-diesel-generator-650/</loc>' "$en_products"
+          rm -f "$en_products"
+          ar_products="$(mktemp)"
+          curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
+            https://alsafwaoman.com/sitemap-products-ar.xml -o "$ar_products"
+          ! grep -Fq '<loc>https://alsafwaoman.com/ar/products/cat-diesel-generator-650/</loc>' "$ar_products"
+          rm -f "$ar_products"
           for discovery_file in llms.txt llms-full.txt; do
             discovery="$(mktemp)"
             curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
               "https://alsafwaoman.com/$discovery_file" -o "$discovery"
             grep -Fq 'Al Safwa Trading' "$discovery"
+            if [ "$discovery_file" = "llms-full.txt" ]; then
+              grep -Fq '/products/cat-diesel-generator-650/' "$discovery"
+            fi
             rm -f "$discovery"
           done
           qr="$(mktemp)"
