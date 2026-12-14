@@ -23,7 +23,7 @@ export const getBrandLogoUrl = (path?: string) => !path ? "" : (path.startsWith(
 function usableBrandLogo(path?: string | null): string | undefined {
   if (!path) return undefined;
   // Google S2 favicons are website icons, not verified manufacturer wordmarks.
-  if (/google\\.com\\/s2\\/favicons/i.test(path)) return undefined;
+  if (path.toLowerCase().includes("google.com/s2/favicons")) return undefined;
   return path;
 }
 
