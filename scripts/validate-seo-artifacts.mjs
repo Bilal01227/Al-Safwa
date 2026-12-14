@@ -163,12 +163,12 @@ const generalPageUrls = sitemapByFile.get("sitemap-pages.xml");
 for (const url of generalPageUrls) {
   const pathname = new URL(url).pathname;
   const parts = pathname.split("/").filter(Boolean);
-  const isCollection = /\\/(ar\\/)?(brands|categories)\\/[^/]+\\/$/.test(pathname);
+  const isCollection = /^\/(ar\/)?(brands|categories)\/[^/]+\/$/.test(pathname);
   const isRootOrIndex =
     pathname === "/" || pathname === "/ar/" ||
     pathname === "/products/" || pathname === "/ar/products/" ||
     pathname === "/brands/" || pathname === "/ar/brands/";
-  const route = pathname === "/" ? "" : pathname.replace(/^\\/+|\\/+$/g, "");
+  const route = pathname === "/" ? "" : pathname.replace(/^\/+|\/+$/g, "");
   const html = await readFile(path.join(dist, route, "index.html"), "utf8");
   if (!isCollection && !isRootOrIndex && !html.includes('id="static-route-content"')) {
     throw new Error("Core route is missing a meaningful static HTML body: " + url);
