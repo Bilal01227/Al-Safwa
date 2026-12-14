@@ -11,11 +11,11 @@ const expectedSitemaps = [
   "sitemap-pages.xml",
 ];
 
-if (!/<sitemapindex\\b/i.test(sitemapIndex)) {
+if (!/<sitemapindex\b/i.test(sitemapIndex)) {
   throw new Error("sitemap.xml must be a sitemap index.");
 }
 const sitemapFiles = Array.from(
-  sitemapIndex.matchAll(/<loc>https:\/\/alsafwaoman\\.com\/([^<]+)<\/loc>/g),
+  sitemapIndex.matchAll(/<loc>https:\/\/alsafwaoman\.com\/([^<]+)<\/loc>/g),
   (match) => match[1],
 );
 for (const filename of expectedSitemaps) {
@@ -61,8 +61,8 @@ const sitemapByFile = new Map();
 const allUrls = [];
 for (const filename of expectedSitemaps) {
   const xml = await readFile(path.join(dist, filename), "utf8");
-  if (!/<urlset\\b/i.test(xml)) throw new Error(filename + " is not a URL set.");
-  const urls = Array.from(xml.matchAll(/<loc>(https:\/\/alsafwaoman\\.com[^<]*)<\/loc>/g), (match) => match[1]);
+  if (!/<urlset\b/i.test(xml)) throw new Error(filename + " is not a URL set.");
+  const urls = Array.from(xml.matchAll(/<loc>(https:\/\/alsafwaoman\.com[^<]*)<\/loc>/g), (match) => match[1]);
   sitemapByFile.set(filename, urls);
   allUrls.push(...urls);
 }
@@ -71,17 +71,17 @@ if (!allUrls.length) throw new Error("Sitemaps are empty.");
 if (uniqueUrls.size !== allUrls.length) throw new Error("Sitemap files contain duplicate URLs.");
 
 const readRoute = async (pathname) => {
-  const route = pathname === "/" ? "" : pathname.replace(/^\\/+|\\/+$/g, "");
+  const route = pathname === "/" ? "" : pathname.replace(/^\/+|\/+$/g, "");
   const filename = path.join(dist, route, "index.html");
   await stat(filename);
   return readFile(filename, "utf8");
 };
 const canonicalOf = (html) => Array.from(
-  html.matchAll(/<link\\s+rel="canonical"\\s+href="([^"]+)"\\s*\\/?\\s*>/gi),
+  html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"\s*\/?\s*>/gi),
   (match) => match[1],
 );
-const isNoindex = (html) => /<meta\\s+name="robots"\\s+content="noindex,\\s*follow"/i.test(html);
-const isIndexFollow = (html) => /<meta\\s+name="robots"\\s+content="index,\\s*follow/i.test(html);
+const isNoindex = (html) => /<meta\s+name="robots"\s+content="noindex,\s*follow"/i.test(html);
+const isIndexFollow = (html) => /<meta\s+name="robots"\s+content="index,\s*follow/i.test(html);
 const routeInSitemap = (url) => uniqueUrls.has(url);
 
 for (const url of allUrls) {
@@ -93,10 +93,10 @@ for (const url of allUrls) {
   if (canonicals.length !== 1 || canonicals[0] !== url) {
     throw new Error("Canonical mismatch or duplicate canonical: " + url + " -> " + canonicals.join(", "));
   }
-  if (!/<title>[^<]+<\\/title>/i.test(html)) throw new Error("Missing title: " + url);
-  if (!/<meta\\s+name="description"\\s+content="[^"]+"/i.test(html)) throw new Error("Missing description: " + url);
+  if (!/<title>[^<]+<\/title>/i.test(html)) throw new Error("Missing title: " + url);
+  if (!/<meta\s+name="description"\s+content="[^"]+"/i.test(html)) throw new Error("Missing description: " + url);
   if (isNoindex(html) || !isIndexFollow(html)) throw new Error("Indexable sitemap URL must have index, follow: " + url);
-  for (const anchor of html.matchAll(/<a\\b[^>]*\\bhref="(\\/[^"#?]*)"/gi)) {
+  for (const anchor of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)"/gi)) {
     const target = new URL(anchor[1], origin);
     if (target.pathname !== "/" && !target.pathname.endsWith("/")) {
       throw new Error("Internal anchor points to a non-trailing-slash URL: " + url + " -> " + anchor[1]);
@@ -108,7 +108,7 @@ for (const url of allUrls) {
     }
   }
   if (parsed.pathname.startsWith("/ar/") &&
-      !/<html\\b(?=[^>]*\\blang="ar-OM")(?=[^>]*\\bdir="rtl")[^>]*>/i.test(html)) {
+      !/<html\b(?=[^>]*\blang="ar-OM")(?=[^>]*\bdir="rtl")[^>]*>/i.test(html)) {
     throw new Error("Arabic route missing Arabic language and RTL attributes: " + url);
   }
   const parts = parsed.pathname.split("/").filter(Boolean);
@@ -134,7 +134,7 @@ for (const url of allUrls) {
     }
   }
 
-  const collection = parsed.pathname.match(/^\\/(ar\\/)?(brands|categories)\\/([A-Za-z0-9-]+)\\/$/);
+  const collection = parsed.pathname.match(/^\/(ar\/)?(brands|categories)\/([A-Za-z0-9-]+)\/$/);
   if (collection) {
     if (!html.includes('id="static-route-content"') ||
         !html.includes('"@type":"CollectionPage"') ||
@@ -180,9 +180,9 @@ for (const slug of productSlugs) {
     if (!enId || enId !== arId || enId !== enUrl + "#product") {
       throw new Error("EN/AR product pages do not share the same product entity id: " + slug);
     }
-    const enHeading = enHtml.match(/<main id="static-product-content"[^>]*>[\\s\\S]*?<h1>([^<]+)<\\/h1>/)?.[1] || "";
-    const arHeading = arHtml.match(/<main id="static-product-content"[^>]*>[\\s\\S]*?<h1>([^<]+)<\\/h1>/)?.[1] || "";
-    if (!enHeading || !arHeading || enHeading === arHeading || !/[\\u0600-\\u06FF]/.test(arHeading)) {
+    const enHeading = enHtml.match(/<main id="static-product-content"[^>]*>[\s\S]*?<h1>([^<]+)<\/h1>/)?.[1] || "";
+    const arHeading = arHtml.match(/<main id="static-product-content"[^>]*>[\s\S]*?<h1>([^<]+)<\/h1>/)?.[1] || "";
+    if (!enHeading || !arHeading || enHeading === arHeading || !/[\u0600-\u06FF]/.test(arHeading)) {
       throw new Error("Translated Arabic product heading is missing or not distinct: " + slug);
     }
   }
@@ -207,7 +207,7 @@ for (const pathname of requiredIndexablePages) {
 // excluded from indexable sitemaps until the full Arabic fields are available.
 for (const englishUrl of sitemapByFile.get("sitemap-pages.xml")) {
   const pathname = new URL(englishUrl).pathname;
-  const match = pathname.match(/^\\/(brands|categories)\\/([A-Za-z0-9-]+)\\/$/);
+  const match = pathname.match(/^\/(brands|categories)\/([A-Za-z0-9-]+)\/$/);
   if (!match) continue;
   const arabicPath = "/ar/" + match[1] + "/" + match[2] + "/";
   const arabicUrl = origin + arabicPath;
