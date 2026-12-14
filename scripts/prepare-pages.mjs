@@ -68,7 +68,7 @@ async function fetchProductRecords() {
   const records = [];
   for (let offset = 0; ; offset += 250) {
     const url = new URL(base.replace(/\/$/, "") + "/rest/v1/products");
-    url.searchParams.set("select", "id,slug,name,brand_id,category_id,subcategory_id,model_number,short_description,full_description,specifications,price,currency,price_type,availability_status,verified,source_url,source_company");
+    url.searchParams.set("select", "id,slug,name,brand_id,category_id,subcategory_id,model_number,sku,short_description,full_description,specifications,name_ar,description_ar,specifications_ar,faq_en,faq_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,price,currency,price_type,availability_status,verified,source_url,source_company");
     url.searchParams.set("active", "eq.true");
     url.searchParams.set("limit", "250");
     url.searchParams.set("offset", String(offset));
@@ -138,7 +138,7 @@ if (incompleteDescriptions.length) {
 
 const [brandRecords, categoryRecords, productImageRecords] = await Promise.all([
   fetchReferenceRows("brands", "id,name,slug"),
-  fetchReferenceRows("categories", "id,name,slug,parent_id"),
+  fetchReferenceRows("categories", "id,name,slug,parent_id,description,blurb,seo_title,seo_description,name_ar,description_ar,blurb_ar,seo_title_ar,seo_description_ar"),
   fetchReferenceRows("product_images", "product_id,storage_path,is_primary,sort_order"),
 ]);
 const productBySlug = new Map(productRecords.map((record) => [record.slug, record]));
@@ -249,6 +249,7 @@ function arabicCategoryName(categoryName) {
   return arabicCategoryMap[categoryName] || "المعدات والمنتجات الصناعية";
 }
 function arabicProductName(record) {
+  if (String(record.name_ar || "").trim()) return cleanText(record.name_ar);
   const brandName = productBrand(record);
   let name = cleanText(record.name || humanize(record.slug));
   while (brandName && name.toLowerCase().startsWith(brandName.toLowerCase() + " ")) {
@@ -329,12 +330,39 @@ function specificationEntries(specifications) {
   return entries;
 }
 function productSpecifications(record, arabic) {
-  const entries = specificationEntries(record.specifications);
+  const source = arabic && record.specifications_ar && Object.keys(record.specifications_ar).length
+    ? record.specifications_ar
+    : record.specifications;
+  const entries = specificationEntries(source).filter(([key]) => {
+    const normalized = cleanText(key).toLowerCase();
+    return !normalized.includes("source") &&
+      normalized !== "manufacturer / catalogue vendor" &&
+      !normalized.startsWith("verification ");
+  });
   if (!entries.length) return "";
-  return '<dl class="product-specifications">' + entries.map(([key, value]) =>
-    '<div><dt>' + htmlEscape(arabic ? arabicSpecLabel(key) : key) + '</dt><dd dir="auto">' +
-    htmlEscape(arabic ? arabicSpecValue(value) : value) + '</dd></div>'
-  ).join("") + "</dl>";
+  return '<div class="product-specifications-wrap"><table class="product-specifications"><tbody>' +
+    entries.map(([key, value]) =>
+      '<tr><th scope="row">' + htmlEscape(arabic ? key : key) + '</th><td dir="auto">' +
+      htmlEscape(value) + '</td></tr>'
+    ).join("") + '</tbody></table></div>';
+}
+
+function productFaqs(record, arabic) {
+  const rows = arabic ? record.faq_ar : record.faq_en;
+  if (!Array.isArray(rows) || !rows.length) return { html: "", schema: null };
+  const html = '<section class="product-faq"><h2>' + (arabic ? "الأسئلة الشائعة" : "Frequently Asked Questions") + '</h2>' +
+    rows.map((item) => '<details><summary>' + htmlEscape(item.question) + '</summary><p>' + htmlEscape(item.answer) + '</p></details>').join("") +
+    '</section>';
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: rows.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+  return { html, schema };
 }
 function productImageUrl(record) {
   const image = imageByProductId.get(record.id);
@@ -357,17 +385,15 @@ function renderStaticProductContent(record, route) {
   const imageUrl = productImageUrl(record);
   const url = site + route + "/";
   const specsHtml = productSpecifications(record, arabic);
-  const sourceUrl = /^https?:\/\//i.test(String(record.source_url || "")) ? String(record.source_url) : "";
   const localizedName = arabic ? arabicProductName(record) : (model && !rawName.toLowerCase().includes(model.toLowerCase()) ? rawName + " (" + model + ")" : rawName);
+  const localizedDescription = arabic ? cleanText(record.description_ar) : fullDescription;
   const summary = arabic
-    ? "هذا الإدراج مخصص لمطابقة المنتج والطراز والبيانات الفنية المتاحة قبل طلب عرض السعر. يرجى مراجعة رقم الطراز والبيانات المنشورة والتأكد من مطابقة التكوين المطلوب مع الشركة المصنعة."
-    : (shortDescription || fullDescription || rawName);
-  const arabicIntro = "يعرض هذا السجل " + localizedName + " ضمن فئة " + categoryArabic + " في كتالوج الصفوة للتجارة في سلطنة عُمان." +
-    (model ? " رقم الطراز المسجل هو " + model + "." : " يُرجى استخدام الاسم التجاري ورقم المنتج عند الاستفسار.") +
-    (Object.keys(record.specifications || {}).length ? " وتعرض الصفحة البيانات الفنية المتاحة في سجل المنتج لمراجعة الخصائص قبل طلب السعر." : " لا يحتوي السجل الحالي على جدول مواصفات منشور؛ يرجى طلب ورقة البيانات الخاصة بالطراز قبل الشراء.") +
-    " قد تختلف التجهيزات والملحقات حسب النسخة والسوق؛ يتم تأكيد التكوين والتوفر والسعر عند طلب عرض السعر.";
+    ? cleanText(record.quick_summary_ar || record.description_ar)
+    : cleanText(record.quick_summary_en || shortDescription || fullDescription || rawName);
+  const faq = productFaqs(record, arabic);
+  if (arabic && !localizedDescription) throw new Error("Arabic translation is missing for " + record.slug);
   const imageHtml = imageUrl
-    ? '<figure><img src="' + htmlEscape(imageUrl) + '" alt="' + htmlEscape(arabic ? localizedName : rawName) + '" width="900" height="700" loading="eager" /></figure>'
+    ? '<figure><img src="' + htmlEscape(imageUrl) + '" alt="' + htmlEscape(brandName + " " + localizedName + (model ? " " + model : "") + " — Al Safwa Trading Oman") + '" width="900" height="700" loading="eager" /></figure>'
     : "";
   const breadcrumb = arabic
     ? '<nav aria-label="مسار التنقل"><a href="/ar/">الرئيسية</a> / <a href="/ar/products/">المنتجات</a> / <span>' + htmlEscape(localizedName) + '</span></nav>'
@@ -375,29 +401,44 @@ function renderStaticProductContent(record, route) {
   const body = arabic
     ? '<main id="static-product-content" lang="ar-OM" dir="rtl">' + breadcrumb +
       '<article><h1>' + htmlEscape(localizedName) + '</h1>' +
-      '<p dir="ltr">الاسم التجاري المسجل: ' + htmlEscape(rawName) + '</p>' +
       '<p>العلامة التجارية: <span dir="ltr">' + htmlEscape(brandName) + '</span> · الفئة: ' + htmlEscape(categoryArabic) + '</p>' +
       (model ? '<p>رقم الطراز: <span dir="ltr">' + htmlEscape(model) + '</span></p>' : "") +
-      imageHtml + '<section><h2>تفاصيل المنتج</h2><p>' + htmlEscape(arabicIntro) + '</p></section>' +
-      (shortDescription ? '<section><h2>الوصف المسجل للمنتج باللغة الإنجليزية</h2><p lang="en-OM" dir="ltr">' + htmlEscape(shortDescription) + '</p>' +
-        (fullDescription && fullDescription !== shortDescription ? '<p lang="en-OM" dir="ltr">' + htmlEscape(fullDescription.slice(0, 2600)) + '</p>' : "") + '</section>' : "") +
-      (specsHtml ? '<section><h2>البيانات الفنية المسجلة</h2>' + specsHtml + '</section>' : "") +
-      '<p>السعر والتوفر: يتم تأكيدهما بعد مراجعة الطراز والكمية ومتطلبات التسليم.</p>' +
-      (sourceUrl ? '<p><a href="' + htmlEscape(sourceUrl) + '" rel="nofollow noopener" target="_blank">المصدر المرجعي للمنتج</a></p>' : "") +
+      imageHtml + '<p class="quick-technical-summary">' + htmlEscape(summary) + '</p>' +
+      '<section><h2>تفاصيل المنتج</h2><p>' + htmlEscape(localizedDescription.slice(0, 6000)) + '</p></section>' +
+      (specsHtml ? '<section><h2>المواصفات الفنية</h2>' + specsHtml + '</section>' : "") +
+      faq.html +
+      '<p>يتم تأكيد السعر والتوفر بعد مراجعة الطراز والكمية والتكوين المطلوب.</p>' +
       '<p><a href="/ar/request-quote/?product=' + encodeURIComponent(record.slug) + '">اطلب عرض سعر لهذا المنتج</a></p></article></main>'
     : '<main id="static-product-content" lang="en-OM">' + breadcrumb +
       '<article><h1>' + htmlEscape(localizedName) + '</h1>' +
-      '<p>' + htmlEscape(summary) + '</p>' +
+      '<p class="quick-technical-summary">' + htmlEscape(summary) + '</p>' +
       '<p>Brand: ' + htmlEscape(brandName) + ' · Category: ' + htmlEscape(categoryName) +
       (model ? ' · Model: ' + htmlEscape(model) : '') + '</p>' +
       imageHtml +
-      (fullDescription && fullDescription !== shortDescription ? '<section><h2>Product details</h2><p>' + htmlEscape(fullDescription.slice(0, 2600)) + '</p></section>' : "") +
+      (fullDescription ? '<section><h2>Product details</h2><p>' + htmlEscape(fullDescription.slice(0, 6000)) + '</p></section>' : "") +
       (specsHtml ? '<section><h2>Specifications</h2>' + specsHtml + '</section>' : "") +
+      faq.html +
       '<p>Price and availability are confirmed against the exact model and requested quantity. Contact Al Safwa Trading in Nizwa, Oman for a quotation.</p>' +
-      (sourceUrl ? '<p><a href="' + htmlEscape(sourceUrl) + '" rel="nofollow noopener" target="_blank">Manufacturer reference</a></p>' : "") +
       '<p><a href="/request-quote/?product=' + encodeURIComponent(record.slug) + '">Request a product quotation</a></p></article></main>';
-  // This catalogue is quote-only and does not publish verified prices or genuine reviews.
-  // Do not emit Product rich-result markup until a compliant Offer or review signal exists.
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": site + "/products/" + record.slug + "/#product",
+    name: localizedName,
+    description: localizedDescription.slice(0, 5000),
+    image: imageUrl || undefined,
+    url,
+    sku: record.sku || undefined,
+    model: model || undefined,
+    brand: { "@type": "Brand", name: brandName },
+    category: arabic ? categoryArabic : categoryName,
+    additionalProperty: specificationEntries(arabic && record.specifications_ar ? record.specifications_ar : record.specifications)
+      .filter(([key]) => {
+        const normalized = cleanText(key).toLowerCase();
+        return !normalized.includes("source") && normalized !== "manufacturer / catalogue vendor" && !normalized.startsWith("verification ");
+      })
+      .map(([name, value]) => ({ "@type": "PropertyValue", name, value })),
+  };
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -407,7 +448,21 @@ function renderStaticProductContent(record, route) {
       { "@type": "ListItem", position: 3, name: localizedName, item: url },
     ],
   };
-  return { body, jsonLd: [breadcrumbSchema], localizedName, arabicIntro };
+  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName };
+}
+
+const missingArabic = productRecords.filter((record) =>
+  !String(record.name_ar || "").trim() ||
+  !String(record.description_ar || "").trim() ||
+  !String(record.meta_title_ar || "").trim() ||
+  !String(record.meta_description_ar || "").trim() ||
+  !Array.isArray(record.faq_ar) || record.faq_ar.length < 3 ||
+  !String(record.quick_summary_ar || "").trim()
+);
+if (missingArabic.length) {
+  throw new Error("Refusing to publish duplicate/partially translated Arabic product pages. Missing localization for " +
+    missingArabic.length + " active products. Run scripts/translate-products.mjs before building. Sample: " +
+    missingArabic.slice(0, 10).map((record) => record.slug).join(", "));
 }
 
 for (const record of productRecords) {
@@ -490,8 +545,10 @@ function replaceMeta(html, key, value, attribute = "name") {
   return html.replace(expression, "$1" + escapeHtml(value) + "$2");
 }
 for (const [route, details] of pages) {
-  const title = details[0];
-  const description = details[1];
+  const localizedRecordMatch = route.match(/^\/ar\/products\/([A-Za-z0-9-]+)$/);
+  const localizedRecord = localizedRecordMatch ? productBySlug.get(localizedRecordMatch[1]) : null;
+  const title = localizedRecord?.meta_title_ar || details[0];
+  const description = localizedRecord?.meta_description_ar || details[1];
   let structuredData = details[2];
   const output = path.join(dist, route.slice(1), "index.html");
   await mkdir(path.dirname(output), { recursive: true });
@@ -553,10 +610,13 @@ for (const [route, details] of pages) {
           #static-product-prerender h2 { margin: 28px 0 10px; font-size: 20px; }
           #static-product-prerender figure { margin: 24px 0; }
           #static-product-prerender img { display: block; width: min(100%, 560px); height: auto; max-height: 520px; object-fit: contain; background: #fff; }
-          #static-product-prerender .product-specifications { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-          #static-product-prerender .product-specifications > div { padding: 12px; border: 1px solid rgba(23,25,29,.14); background: #fff; }
-          #static-product-prerender .product-specifications dt { color: #62666d; font-size: 12px; }
-          #static-product-prerender .product-specifications dd { margin: 4px 0 0; font-weight: 600; }
+          #static-product-prerender .product-specifications { width: 100%; border-collapse: collapse; }
+          #static-product-prerender .product-specifications th, #static-product-prerender .product-specifications td { padding: 12px; border: 1px solid rgba(23,25,29,.14); text-align: start; vertical-align: top; }
+          #static-product-prerender .product-specifications th { width: 38%; background: #fff; color: #62666d; font-weight: 600; }
+          #static-product-prerender .product-faq { margin-top: 28px; }
+          #static-product-prerender .product-faq details { margin: 10px 0; padding: 14px; border: 1px solid rgba(23,25,29,.14); background: #fff; }
+          #static-product-prerender .product-faq summary { cursor: pointer; font-weight: 600; }
+          #static-product-prerender .product-faq p { margin-top: 9px; }
         </style>`;
       html = html.replace("</head>", prerenderStyles + "</head>");
       html = html.replace(rootMarker, '<div id="static-product-prerender">' + productContent.body + '</div>' + rootMarker);
