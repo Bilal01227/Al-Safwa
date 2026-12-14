@@ -221,16 +221,12 @@ function Footer({ locale = "en" }: { locale?: "en" | "ar" }) {
               <IcPhone /> Call
             </CTAButton>
           </div>
-          {business.placeholdersPending && (
-            <p className="mt-6 inline-block border border-dashed border-caution/50 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-caution">
-              Contact details pending final verification
-            </p>
-          )}
+
         </div>
 
         <FooterCol title={arabic ? "الأقسام" : "Divisions"}>
           {categories.map((c) => (
-            <FooterLink key={c.slug} to={prefix + (c.slug === "rental-equipment" ? "/rental/" : `/products/?cat=${c.slug}`)}>
+            <FooterLink key={c.slug} to={prefix + (c.slug === "rental-equipment" ? "/rental/" : `/categories/${c.slug}/`)}>
               {c.name}
             </FooterLink>
           ))}
