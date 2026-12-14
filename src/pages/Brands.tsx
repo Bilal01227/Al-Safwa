@@ -130,6 +130,7 @@ export function BrandDetailPage() {
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
+      "@id": `https://alsafwaoman.com/brands/${brand.slug}/#brand`,
       name: brand.name,
       description: brand.about,
       url: `https://alsafwaoman.com/brands/${brand.slug}/`,
