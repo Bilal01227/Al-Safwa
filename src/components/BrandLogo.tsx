@@ -22,7 +22,7 @@ export default function BrandLogo({
     let live = true;
     const load = async () => {
       let path = logoPath;
-      if (path && /google\\.com\\/s2\\/favicons/i.test(path)) path = undefined;
+      if (path && path.toLowerCase().includes("google.com/s2/favicons")) path = undefined;
       if (!path) {
         const { data } = await supabase
           .from("brands")
@@ -31,7 +31,7 @@ export default function BrandLogo({
           .eq("active", true)
           .maybeSingle();
         path = data?.logo_path || undefined;
-        if (path && /google\\.com\\/s2\\/favicons/i.test(path)) path = undefined;
+        if (path && path.toLowerCase().includes("google.com/s2/favicons")) path = undefined;
       }
       if (!live || !path) {
         if (live) setUrl(null);
