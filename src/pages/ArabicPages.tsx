@@ -219,7 +219,15 @@ export default function ArabicPages() {
           .then((p)=>{if(live)setProduct(p);})
           .catch((fetchError)=>{if(live){lookupFailed=true;setProductLookupError(true);console.error("Arabic product detail could not be loaded:",slug,fetchError);}})
       : fetchProducts().then((v)=>{if(live)setProducts(v);}))
-      : section==="brands" ? (isBrandDetail ? fetchBrand(slug).then((v)=>{if(live){setBrand(v);if(v)fetchProductsByBrand(v.slug).then((rows)=>live&&setBrandProducts(rows));}}) : fetchBrands().then((v)=>{if(live)setBrands(v);}))
+      : section==="brands" ? (isBrandDetail
+        ? fetchBrand(slug).then(async (v) => {
+            if (!live) return;
+            setBrand(v);
+            if (v) setBrandProducts(await fetchProductsByBrand(v.slug));
+            else setBrandProducts([]);
+            if (live) revealStaticProductPrerender();
+          })
+        : fetchBrands().then((v)=>{if(live)setBrands(v);}))
       : section==="rental" ? fetchRentalItems().then((v)=>{if(live)setRentals(v);})
       : section==="categories" ? Promise.all([fetchProducts(),fetchCategories()]).then(([v,rows])=>{if(live){setProducts(v);setCategoryRows(rows);}})
       : Promise.resolve();
@@ -367,7 +375,7 @@ export default function ArabicPages() {
     jsonLd:pageMeta.jsonLd,
     indexable:isProductDetail ? productMatchesSlug : !nonIndexableQueryPage,
     // Keep the build-time product metadata intact until the matching live record is loaded.
-    enabled:productMetaReady,
+    enabled:productMetaReady && (!isBrandDetail || (!loading && brand !== undefined)) && (!isCategoryDetail || !loading),
   });
 
   const visibleProducts = products.filter((p)=> (!search || `${p.productName} ${p.brand} ${p.modelNumber}`.toLowerCase().includes(search.toLowerCase())) && (!category || p.category===category) && (!brandFilter || p.brand===brandFilter));
