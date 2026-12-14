@@ -23,6 +23,8 @@ export function ProductsPage() {
   const sub = params.get("sub") ?? "";
   
   const price = params.get("price") ?? "";
+  const page = params.get("page") ?? "";
+  const product = params.get("product") ?? "";
 
   const [all, setAll] = useState<Product[] | null>(null);
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
@@ -86,7 +88,7 @@ export function ProductsPage() {
     });
   };
 
-  const hasFilters = Boolean(q || brand || cat || sub || price);
+  const hasFilters = Boolean(q || brand || cat || sub || price || page || product);
 
   // Filter combinations are useful to visitors but should not become separate
   // search landing pages. Keep one canonical, indexable catalogue URL.
