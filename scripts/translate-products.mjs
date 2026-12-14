@@ -330,11 +330,9 @@ async function translateStaticEntities(table, entityType) {
           !Array.isArray(row.faq_ar) || row.faq_ar.length < 3) {
         throw new Error("Incomplete " + entityType + " translation for " + record.slug);
       }
-      const update = {
+      const commonUpdate = {
         name_ar: row.name_ar.trim(),
         description_ar: row.description_ar.trim(),
-        meta_title_ar: row.meta_title_ar.trim(),
-        meta_description_ar: row.meta_description_ar.trim(),
         quick_summary_en: row.quick_summary_en.trim(),
         quick_summary_ar: row.quick_summary_ar.trim(),
         faq_en: row.faq_en,
@@ -342,12 +340,18 @@ async function translateStaticEntities(table, entityType) {
       };
       let updateResult;
       if (table === "brands") {
-        updateResult = await supabase.from("brands").update(update).eq("id", record.id);
+        updateResult = await supabase.from("brands").update({
+          ...commonUpdate,
+          meta_title_ar: row.meta_title_ar.trim(),
+          meta_description_ar: row.meta_description_ar.trim()
+        }).eq("id", record.id);
       } else {
-        update.blurb_ar = row.blurb_ar.trim() || row.description_ar.trim();
-        update.seo_title_ar = row.meta_title_ar.trim();
-        update.seo_description_ar = row.meta_description_ar.trim();
-        updateResult = await supabase.from("categories").update(update).eq("id", record.id);
+        updateResult = await supabase.from("categories").update({
+          ...commonUpdate,
+          blurb_ar: row.blurb_ar.trim() || row.description_ar.trim(),
+          seo_title_ar: row.meta_title_ar.trim(),
+          seo_description_ar: row.meta_description_ar.trim()
+        }).eq("id", record.id);
       }
       if (updateResult.error) {
         throw new Error("Supabase " + entityType + " update failed for " + record.slug + ": " + updateResult.error.message);
