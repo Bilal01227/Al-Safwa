@@ -394,7 +394,7 @@ export function ProductDetailPage() {
   if (product === null && lookupError) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
-        <MonoTag tone="neutral">Catalogue temporarily unavailable</MonoTag>
+        <MonoTag tone="light">Catalogue temporarily unavailable</MonoTag>
         <h1 className="mt-5 font-display text-4xl font-semibold uppercase">{productTitle}</h1>
         <p className="mt-4 text-smoke">
           We could not retrieve the live catalogue record at this moment. This product listing has not been marked as removed.
@@ -537,7 +537,7 @@ export function ProductDetailPage() {
 
       <section className="bg-paper-2 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHead eyebrow="Product details" title="Specifications" />
+          <SectionHead index="02" title="Specifications" />
           <div className="mt-8 grid gap-6 lg:grid-cols-3">
             <div className="border border-ink/10 bg-card p-6 lg:col-span-2">
               <p className="leading-relaxed text-smoke">{p.description || p.shortDescription || "Detailed specifications are confirmed against the exact make and model before quotation."}</p>
@@ -566,13 +566,13 @@ export function ProductDetailPage() {
               </section> : null}
             </div>
             <aside className="border border-ink/10 bg-card p-6">
-              <MonoTag tone="neutral">Supply note</MonoTag>
+              <MonoTag tone="light">Supply note</MonoTag>
               <h2 className="mt-4 font-display text-2xl font-semibold uppercase">Need a bulk quantity?</h2>
               <p className="mt-2 text-smoke">Send the model, quantity and delivery requirement. We will confirm commercial terms and lead time.</p>
               <CTAButton className="mt-6 w-full" to={`/request-quote?product=${encodeURIComponent(p.slug)}`} variant="dark">
                 Request a quote
               </CTAButton>
-              <CTAButton className="mt-3 w-full" href={telHref()} variant="light">
+              <CTAButton className="mt-3 w-full" href={telHref} variant="light">
                 <IcPhone /> Call us
               </CTAButton>
             </aside>
@@ -583,7 +583,7 @@ export function ProductDetailPage() {
       {related.length > 0 && (
         <section className="bg-paper py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <SectionHead eyebrow="Related products" title="You may also need" />
+            <SectionHead index="03" title="You may also need" />
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((item, i) => (
                 <Reveal key={item.slug} delay={(i % 4) * 60}>
