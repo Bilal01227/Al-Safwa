@@ -157,7 +157,7 @@ export function BrandDetailPage() {
 
   usePageMeta({
     title: siteTitle(brand
-      ? (brand.metaTitleAr ? brand.name : (brand.slug === "makita" ? "Makita Power Tools in Oman" : `${brand.name} in Oman`))
+      ? (brand.slug === "makita" ? "Makita Power Tools in Oman" : `${brand.name} in Oman`)
       : (brandSlug === "makita" ? "Makita Power Tools in Oman" : `${fallbackBrandName} in Oman`)),
     description: brand
       ? brand.slug === "makita"
@@ -167,6 +167,7 @@ export function BrandDetailPage() {
     path: `/brands/${brandSlug ?? ""}`,
     jsonLd: brandJsonLd,
     indexable: Boolean(brandSlug),
+    enabled: Boolean(brandSlug) && brand !== null,
   });
 
   if (lookupError) {
