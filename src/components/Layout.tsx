@@ -309,6 +309,8 @@ function FloatingWhatsApp() {
 
 export default function Layout({ children, locale = "en" }: { children: ReactNode; locale?: "en" | "ar" }) {
   useEffect(() => {
+    // Static route snapshots remain visible until this route's data has rendered.
+    // Product detail pages retain their own async reveal control.
     const root = document.documentElement;
     const oldLang = root.lang;
     const oldDir = root.dir;
