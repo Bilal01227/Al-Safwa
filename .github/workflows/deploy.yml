@@ -84,7 +84,13 @@ jobs:
             grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-en.xml"
             test -s "dist/ar/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/ar/$PRODUCT_ROUTE/index.html"
-            grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-ar.xml"
+            # Only fully translated Arabic product pages are indexable and included in the Arabic sitemap.
+            if grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-ar.xml"; then
+              ! grep -Fq 'name="robots" content="noindex, follow"' "dist/ar/$PRODUCT_ROUTE/index.html"
+              grep -Fq 'name="robots" content="index, follow' "dist/ar/$PRODUCT_ROUTE/index.html"
+            else
+              grep -Fq 'name="robots" content="noindex, follow"' "dist/ar/$PRODUCT_ROUTE/index.html"
+            fi
             grep -Fq 'id="static-product-content"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'id="static-product-content"' "dist/ar/$PRODUCT_ROUTE/index.html"
           done
