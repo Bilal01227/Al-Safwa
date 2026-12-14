@@ -7,10 +7,10 @@ import { fetchProducts, fetchProductBySlug, fetchProductsByBrand } from "../lib/
 import { fetchBrands, fetchBrand } from "../lib/data/brands";
 import BrandLogo from "../components/BrandLogo";
 import { fetchRentalItems } from "../lib/data/rental";
-import { categories } from "../lib/data/categories";
+import { categories, fetchCategories } from "../lib/data/categories";
 import { services } from "../lib/data/services";
 import { saveSubmission } from "../lib/submissions";
-import type { Product, Brand, RentalItem } from "../lib/types";
+import type { Product, Brand, RentalItem, Category } from "../lib/types";
 
 const categoryNames: Record<string,string> = {
   "power-tools":"الأدوات الكهربائية","heavy-machinery":"الآلات الثقيلة","welding-equipment":"معدات اللحام",
@@ -190,6 +190,7 @@ export default function ArabicPages() {
   const [brand,setBrand] = useState<Brand | undefined>();
   const [brandProducts,setBrandProducts] = useState<Product[]>([]);
   const [rentals,setRentals] = useState<RentalItem[]>([]);
+  const [categoryRows,setCategoryRows] = useState<Category[]>(categories);
   const [loading,setLoading] = useState(isProductDetail);
   const [productLookupError,setProductLookupError] = useState(false);
   const [search,setSearch] = useState("");
@@ -203,6 +204,7 @@ export default function ArabicPages() {
   const isRental = isQuote && params.get("intent") === "rental";
   const isRepair = section === "repair";
   const service = services.find((s)=>s.slug===slug);
+  const activeCategory = categoryRows.find((row)=>row.slug===slug);
 
   useEffect(()=>{
     let live=true;
@@ -219,7 +221,7 @@ export default function ArabicPages() {
       : fetchProducts().then((v)=>{if(live)setProducts(v);}))
       : section==="brands" ? (isBrandDetail ? fetchBrand(slug).then((v)=>{if(live){setBrand(v);if(v)fetchProductsByBrand(v.slug).then((rows)=>live&&setBrandProducts(rows));}}) : fetchBrands().then((v)=>{if(live)setBrands(v);}))
       : section==="rental" ? fetchRentalItems().then((v)=>{if(live)setRentals(v);})
-      : section==="categories" ? fetchProducts().then((v)=>{if(live)setProducts(v);})
+      : section==="categories" ? Promise.all([fetchProducts(),fetchCategories()]).then(([v,rows])=>{if(live){setProducts(v);setCategoryRows(rows);}})
       : Promise.resolve();
     Promise.resolve(task).finally(()=>{
       if(live){
@@ -239,17 +241,17 @@ export default function ArabicPages() {
       ? (product ? arabicProductName(product) + (product.modelNumber && product.modelNumber!=="—" ? " | رقم الطراز " + product.modelNumber : "") + " | تفاصيل المنتج" : "تفاصيل المنتج")
       : "كتالوج المنتجات")
       : section==="brands" ? (isBrandDetail ? brand?.nameAr || brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
-      : section==="categories" ? (categoryNames[slug] || "فئة المنتجات")
+      : section==="categories" ? (activeCategory?.nameAr || categoryNames[slug] || "فئة المنتجات")
       : section==="rental" ? "تأجير المعدات والآليات"
       : section==="services" ? (isServiceDetail ? serviceNames[slug] || service?.name || "الخدمات" : "خدمات المعدات")
       : isRepair ? "طلب إصلاح أو صيانة" : isQuote ? (isRental ? "طلب عرض سعر للتأجير" : "طلب عرض سعر") : section === "contact" ? "تواصل مع الصفوة للتجارة في نزوى" : "تواصل معنا";
     const description = isProductDetail && product
       ? arabicProductDescription(product).slice(0, 300)
       : isCategoryDetail
-        ? "تصفح " + (categoryNames[slug] || "المنتجات الصناعية") + " المدرجة لدى الصفوة للتجارة في عُمان. راجع بيانات الطراز والمواصفات، وتواصل معنا لتأكيد السعر والتوفر."
+        ? (activeCategory?.seoDescriptionAr || activeCategory?.descriptionAr || activeCategory?.blurbAr || ("تصفح " + (categoryNames[slug] || "المنتجات الصناعية") + " المدرجة لدى الصفوة للتجارة في عُمان. راجع بيانات الطراز والمواصفات، وتواصل معنا لتأكيد السعر والتوفر."))
         : section === "contact"
         ? "تواصل مع الصفوة للتجارة في نزوى، محافظة الداخلية، سلطنة عُمان عبر الهاتف أو واتساب لاستفسارات المنتجات والتأجير والإصلاح وطلب عروض الأسعار."
-        : isBrandDetail && brand ? `منتجات ${brand.name} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.` : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
+        : isBrandDetail && brand ? (brand.metaDescriptionAr || brand.descriptionAr || `منتجات ${brand.name} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.`) : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
     const path = location.pathname.replace(/\/$/,"") || "/ar";
     const jsonLd = isProductDetail && product ? [
       {
