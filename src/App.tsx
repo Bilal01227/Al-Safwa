@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation, Link, useNavigate } from "react-router-dom";
 import Layout from "./components/Layout";
 import { business } from "./lib/business";
+import { revealStaticProductPrerender } from "./lib/seo";
 import { CTAButton } from "./components/kit";
 import { trackEvent, trackPageView } from "./lib/analytics";
 
@@ -39,6 +40,19 @@ function CanonicalTrailingSlash() {
       navigate({ pathname: pathname + "/", search: location.search, hash: location.hash }, { replace: true });
     }
   }, [location.pathname, location.search, location.hash, navigate]);
+  return null;
+}
+
+function ReleaseStaticSnapshotForRegularRoutes() {
+  const location = useLocation();
+  useEffect(() => {
+    const path = location.pathname.replace(/\\/+$/, "") || "/";
+    const dataDetail =
+      /^\\/(ar\\/)?products\\/[^/]+$/.test(path) ||
+      /^\\/(ar\\/)?brands\\/[^/]+$/.test(path) ||
+      /^\\/(ar\\/)?categories\\/[^/]+$/.test(path);
+    if (!dataDetail) revealStaticProductPrerender();
+  }, [location.pathname]);
   return null;
 }
 
@@ -105,6 +119,7 @@ function Forbidden() {
 export default function App() {
   return <BrowserRouter>
     <CanonicalTrailingSlash />
+    <ReleaseStaticSnapshotForRegularRoutes />
     <RouteAnalytics />
     <ScrollToTop />
     <Suspense fallback={null}>
