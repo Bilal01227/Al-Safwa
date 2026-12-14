@@ -18,7 +18,7 @@ export default function ProductCard({ product, index, onCompareToggle, isCompare
     <article className="card-hard group flex flex-col">
       <Link to={`/products/${product.slug}/`} className="relative block overflow-hidden bg-paper-2" tabIndex={-1} aria-hidden="true">
         <div className="aspect-[4/3] overflow-hidden">
-          {product.imageUrl ? <img src={product.imageUrl} alt={product.imageIsCategoryFallback ? `Representative category image for ${product.productName}; individual product photo not yet assigned` : product.productName} loading="lazy" width={900} height={700}
+          {product.imageUrl ? <img src={product.imageUrl} alt={`${product.brand} ${product.productName} ${product.modelNumber !== "—" ? product.modelNumber : ""} — Al Safwa Trading Oman`} loading="lazy" width={900} height={700}
             onError={(e)=>{const img=e.currentTarget;if(!img.dataset.fallbackApplied&&product.fallbackImageUrl&&img.src!==new URL(product.fallbackImageUrl,window.location.href).href){img.dataset.fallbackApplied="true";img.src=product.fallbackImageUrl;return;}img.style.display="none";const placeholder=img.nextElementSibling as HTMLElement|null;if(placeholder)placeholder.classList.remove("hidden");}}
             className="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]" /> : null}
           <div className="hidden absolute inset-0 grid place-items-center bg-paper-2 px-4 text-center">
