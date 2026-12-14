@@ -2,48 +2,41 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
 
+# Query URLs carry crawlable noindex directives; do not block them in robots.txt.
 User-agent: Googlebot
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /*?*
 
 Sitemap: https://alsafwaoman.com/sitemap.xml
