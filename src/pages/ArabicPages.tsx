@@ -401,7 +401,7 @@ export default function ArabicPages() {
 
   if(section==="products" && !isProductDetail) return <Page title="كتالوج المنتجات" lead="تصفح الأدوات والمعدات والمنتجات الصناعية. تواصل معنا لمعرفة السعر وطلب عرض سعر.">
     <div className="mb-6 grid gap-3 md:grid-cols-[1fr_240px]"><input className="field" value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن منتج أو علامة تجارية..." aria-label="بحث"/><select className="field" value={category} onChange={e=>setCategory(e.target.value)}><option value="">جميع الفئات</option>{categories.filter(c=>c.slug!=="rental-equipment").map(c=><option key={c.slug} value={c.slug}>{categoryNames[c.slug]||c.name}</option>)}</select></div>
-    {loading ? <p>جارٍ تحميل المنتجات...</p> : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visibleProducts.map(p=><ProductTile key={p.id} p={p}/>)}</div>}
+    {loading ? <p>جارٍ تحميل المنتجات...</p> : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visibleProducts.map(p=><ProductTile key={p.slug} p={p}/>)}</div>}
   </Page>;
 
   if(isProductDetail) return <Page title={product ? arabicProductName(product) : "تفاصيل المنتج"} lead={product ? arabicProductDescription(product) : "تفاصيل المنتج وطلب السعر من الصفوة للتجارة في سلطنة عُمان."}>
