@@ -87,6 +87,12 @@ for (const url of urls) {
   if (!/<title>[^<]+<\/title>/i.test(html)) throw new Error("Missing title: " + url);
   if (!/<meta\s+name="description"\s+content="[^"]+"/i.test(html)) throw new Error("Missing meta description: " + url);
   if (/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(html)) throw new Error("Noindex URL listed in sitemap: " + url);
+  for (const anchor of html.matchAll(/<a\b[^>]*\bhref="(\/[^"]*)"/gi)) {
+    const target = new URL(anchor[1], origin);
+    if (target.pathname !== "/" && !target.pathname.endsWith("/")) {
+      throw new Error("Internal anchor points to a non-trailing-slash URL: " + url + " -> " + anchor[1]);
+    }
+  }
   for (const lang of ["en", "ar", "x-default"]) {
     if (!new RegExp('rel="alternate" hreflang="' + lang + '"').test(html)) {
       throw new Error("Missing " + lang + " hreflang link: " + url);
@@ -111,6 +117,10 @@ for (const url of urls) {
     if (!html.includes('"@type":"Product"') || !html.includes('"@type":"BreadcrumbList"')) {
       throw new Error("Product or BreadcrumbList structured data is missing: " + url);
     }
+    if (!html.includes('class="quick-technical-summary"') ||
+        !html.includes('<table class="product-specifications">')) {
+      throw new Error("Product quick summary or semantic specification table is missing: " + url);
+    }
     if (!html.includes('"@type":"FAQPage"') || !html.includes('class="product-faq"')) {
       throw new Error("Visible FAQ or FAQPage schema missing: " + url);
     }
@@ -127,6 +137,21 @@ for (const url of urls) {
     if (!html.includes('id="static-route-content"')) throw new Error("Brand/category page is missing static body content: " + url);
     if (!html.includes('"@type":"CollectionPage"') || !html.includes('"@type":"BreadcrumbList"')) {
       throw new Error("CollectionPage or BreadcrumbList schema missing: " + url);
+    }
+    const kind = collection[2];
+    const slug = collection[3];
+    const sharedId = origin + "/" + kind + "/" + slug + "/#" + (kind === "brands" ? "brand" : "category");
+    const oppositePath = parsed.pathname.startsWith("/ar/")
+      ? "/" + kind + "/" + slug + "/"
+      : "/ar/" + kind + "/" + slug + "/";
+    const oppositeUrl = origin + oppositePath;
+    if (!unique.has(oppositeUrl)) throw new Error("English/Arabic collection page pair is missing: " + url);
+    const oppositeRoute = oppositePath.replace(/^\/+|\/+$/g, "");
+    const oppositeHtml = await readFile(path.join(dist, oppositeRoute, "index.html"), "utf8");
+    const entityId = html.match(/"@id":"([^"]+#(?:brand|category))"/)?.[1];
+    const oppositeEntityId = oppositeHtml.match(/"@id":"([^"]+#(?:brand|category))"/)?.[1];
+    if (entityId !== sharedId || oppositeEntityId !== sharedId) {
+      throw new Error("English/Arabic collection pages do not share the same entity id: " + url);
     }
     if (!html.includes('"@type":"FAQPage"') || !html.includes("Frequently Asked Questions") && !html.includes("الأسئلة الشائعة")) {
       throw new Error("Collection FAQ schema or visible FAQ block missing: " + url);
