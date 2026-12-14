@@ -93,6 +93,7 @@ const arabicSpecLabels: Record<string, string> = {
   "power": "القدرة",
 };
 function arabicProductName(p: Product): string {
+  if (p.nameAr?.trim()) return p.nameAr.trim();
   let name = String(p.productName || "").trim();
   const brandPrefix = String(p.brand || "").trim();
   while (brandPrefix && name.toLowerCase().startsWith(brandPrefix.toLowerCase() + " ")) {
@@ -123,9 +124,13 @@ function arabicSpecValue(value: string): string {
   return known[raw.toLowerCase()] || raw;
 }
 function arabicProductDescription(p: Product) {
+  if (p.descriptionAr?.trim()) return p.descriptionAr.trim();
   const category = categoryNames[p.category] || "المعدات والمنتجات الصناعية";
+  const localizedSpecs = p.specificationsAr && Object.keys(p.specificationsAr).length
+    ? p.specificationsAr
+    : p.specifications || {};
   const model = p.modelNumber && p.modelNumber !== "—" ? " رقم الطراز " + p.modelNumber : "";
-  const specSummary = Object.entries(p.specifications || {})
+  const specSummary = Object.entries(localizedSpecs)
     .filter(([, value]) => String(value ?? "").trim())
     .slice(0, 5)
     .map(([label, value]) => arabicSpecLabel(label) + ": " + arabicSpecValue(value))
@@ -247,16 +252,21 @@ export default function ArabicPages() {
         name: arabicProductName(product),
         description: arabicProductDescription(product),
         image: product.imageUrl ? [product.imageUrl] : undefined,
+        "@id": "https://alsafwaoman.com/products/" + product.slug + "/#product",
         url: "https://alsafwaoman.com/ar/products/" + product.slug + "/",
         inLanguage: "ar-OM",
         brand: { "@type": "Brand", name: product.brand },
         manufacturer: { "@type": "Organization", name: product.brand },
         model: product.modelNumber && product.modelNumber !== "—" ? product.modelNumber : undefined,
         category: categoryNames[product.category] || product.category,
-        additionalProperty: Object.entries(product.specifications || {}).map(([name, value]) => ({
+        additionalProperty: Object.entries(
+          product.specificationsAr && Object.keys(product.specificationsAr).length
+            ? product.specificationsAr
+            : product.specifications || {},
+        ).map(([name, value]) => ({
           "@type": "PropertyValue",
-          name: arabicSpecLabel(name),
-          value: arabicSpecValue(value),
+          name,
+          value,
         })),
       },
       {
@@ -268,8 +278,22 @@ export default function ArabicPages() {
           { "@type": "ListItem", position: 3, name: arabicProductName(product), item: "https://alsafwaoman.com/ar/products/" + product.slug + "/" },
         ],
       },
+      ...(product.faqAr?.length ? [{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: product.faqAr.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }] : []),
     ] : undefined;
-    return {title,description,path,jsonLd};
+    return {
+      title: isProductDetail && product?.metaTitleAr ? product.metaTitleAr : title,
+      description: isProductDetail && product?.metaDescriptionAr ? product.metaDescriptionAr : description,
+      path,
+      jsonLd,
+    };
   },[section,isProductDetail,product,isBrandDetail,brand,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
   const nonIndexableQueryPage = (section === "products" || section === "request-quote") && params.toString().length > 0;
   const productMatchesSlug = product?.slug === slug;
@@ -312,23 +336,32 @@ export default function ArabicPages() {
       <div>
         <p className="text-safety">العلامة التجارية: <span dir="ltr">{product.brand}</span></p>
         <h2 className="mt-3 font-display text-3xl font-bold">{arabicProductName(product)}</h2>
-        <p dir="ltr" className="mt-2 text-sm text-smoke">الاسم التجاري المسجل: {product.productName}</p>
         {product.modelNumber && product.modelNumber!=="—" && <p className="mt-3 text-sm text-smoke">رقم الطراز: <span dir="ltr">{product.modelNumber}</span></p>}
         <p className="mt-5 leading-8 text-smoke">{arabicProductDescription(product)}</p>
-        {Object.keys(product.specifications || {}).length>0 && <section className="mt-5">
-          <h3 className="mb-2 font-display text-xl font-bold">البيانات الفنية المسجلة</h3>
-          <dl className="divide-y divide-ink/10 border-y border-ink/10">
-            {Object.entries(product.specifications).map(([label,value])=><div key={label} className="grid grid-cols-2 gap-3 py-3 text-sm"><dt className="text-smoke">{arabicSpecLabel(label)}</dt><dd dir="auto" className="font-semibold">{arabicSpecValue(value)}</dd></div>)}
-          </dl>
+        {Object.keys(product.specificationsAr && Object.keys(product.specificationsAr).length ? product.specificationsAr : product.specifications || {}).length>0 && <section className="mt-5">
+          <h3 className="mb-2 font-display text-xl font-bold">المواصفات الفنية</h3>
+          <div className="overflow-x-auto border-y border-ink/10">
+            <table className="w-full border-collapse text-sm">
+              <tbody>
+                {Object.entries(product.specificationsAr && Object.keys(product.specificationsAr).length ? product.specificationsAr : product.specifications || {}).map(([label,value])=><tr key={label} className="border-b border-ink/10 last:border-0"><th scope="row" className="w-1/2 p-3 text-right font-medium text-smoke">{label}</th><td dir="auto" className="p-3 font-semibold">{value}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
         </section>}
-        {product.sourceUrl && /^https?:\/\//i.test(product.sourceUrl) && <p className="mt-5 text-sm"><a href={product.sourceUrl} target="_blank" rel="nofollow noopener noreferrer" className="text-safety underline">فتح المصدر المرجعي للمنتج</a></p>}
+        {product.faqAr?.length ? <section className="mt-8">
+          <h3 className="mb-3 font-display text-xl font-bold">الأسئلة الشائعة</h3>
+          <div className="space-y-3">{product.faqAr.map((item,index)=><details key={index} className="border border-ink/15 bg-card p-4">
+            <summary className="cursor-pointer font-semibold">{item.question}</summary>
+            <p className="mt-3 leading-7 text-smoke">{item.answer}</p>
+          </details>)}</div>
+        </section> : null}
         <div className="mt-5"><PriceLabel/></div>
         <Link to={`/ar/request-quote/?product=${encodeURIComponent(product.productName)}`} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
       </div>
     </div>}
   </Page>;
 
-  if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><img src={getBrandLogoUrl(b.logoPath)} alt={b.name} className="h-14 w-20 object-contain"/><span className="font-display text-xl font-semibold">{b.name}</span></Link>)}</div></Page>;
+  if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><img src={getBrandLogoUrl(b.logoPath)} alt={(b.nameAr || b.name) + " logo"} loading="lazy" width={160} height={100} className="h-14 w-20 object-contain" onError={(event)=>{event.currentTarget.style.display="none";}}/><span className="font-display text-xl font-semibold">{b.name}</span></Link>)}</div></Page>;
   if(isBrandDetail) return <Page title={brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? "منتجات " + brand.name + " المدرجة في كتالوج الصفوة للتجارة." : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7"><p className="leading-8 text-smoke">{brand.about || brandAbout}</p><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">المنتجات المدرجة · {brandProducts.length}</h2><Link to={"/ar/products/?brand=" + encodeURIComponent(brand.name)} className="inline-block bg-safety px-5 py-3 font-semibold text-white">عرض جميع المنتجات</Link></div>{brandProducts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{brandProducts.slice(0,12).map((p)=><ProductTile key={p.slug} p={p}/>)}</div> : <p className="text-smoke">لا توجد منتجات منشورة لهذه العلامة التجارية حالياً. تواصل معنا للاستفسار عن الطراز المطلوب.</p>}</div>}</Page>;
 
   if(section==="rental") return <Page title="تأجير المعدات والآليات" lead="خيارات تأجير المعدات للمشاريع والمواقع والورش. يتم تأكيد تفاصيل المعدة ومدة التأجير والسعر قبل الاتفاق.">
