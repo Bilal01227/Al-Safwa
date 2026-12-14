@@ -16,6 +16,16 @@ export interface Product {
   subcategory: string;
   shortDescription: string;
   description?: string;
+  /** Arabic translation of this same product record, not a separate product entity. */
+  nameAr?: string;
+  descriptionAr?: string;
+  specificationsAr?: Record<string, string>;
+  faqEn?: Array<{ question: string; answer: string }>;
+  faqAr?: Array<{ question: string; answer: string }>;
+  metaTitleAr?: string;
+  metaDescriptionAr?: string;
+  quickSummaryEn?: string;
+  quickSummaryAr?: string;
   specifications: Record<string, string>;
   imageUrl: string;
   /** Local category art used when no verified individual product photo exists. */
@@ -38,6 +48,10 @@ export interface Brand {
   monogram: string;
   divisions: string[];
   about: string;
+  nameAr?: string;
+  descriptionAr?: string;
+  metaTitleAr?: string;
+  metaDescriptionAr?: string;
   /** Relative path in the Supabase brand-images bucket. */
   logoPath?: string;
 }
@@ -46,6 +60,11 @@ export interface Category {
   slug: string;
   name: string;
   blurb: string;
+  nameAr?: string;
+  descriptionAr?: string;
+  blurbAr?: string;
+  seoTitleAr?: string;
+  seoDescriptionAr?: string;
   imageUrl: string;
   icon: IconKey;
   homepageVisible?: boolean;
