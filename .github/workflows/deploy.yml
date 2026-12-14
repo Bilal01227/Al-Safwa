@@ -33,13 +33,24 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Translate missing catalogue localizations
+        env:
+          SUPABASE_URL: https://wdxjlfxepiqvklxlxwkw.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_TRANSLATION_MODEL: gpt-6.3-astra
+        run: |
+          test -n "${SUPABASE_SERVICE_ROLE_KEY:-}" || (echo "::error::Add SUPABASE_SERVICE_ROLE_KEY to GitHub Actions secrets." && exit 1)
+          test -n "${OPENAI_API_KEY:-}" || (echo "::error::Add OPENAI_API_KEY to GitHub Actions secrets." && exit 1)
+          node scripts/translate-products.mjs
+
       - name: Build production app
         env:
           VITE_SUPABASE_URL: https://wdxjlfxepiqvklxlxwkw.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_1e9TK7R2CSPP7190qxO2jg_9emlfwgy
           VITE_GA_MEASUREMENT_ID: ${{ secrets.VITE_GA_MEASUREMENT_ID }}
         run: |
-          npm run build -- --base=/
+          npm run build
           if [ -n "${VITE_GA_MEASUREMENT_ID:-}" ]; then
             case "$VITE_GA_MEASUREMENT_ID" in G-[A-Z0-9]*) ;; *) echo "Invalid GA4 measurement ID"; exit 1 ;; esac
             grep -R -Fq "$VITE_GA_MEASUREMENT_ID" dist/assets
@@ -47,21 +58,6 @@ jobs:
           else
             echo "::warning::GA4 remains inactive until the VITE_GA_MEASUREMENT_ID repository secret is set."
           fi
-
-      - name: Check static route generator syntax
-        run: node --check scripts/prepare-pages.mjs
-
-      - name: Generate static route entry points
-        env:
-          VITE_SUPABASE_URL: https://wdxjlfxepiqvklxlxwkw.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_1e9TK7R2CSPP7190qxO2jg_9emlfwgy' }}
-        run: node scripts/prepare-pages.mjs
-
-      - name: Prepare 403 and 404 error documents
-        run: node scripts/prepare-error-pages.mjs
-
-      - name: Audit sitemap, canonicals, metadata and language alternates
-        run: node scripts/validate-seo-artifacts.mjs
 
       - name: Verify production artifact
         run: |
@@ -88,10 +84,10 @@ jobs:
           for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE" "$PERKINS_2206_ROUTE" "$ANGLE_GRINDER_ROUTE" "$PERKINS_1206_ROUTE" "$BAUDOUIN_ROUTE" "$CAT_DE150_ROUTE" "$GS_12V32_ROUTE"; do
             test -s "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/"' "dist/$PRODUCT_ROUTE/index.html"
-            grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap.xml"
+            grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-en.xml"
             test -s "dist/ar/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/ar/$PRODUCT_ROUTE/index.html"
-            grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/sitemap.xml"
+            grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-ar.xml"
             grep -Fq 'id="static-product-content"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'id="static-product-content"' "dist/ar/$PRODUCT_ROUTE/index.html"
           done
@@ -142,6 +138,17 @@ jobs:
           grep -Fq "https://alsafwaoman.com/products/" dist/images/catalogue-qr.svg
           grep -Fq '<path d="M' dist/images/catalogue-qr.svg
           test -f dist/sitemap.xml
+          grep -Fq '<sitemapindex' dist/sitemap.xml
+          test -f dist/sitemap-products-en.xml
+          test -f dist/sitemap-products-ar.xml
+          test -f dist/sitemap-pages.xml
+          test -f dist/llms.txt
+          test -f dist/llms-full.txt
+          test -f dist/brands/generac/index.html
+          test -f dist/brands/ingco/index.html
+          test -f dist/categories/generators/index.html
+          test -f dist/ar/brands/generac/index.html
+          test -f dist/ar/categories/generators/index.html
           test -f dist/robots.txt
           grep -q 'wdxjlfxepiqvklxlxwkw.supabase.co' dist/assets/*.js
           echo "Verified root app, public routes, sitemap, robots and Supabase bundle."
@@ -189,6 +196,12 @@ jobs:
             /brands/dongcheng/ \
             /brands/ideal/ \
             /services/spare-parts/ \
+            /products/cat-diesel-generator-650/ \
+            /ar/products/cat-diesel-generator-650/ \
+            /brands/generac/ \
+            /brands/ingco/ \
+            /categories/generators/ \
+            /ar/categories/generators/ \
             /products/ideal-is0632-spanner-set/ \
             /products/imperial-imp-ear-corded-earplugs/ \
             /products/dewalt-dw621-2-hp-corded-electric-electronic-variable-speed-plunge-router/ \
@@ -218,10 +231,24 @@ jobs:
           sitemap="$(mktemp)"
           curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
             https://alsafwaoman.com/sitemap.xml -o "$sitemap"
-          grep -q '<urlset' "$sitemap"
-          grep -Fq '/products/texmo-motors-tspp-2-0-swimming-pool-pump-tspp-2-0/' "$sitemap"
-          grep -Fq '/products/makita-4100nh-marble-cutter/' "$sitemap"
+          grep -q '<sitemapindex' "$sitemap"
+          grep -Fq 'sitemap-products-en.xml' "$sitemap"
+          grep -Fq 'sitemap-products-ar.xml' "$sitemap"
           rm -f "$sitemap"
+          for sitemap_name in sitemap-products-en.xml sitemap-products-ar.xml sitemap-pages.xml; do
+            sitemap_part="$(mktemp)"
+            curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
+              "https://alsafwaoman.com/$sitemap_name" -o "$sitemap_part"
+            grep -q '<urlset' "$sitemap_part"
+            rm -f "$sitemap_part"
+          done
+          for discovery_file in llms.txt llms-full.txt; do
+            discovery="$(mktemp)"
+            curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
+              "https://alsafwaoman.com/$discovery_file" -o "$discovery"
+            grep -Fq 'Al Safwa Trading' "$discovery"
+            rm -f "$discovery"
+          done
           qr="$(mktemp)"
           curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
             https://alsafwaoman.com/images/catalogue-qr.svg -o "$qr"
