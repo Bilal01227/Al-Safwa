@@ -125,7 +125,7 @@ export function BrandDetailPage() {
         : `${brand.name} products supplied by ${business.name} in Oman — contact us for price by quotation or WhatsApp.`
       : `${fallbackBrandName} products listed by ${business.name} in Oman. Contact us to confirm models, availability and quotation.`,
     path: `/brands/${brandSlug ?? ""}`,
-    indexable: brand !== undefined,
+    indexable: Boolean(brandSlug),
   });
 
   if (lookupError) {
