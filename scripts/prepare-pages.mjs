@@ -575,6 +575,137 @@ function renderStaticCollectionContent(route) {
   return { body, jsonLd, displayName };
 }
 
+function renderStaticGenericContent(route, pageTitle, pageDescription) {
+  const parts = route.split("/").filter(Boolean);
+  const arabic = parts[0] === "ar";
+  const segments = arabic ? parts.slice(1) : parts;
+  const section = segments[0] || "home";
+  const slug = segments[1] || "";
+  const title = cleanText(pageTitle);
+  const description = cleanText(pageDescription);
+  const prefix = arabic ? "/ar" : "";
+  const homeUrl = prefix + "/";
+  const productsUrl = prefix + "/products/";
+  const brandsUrl = prefix + "/brands/";
+  const servicesUrl = prefix + "/services/";
+  const contactUrl = prefix + "/contact/";
+  const categoryLinks = categoryRecords.map((record) =>
+    '<li><a href="' + prefix + '/categories/' + record.slug + '/">' +
+    htmlEscape(arabic ? (record.name_ar || record.name) : record.name) + '</a></li>'
+  ).join("");
+  const brandLinks = brandRecords.map((record) =>
+    '<li><a href="' + prefix + '/brands/' + record.slug + '/">' +
+    htmlEscape(arabic ? (record.name_ar || record.name) : record.name) + '</a></li>'
+  ).join("");
+  const serviceLinks = Array.from(services).map((serviceSlug) => {
+    const label = arabic
+      ? (serviceArabicTitles[serviceSlug] || humanize(serviceSlug))
+      : humanize(serviceSlug);
+    return '<li><a href="' + prefix + '/services/' + serviceSlug + '/">' + htmlEscape(label) + '</a></li>';
+  }).join("");
+  const productLinks = productRecords.slice(0, 48).map((record) => {
+    const productName = arabic ? arabicProductName(record) : cleanText(record.name);
+    const brandName = productBrand(record);
+    const model = cleanText(record.model_number);
+    const href = prefix + "/products/" + record.slug + "/";
+    return '<li><a href="' + href + '">' + htmlEscape(productName) + '</a>' +
+      (model ? ' <span dir="ltr">(' + htmlEscape(model) + ')</span>' : "") +
+      ' — <span dir="auto">' + htmlEscape(brandName) + '</span></li>';
+  }).join("");
+  const quickLinks = [
+    '<a href="' + productsUrl + '">' + (arabic ? "تصفح المنتجات" : "Browse products") + '</a>',
+    '<a href="' + brandsUrl + '">' + (arabic ? "العلامات التجارية" : "Brands") + '</a>',
+    '<a href="' + servicesUrl + '">' + (arabic ? "الخدمات" : "Services") + '</a>',
+    '<a href="' + contactUrl + '">' + (arabic ? "اتصل بنا" : "Contact") + '</a>',
+  ].join(" · ");
+
+  let sections = "";
+  if (section === "products") {
+    sections =
+      '<section><h2>' + (arabic ? "تصفح حسب الفئة" : "Browse by category") + '</h2><ul>' + categoryLinks + '</ul></section>' +
+      '<section><h2>' + (arabic ? "منتجات من الكتالوج" : "Products in the catalogue") + '</h2><ul>' + productLinks + '</ul></section>';
+  } else if (section === "brands") {
+    sections = '<section><h2>' + (arabic ? "العلامات التجارية المدرجة" : "Listed brands") + '</h2><ul>' + brandLinks + '</ul></section>';
+  } else if (section === "services") {
+    sections = '<section><h2>' + (arabic ? "خدماتنا" : "Our services") + '</h2><ul>' + serviceLinks + '</ul></section>';
+  } else if (section === "home" || !section) {
+    sections =
+      '<section><h2>' + (arabic ? "الفئات الرئيسية" : "Main categories") + '</h2><ul>' + categoryLinks.slice(0, 14000) + '</ul></section>' +
+      '<section><h2>' + (arabic ? "منتجات مختارة من الكتالوج" : "Selected catalogue products") + '</h2><ul>' + productLinks.slice(0, 18000) + '</ul></section>';
+  } else if (section === "contact") {
+    sections = '<section><h2>' + (arabic ? "بيانات التواصل" : "Business contact") + '</h2><p>' +
+      (arabic ? "الهاتف وواتساب: " : "Phone and WhatsApp: ") +
+      '<a href="tel:+96890167345">+968 9016 7345</a> · ' +
+      '<a href="https://wa.me/96890167345">' + (arabic ? "راسلنا عبر واتساب" : "Message us on WhatsApp") + '</a></p>' +
+      '<p>' + (arabic ? "الموقع: " : "Location: ") +
+      htmlEscape("RGVW+9WM, Nizwa, Sinaya, Al Dakhiliyah, Oman") + '</p></section>';
+  } else if (section === "rental") {
+    sections = '<section><h2>' + (arabic ? "استفسار عن التأجير" : "Rental enquiries") + '</h2><p>' +
+      (arabic ? "أرسل نوع المعدة والطراز والمدة وموقع المشروع لطلب عرض سعر." :
+        "Send the equipment type, model, rental period and site location to request a quotation.") +
+      '</p><p><a href="' + prefix + '/request-quote/">' + (arabic ? "طلب عرض سعر" : "Request a quote") + '</a></p></section>';
+  } else if (section === "repair") {
+    sections = '<section><h2>' + (arabic ? "طلب الإصلاح" : "Repair request") + '</h2><p>' +
+      (arabic ? "اذكر نوع المعدة والعلامة التجارية ورقم الطراز ووصف العطل. يمكن إرسال صور العطل عبر واتساب." :
+        "Include the equipment type, brand, model number and fault description. Fault photos can be sent through WhatsApp.") +
+      '</p><p><a href="https://wa.me/96890167345">' + (arabic ? "إرسال صور عبر واتساب" : "Send photos through WhatsApp") + '</a></p></section>';
+  } else if (section === "request-quote") {
+    sections = '<section><h2>' + (arabic ? "معلومات طلب السعر" : "Quotation information") + '</h2><p>' +
+      (arabic ? "يرجى تضمين المنتج ورقم الطراز والكمية ومتطلبات الموقع حتى يتم تأكيد السعر والتوفر." :
+        "Include the product, exact model, quantity and site requirements so price and availability can be confirmed.") +
+      '</p></section>';
+  } else if (section === "services" && slug) {
+    sections = '<section><h2>' + (arabic ? "التواصل لطلب الخدمة" : "Request this service") + '</h2><p>' +
+      (arabic ? "تواصل معنا لوصف المعدة ونطاق العمل وموقع الخدمة." :
+        "Contact us with the equipment details, scope of work and service location.") +
+      '</p><p><a href="' + contactUrl + '">' + (arabic ? "اتصل بنا" : "Contact us") + '</a></p></section>';
+  } else {
+    sections = '<section><h2>' + (arabic ? "معلومات إضافية" : "Further information") + '</h2><p>' +
+      (arabic ? "تواصل مع الصفوة للتجارة لتأكيد نطاق الخدمة والتفاصيل والأسعار." :
+        "Contact Al Safwa Trading to confirm scope, details and pricing.") + '</p></section>';
+  }
+
+  const isHome = route === "/" || route === "/ar" || route === "/ar/";
+  const parentLabel = section === "products" ? (arabic ? "المنتجات" : "Products")
+    : section === "brands" ? (arabic ? "العلامات التجارية" : "Brands")
+    : section === "services" ? (arabic ? "الخدمات" : "Services")
+    : (arabic ? "الرئيسية" : "Home");
+  const breadcrumb = isHome ? "" :
+    '<nav aria-label="' + (arabic ? "مسار التنقل" : "Breadcrumb") + '"><a href="' + homeUrl + '">' +
+    (arabic ? "الرئيسية" : "Home") + '</a> / <span>' + htmlEscape(parentLabel) + '</span>' +
+    (slug ? ' / <span>' + htmlEscape(humanize(slug)) + '</span>' : "") + '</nav>';
+  const body = (arabic
+    ? '<main id="static-route-content" lang="ar-OM" dir="rtl">'
+    : '<main id="static-route-content" lang="en-OM">') +
+    breadcrumb +
+    '<article><h1>' + htmlEscape(title) + '</h1>' +
+    '<p>' + htmlEscape(description) + '</p>' +
+    '<nav aria-label="' + (arabic ? "روابط سريعة" : "Quick links") + '">' + quickLinks + '</nav>' +
+    sections + '</article></main>';
+  const pageUrl = site + (route === "/" ? "/" : route + "/");
+  const jsonLd = [{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": pageUrl + "#webpage",
+    name: title,
+    description,
+    url: pageUrl,
+    inLanguage: arabic ? "ar-OM" : "en-OM",
+    isPartOf: { "@id": site + "/#website" },
+  }];
+  if (!isHome) {
+    jsonLd.push({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: arabic ? "الرئيسية" : "Home", item: site + (arabic ? "/ar/" : "/") },
+        { "@type": "ListItem", position: 2, name: parentLabel, item: pageUrl },
+      ],
+    });
+  }
+  return { body, jsonLd };
+}
+
 const missingArabic = productRecords.filter((record) =>
   !String(record.name_ar || "").trim() ||
   !String(record.description_ar || "").trim() ||
@@ -768,11 +899,16 @@ for (const [route, details] of pages) {
     }
   }
   const collectionRouteMatch = route.match(/^\/(ar\/)?(brands|categories)\/([A-Za-z0-9-]+)$/);
+  const isProductDetailRoute = Boolean(productRouteMatch);
   if (collectionRouteMatch) {
     const collectionContent = renderStaticCollectionContent(route);
     if (!collectionContent) throw new Error("Collection route has no active catalogue record: " + route);
     html = injectStaticPrerender(html, collectionContent.body);
     structuredData = collectionContent.jsonLd;
+  } else if (!isProductDetailRoute) {
+    const genericContent = renderStaticGenericContent(route, title, description);
+    html = injectStaticPrerender(html, genericContent.body);
+    structuredData = genericContent.jsonLd;
   }
   if (structuredData) {
     const safeJson = JSON.stringify(structuredData).replaceAll("</", "<\\/");
