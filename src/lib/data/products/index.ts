@@ -54,11 +54,14 @@ type DbProduct = {
 type Ref = { id: string; name: string; slug: string; image_path?: string | null };
 type ImageRef = { product_id: string; storage_path: string; is_primary: boolean; sort_order: number };
 
-const PRIVATE_SPECIFICATION_KEYS = /^(source|source.*|.*source.*|manufacturer\\s*\\/\\s*catalogue vendor|verification status|verification note)$/i;
-
 function publicSpecifications(value: Record<string, string> | null | undefined): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(value || {}).filter(([key]) => !PRIVATE_SPECIFICATION_KEYS.test(key.trim())),
+    Object.entries(value || {}).filter(([rawKey]) => {
+      const key = rawKey.trim().toLowerCase();
+      return !key.includes("source") &&
+        key !== "manufacturer / catalogue vendor" &&
+        !key.startsWith("verification ");
+    }),
   );
 }
 
