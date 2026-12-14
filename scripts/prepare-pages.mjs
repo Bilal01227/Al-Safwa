@@ -437,7 +437,7 @@ function renderStaticProductContent(record, route) {
   if (arabic && !localizedDescription) throw new Error("Arabic translation is missing for " + record.slug);
   const imageHtml = '<figure><img src="' + htmlEscape(imageUrl || fallbackImage) +
     '" alt="' + htmlEscape(brandName + " " + localizedName + (model ? " " + model : "") + " — Al Safwa Trading Oman") +
-    '" width="900" height="700" loading="eager" onerror="this.onerror=null;this.src=\\'' + htmlEscape(fallbackImage) + '\\';" /></figure>';
+    '" width="900" height="700" loading="eager" onerror="this.onerror=null;this.src=\'' + htmlEscape(fallbackImage) + '\';" /></figure>';
   const breadcrumb = arabic
     ? '<nav aria-label="مسار التنقل"><a href="/ar/">الرئيسية</a> / <a href="/ar/products/">المنتجات</a> / <span>' + htmlEscape(localizedName) + '</span></nav>'
     : '<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/products/">Products</a> / <span>' + htmlEscape(rawName) + '</span></nav>';
