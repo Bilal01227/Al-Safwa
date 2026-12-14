@@ -356,7 +356,7 @@ export default function ArabicPages() {
       path,
       jsonLd,
     };
-  },[section,isProductDetail,product,isBrandDetail,brand,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
+  },[section,isProductDetail,product,isBrandDetail,brand,isCategoryDetail,activeCategory,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
   const nonIndexableQueryPage = (section === "products" || section === "request-quote") && params.toString().length > 0;
   const productMatchesSlug = product?.slug === slug;
   const productMetaReady = !isProductDetail || productMatchesSlug || (!loading && product === undefined && !productLookupError);
@@ -399,6 +399,10 @@ export default function ArabicPages() {
         <p className="text-safety">العلامة التجارية: <span dir="ltr">{product.brand}</span></p>
         <h2 className="mt-3 font-display text-3xl font-bold">{arabicProductName(product)}</h2>
         {product.modelNumber && product.modelNumber!=="—" && <p className="mt-3 text-sm text-smoke">رقم الطراز: <span dir="ltr">{product.modelNumber}</span></p>}
+        <div className="mt-5 border-r-2 border-safety bg-paper-2 px-4 py-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-safety">ملخص فني سريع</p>
+          <p className="mt-2 leading-8 text-smoke">{product.quickSummaryAr || arabicProductDescription(product)}</p>
+        </div>
         <p className="mt-5 leading-8 text-smoke">{arabicProductDescription(product)}</p>
         {Object.keys(product.specificationsAr && Object.keys(product.specificationsAr).length ? product.specificationsAr : product.specifications || {}).length>0 && <section className="mt-5">
           <h3 className="mb-2 font-display text-xl font-bold">المواصفات الفنية</h3>
@@ -425,13 +429,38 @@ export default function ArabicPages() {
 
   if(isCategoryDetail) {
     const categoryProducts = products.filter((item) => item.category === slug);
-    return <Page title={categoryNames[slug] || "فئة المنتجات"} lead={"تصفح " + (categoryNames[slug] || "المنتجات الصناعية") + " المدرجة في كتالوج الصفوة للتجارة. يتم تأكيد الطراز والمواصفات والسعر لكل طلب."}>
+    const categoryTitle = activeCategory?.nameAr || categoryNames[slug] || "فئة المنتجات";
+    const categoryDescription = activeCategory?.descriptionAr || activeCategory?.blurbAr || ("تصفح " + categoryTitle + " المدرجة في كتالوج الصفوة للتجارة. يتم تأكيد الطراز والمواصفات والسعر لكل طلب.");
+    return <Page title={categoryTitle} lead={categoryDescription}>
+      <div className="mb-7 border-r-2 border-safety bg-paper-2 px-4 py-3">
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-safety">ملخص فني سريع</p>
+        <p className="mt-2 leading-8 text-smoke">{activeCategory?.quickSummaryAr || categoryDescription}</p>
+      </div>
       {loading ? <p>جارٍ تحميل المنتجات...</p> : categoryProducts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{categoryProducts.map((p)=><ProductTile key={p.slug} p={p}/>)}</div> : <p className="text-smoke">لا توجد منتجات مدرجة حالياً ضمن هذه الفئة. تواصل معنا للاستفسار عن الطراز المطلوب.</p>}
+      {activeCategory?.faqAr?.length ? <section className="mt-10">
+        <h2 className="mb-3 font-display text-2xl font-bold">الأسئلة الشائعة</h2>
+        <div className="space-y-3">{activeCategory.faqAr.map((item,index)=><details key={index} className="border border-ink/15 bg-card p-4">
+          <summary className="cursor-pointer font-semibold">{item.question}</summary>
+          <p className="mt-3 leading-7 text-smoke">{item.answer}</p>
+        </details>)}</div>
+      </section> : null}
     </Page>;
   }
 
   if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><div className="grid h-14 w-20 shrink-0 place-items-center"><BrandLogo slug={b.slug} name={b.nameAr || b.name} monogram={b.monogram} logoPath={b.logoPath} className="max-h-full max-w-full object-contain"/></div><span className="font-display text-xl font-semibold">{b.nameAr || b.name}</span></Link>)}</div></Page>;
-  if(isBrandDetail) return <Page title={brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? "منتجات " + (brand.nameAr || brand.name) + " المدرجة في كتالوج الصفوة للتجارة." : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7"><p className="leading-8 text-smoke">{brand.descriptionAr || brand.about || brandAbout}</p><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">المنتجات المدرجة · {brandProducts.length}</h2><Link to={"/ar/products/?brand=" + encodeURIComponent(brand.name)} className="inline-block bg-safety px-5 py-3 font-semibold text-white">عرض جميع المنتجات</Link></div>{brandProducts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{brandProducts.slice(0,12).map((p)=><ProductTile key={p.slug} p={p}/>)}</div> : <p className="text-smoke">لا توجد منتجات منشورة لهذه العلامة التجارية حالياً. تواصل معنا للاستفسار عن الطراز المطلوب.</p>}</div>}</Page>;
+  if(isBrandDetail) return <Page title={brand?.nameAr || brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? (brand.descriptionAr || brand.about || brandAbout) : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7">
+    <div className="border-r-2 border-safety bg-paper-2 px-4 py-3">
+      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-safety">ملخص فني سريع</p>
+      <p className="mt-2 leading-8 text-smoke">{brand.quickSummaryAr || brand.descriptionAr || brand.about}</p>
+    </div>
+    <p className="leading-8 text-smoke">{brand.descriptionAr || brand.about || brandAbout}</p>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">المنتجات المدرجة · {brandProducts.length}</h2><Link to={"/ar/products/?brand=" + encodeURIComponent(brand.name)} className="inline-block bg-safety px-5 py-3 font-semibold text-white">عرض جميع المنتجات</Link></div>
+    {brandProducts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{brandProducts.slice(0,12).map((p)=><ProductTile key={p.slug} p={p}/>)}</div> : <p className="text-smoke">لا توجد منتجات مدرجة حالياً لهذه العلامة التجارية. تواصل معنا للاستفسار عن الطراز المطلوب.</p>}
+    {brand.faqAr?.length ? <section className="mt-6">
+      <h2 className="mb-3 font-display text-2xl font-bold">الأسئلة الشائعة</h2>
+      <div className="space-y-3">{brand.faqAr.map((item,index)=><details key={index} className="border border-ink/15 bg-card p-4"><summary className="cursor-pointer font-semibold">{item.question}</summary><p className="mt-3 leading-7 text-smoke">{item.answer}</p></details>)}</div>
+    </section> : null}
+  </div>}</Page>;
 
   if(section==="rental") return <Page title="تأجير المعدات والآليات" lead="خيارات تأجير المعدات للمشاريع والمواقع والورش. يتم تأكيد تفاصيل المعدة ومدة التأجير والسعر قبل الاتفاق.">
     {loading?<p>جارٍ تحميل المعدات...</p>:<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rentals.map(r=><RentalTile key={r.id} r={r}/>)}</div>}
