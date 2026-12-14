@@ -757,17 +757,105 @@ for (const [route, details] of pages) {
   await writeFile(output, html, "utf8");
 }
 const sitemapRoutes = Array.from(new Set(["/", ...pages.keys()]));
-const urls = sitemapRoutes.map((route) => site + (route === "/" ? "/" : route + "/"));
-const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
-  sitemapRoutes.map((route) => {
-    const isArabicRoute = route === "/ar" || route.startsWith("/ar/");
-    const englishRoute = isArabicRoute ? (route.replace(/^\/ar(?=\/|$)/, "") || "/") : route;
-    const arabicRoute = isArabicRoute ? route : (route === "/" ? "/ar" : "/ar" + route);
-    const englishUrl = site + (englishRoute === "/" ? "/" : englishRoute + "/");
-    const arabicUrl = site + (arabicRoute === "/" ? "/" : arabicRoute + "/");
-    const url = site + (route === "/" ? "/" : route + "/");
-    return '  <url><loc>' + url + '</loc><xhtml:link rel="alternate" hreflang="en-OM" href="' + englishUrl + '" /><xhtml:link rel="alternate" hreflang="ar-OM" href="' + arabicUrl + '" /><xhtml:link rel="alternate" hreflang="x-default" href="' + englishUrl + '" /></url>';
-  }).join("\n") + "\n</urlset>\n";
+const productEnRoutes = sitemapRoutes.filter((route) => /^\/products\/[A-Za-z0-9-]+$/.test(route));
+const productArRoutes = sitemapRoutes.filter((route) => /^\/ar\/products\/[A-Za-z0-9-]+$/.test(route));
+const pageRoutes = sitemapRoutes.filter((route) =>
+  !/^\/products\/[A-Za-z0-9-]+$/.test(route) &&
+  !/^\/ar\/products\/[A-Za-z0-9-]+$/.test(route)
+);
+function sitemapUrl(route) {
+  return site + (route === "/" ? "/" : route + "/");
+}
+function sitemapEntry(route) {
+  const isArabicRoute = route === "/ar" || route.startsWith("/ar/");
+  const englishRoute = isArabicRoute ? (route.replace(/^\/ar(?=\/|$)/, "") || "/") : route;
+  const arabicRoute = isArabicRoute ? route : (route === "/" ? "/ar" : "/ar" + route);
+  return '  <url><loc>' + sitemapUrl(route) +
+    '</loc><xhtml:link rel="alternate" hreflang="en" href="' + sitemapUrl(englishRoute) +
+    '" /><xhtml:link rel="alternate" hreflang="ar" href="' + sitemapUrl(arabicRoute) +
+    '" /><xhtml:link rel="alternate" hreflang="x-default" href="' + sitemapUrl(englishRoute) +
+    '" /></url>';
+}
+async function writeUrlset(filename, routes) {
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    routes.map(sitemapEntry).join("\n") + "\n</urlset>\n";
+  await writeFile(path.join(dist, filename), xml, "utf8");
+}
+const urls = sitemapRoutes.map(sitemapUrl);
 if (urls.length > 50000) throw new Error("Sitemap exceeds the 50,000 URL limit.");
-await writeFile(path.join(dist, "sitemap.xml"), sitemap, "utf8");
-console.log("Generated " + pages.size + " route pages and " + urls.length + " sitemap URLs.");
+await Promise.all([
+  writeUrlset("sitemap-products-en.xml", productEnRoutes),
+  writeUrlset("sitemap-products-ar.xml", productArRoutes),
+  writeUrlset("sitemap-pages.xml", pageRoutes),
+]);
+const sitemapIndex = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  ["sitemap-products-en.xml", "sitemap-products-ar.xml", "sitemap-pages.xml"]
+    .map((file) => '  <sitemap><loc>' + site + "/" + file + '</loc></sitemap>')
+    .join("\n") + "\n</sitemapindex>\n";
+await writeFile(path.join(dist, "sitemap.xml"), sitemapIndex, "utf8");
+
+const llmsOverview = [
+  "# Al Safwa Trading — Oman",
+  "",
+  "> Al Safwa Trading supplies industrial tools, equipment, machinery, generators, pumps, spare parts and safety equipment from Nizwa, Sinaya, Al Dakhiliyah Governorate, Sultanate of Oman.",
+  "",
+  "## Verified business contact",
+  "- Location: Nizwa, Sinaya, RGVW+9WM, Al Dakhiliyah, Oman",
+  "- Phone and WhatsApp: +968 9016 7345",
+  "- Website: https://alsafwaoman.com/",
+  "- Enquiries: product quotations, equipment rental, repair, maintenance and spare-parts requests.",
+  "",
+  "## Main services",
+  "- Industrial equipment and tool supply",
+  "- Equipment rental enquiries",
+  "- Repair and maintenance enquiries",
+  "- Spare-parts sourcing",
+  "",
+  "## Product categories",
+  ...categoryRecords.map((record) => "- [" + record.name + "](https://alsafwaoman.com/categories/" + record.slug + "/) — [Arabic](https://alsafwaoman.com/ar/categories/" + record.slug + "/)"),
+  "",
+  "## Listed brands",
+  ...brandRecords.map((record) => "- [" + record.name + "](https://alsafwaoman.com/brands/" + record.slug + "/) — [Arabic](https://alsafwaoman.com/ar/brands/" + record.slug + "/)"),
+  "",
+  "## Catalogue",
+  "- English product pages: https://alsafwaoman.com/sitemap-products-en.xml",
+  "- Arabic product pages: https://alsafwaoman.com/sitemap-products-ar.xml",
+  "- Other pages: https://alsafwaoman.com/sitemap-pages.xml",
+  "- Full product directory: https://alsafwaoman.com/llms-full.txt",
+  "",
+  "## Catalogue accuracy",
+  "- A product page means a catalogue listing, not a promise of current stock.",
+  "- Most industrial equipment is quoted per model and requested configuration.",
+  "- Verify nameplate ratings, accessories, specifications, price and availability before ordering.",
+  "- Genuine GCC technical compatibility references are retained when relevant; check the exact equipment rating and installation requirements for Oman.",
+  "",
+].join("\n");
+const llmsFull = [
+  "# Al Safwa Trading Oman — Catalogue Directory",
+  "",
+  "This directory lists active product records from the Al Safwa Trading catalogue. Listings do not imply confirmed stock, manufacturer authorisation, or a published price.",
+  "",
+  "## Brands",
+  ...brandRecords.map((record) => "- " + record.name + " — https://alsafwaoman.com/brands/" + record.slug + "/"),
+  "",
+  "## Categories",
+  ...categoryRecords.map((record) => "- " + record.name + " — https://alsafwaoman.com/categories/" + record.slug + "/"),
+  "",
+  "## Products",
+  ...productRecords.map((record) => {
+    const brand = productBrand(record);
+    const model = record.model_number ? " — Model " + record.model_number : "";
+    return "- " + cleanText(record.name) + model + " — " + brand + " — https://alsafwaoman.com/products/" + record.slug + "/";
+  }),
+  "",
+  "## Arabic product pages",
+  ...productRecords.map((record) => "- " + cleanText(record.name_ar) + " — https://alsafwaoman.com/ar/products/" + record.slug + "/"),
+  "",
+].join("\n");
+await Promise.all([
+  writeFile(path.join(dist, "llms.txt"), llmsOverview, "utf8"),
+  writeFile(path.join(dist, "llms-full.txt"), llmsFull, "utf8"),
+]);
+console.log("Generated " + pages.size + " route pages, " + urls.length + " sitemap URLs and llms directory for " + productRecords.length + " products.");
