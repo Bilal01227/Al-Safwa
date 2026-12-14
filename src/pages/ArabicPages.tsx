@@ -4,7 +4,8 @@ import { business, telHref } from "../lib/business";
 import { waHref, waProductMessage, waRentalMessage } from "../lib/whatsapp";
 import { usePageMeta, revealStaticProductPrerender } from "../lib/seo";
 import { fetchProducts, fetchProductBySlug, fetchProductsByBrand } from "../lib/data/products";
-import { fetchBrands, fetchBrand, getBrandLogoUrl } from "../lib/data/brands";
+import { fetchBrands, fetchBrand } from "../lib/data/brands";
+import BrandLogo from "../components/BrandLogo";
 import { fetchRentalItems } from "../lib/data/rental";
 import { categories } from "../lib/data/categories";
 import { services } from "../lib/data/services";
@@ -235,7 +236,7 @@ export default function ArabicPages() {
     const title = section==="products" ? (isProductDetail
       ? (product ? arabicProductName(product) + (product.modelNumber && product.modelNumber!=="—" ? " | رقم الطراز " + product.modelNumber : "") + " | تفاصيل المنتج" : "تفاصيل المنتج")
       : "كتالوج المنتجات")
-      : section==="brands" ? (isBrandDetail ? brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
+      : section==="brands" ? (isBrandDetail ? brand?.nameAr || brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
       : section==="rental" ? "تأجير المعدات والآليات"
       : section==="services" ? (isServiceDetail ? serviceNames[slug] || service?.name || "الخدمات" : "خدمات المعدات")
       : isRepair ? "طلب إصلاح أو صيانة" : isQuote ? (isRental ? "طلب عرض سعر للتأجير" : "طلب عرض سعر") : section === "contact" ? "تواصل مع الصفوة للتجارة في نزوى" : "تواصل معنا";
@@ -361,8 +362,8 @@ export default function ArabicPages() {
     </div>}
   </Page>;
 
-  if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><img src={getBrandLogoUrl(b.logoPath)} alt={(b.nameAr || b.name) + " logo"} loading="lazy" width={160} height={100} className="h-14 w-20 object-contain" onError={(event)=>{event.currentTarget.style.display="none";}}/><span className="font-display text-xl font-semibold">{b.name}</span></Link>)}</div></Page>;
-  if(isBrandDetail) return <Page title={brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? "منتجات " + brand.name + " المدرجة في كتالوج الصفوة للتجارة." : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7"><p className="leading-8 text-smoke">{brand.about || brandAbout}</p><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">المنتجات المدرجة · {brandProducts.length}</h2><Link to={"/ar/products/?brand=" + encodeURIComponent(brand.name)} className="inline-block bg-safety px-5 py-3 font-semibold text-white">عرض جميع المنتجات</Link></div>{brandProducts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{brandProducts.slice(0,12).map((p)=><ProductTile key={p.slug} p={p}/>)}</div> : <p className="text-smoke">لا توجد منتجات منشورة لهذه العلامة التجارية حالياً. تواصل معنا للاستفسار عن الطراز المطلوب.</p>}</div>}</Page>;
+  if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><div className="grid h-14 w-20 shrink-0 place-items-center"><BrandLogo slug={b.slug} name={b.nameAr || b.name} monogram={b.monogram} logoPath={b.logoPath} className="max-h-full max-w-full object-contain"/></div><span className="font-display text-xl font-semibold">{b.nameAr || b.name}</span></Link>)}</div></Page>;
+  if(isBrandDetail) return <Page title={brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? "منتجات " + (brand.nameAr || brand.name) + " المدرجة في كتالوج الصفوة للتجارة." : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7"><p className="leading-8 text-smoke">{brand.descriptionAr || brand.about || brandAbout}</p><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">المنتجات المدرجة · {brandProducts.length}</h2><Link to={"/ar/products/?brand=" + encodeURIComponent(brand.name)} className="inline-block bg-safety px-5 py-3 font-semibold text-white">عرض جميع المنتجات</Link></div>{brandProducts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{brandProducts.slice(0,12).map((p)=><ProductTile key={p.slug} p={p}/>)}</div> : <p className="text-smoke">لا توجد منتجات منشورة لهذه العلامة التجارية حالياً. تواصل معنا للاستفسار عن الطراز المطلوب.</p>}</div>}</Page>;
 
   if(section==="rental") return <Page title="تأجير المعدات والآليات" lead="خيارات تأجير المعدات للمشاريع والمواقع والورش. يتم تأكيد تفاصيل المعدة ومدة التأجير والسعر قبل الاتفاق.">
     {loading?<p>جارٍ تحميل المعدات...</p>:<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rentals.map(r=><RentalTile key={r.id} r={r}/>)}</div>}
