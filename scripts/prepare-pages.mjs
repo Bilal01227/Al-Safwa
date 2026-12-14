@@ -626,8 +626,13 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       '<section><h2>' + (arabic ? "منتجات من الكتالوج" : "Products in the catalogue") + '</h2><ul>' + productLinks + '</ul></section>';
   } else if (section === "brands") {
     sections = '<section><h2>' + (arabic ? "العلامات التجارية المدرجة" : "Listed brands") + '</h2><ul>' + brandLinks + '</ul></section>';
-  } else if (section === "services") {
+  } else if (section === "services" && !slug) {
     sections = '<section><h2>' + (arabic ? "خدماتنا" : "Our services") + '</h2><ul>' + serviceLinks + '</ul></section>';
+  } else if (section === "services" && slug) {
+    sections = '<section><h2>' + (arabic ? "التواصل لطلب الخدمة" : "Request this service") + '</h2><p>' +
+      (arabic ? "تواصل معنا لوصف المعدة ونطاق العمل وموقع الخدمة." :
+        "Contact us with the equipment details, scope of work and service location.") +
+      '</p><p><a href="' + contactUrl + '">' + (arabic ? "اتصل بنا" : "Contact us") + '</a></p></section>';
   } else if (section === "home" || !section) {
     sections =
       '<section><h2>' + (arabic ? "الفئات الرئيسية" : "Main categories") + '</h2><ul>' + categoryLinks.slice(0, 14000) + '</ul></section>' +
@@ -654,11 +659,6 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       (arabic ? "يرجى تضمين المنتج ورقم الطراز والكمية ومتطلبات الموقع حتى يتم تأكيد السعر والتوفر." :
         "Include the product, exact model, quantity and site requirements so price and availability can be confirmed.") +
       '</p></section>';
-  } else if (section === "services" && slug) {
-    sections = '<section><h2>' + (arabic ? "التواصل لطلب الخدمة" : "Request this service") + '</h2><p>' +
-      (arabic ? "تواصل معنا لوصف المعدة ونطاق العمل وموقع الخدمة." :
-        "Contact us with the equipment details, scope of work and service location.") +
-      '</p><p><a href="' + contactUrl + '">' + (arabic ? "اتصل بنا" : "Contact us") + '</a></p></section>';
   } else {
     sections = '<section><h2>' + (arabic ? "معلومات إضافية" : "Further information") + '</h2><p>' +
       (arabic ? "تواصل مع الصفوة للتجارة لتأكيد نطاق الخدمة والتفاصيل والأسعار." :
