@@ -309,6 +309,31 @@ function FloatingWhatsApp() {
 
 export default function Layout({ children, locale = "en" }: { children: ReactNode; locale?: "en" | "ar" }) {
   useEffect(() => {
+    const normalizeInternalAnchors = () => {
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]').forEach((anchor) => {
+        const raw = anchor.getAttribute("href");
+        if (!raw || raw.startsWith("//")) return;
+        const url = new URL(raw, window.location.origin);
+        if (url.origin !== window.location.origin || url.pathname === "/" ||
+            url.pathname.startsWith("/admin/") || url.pathname === "/403") return;
+        if (!url.pathname.endsWith("/")) {
+          url.pathname += "/";
+          anchor.setAttribute("href", url.pathname + url.search + url.hash);
+        }
+      });
+    };
+    normalizeInternalAnchors();
+    const observer = new MutationObserver(normalizeInternalAnchors);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["href"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     // Static route snapshots remain visible until this route's data has rendered.
     // Product detail pages retain their own async reveal control.
     const root = document.documentElement;
