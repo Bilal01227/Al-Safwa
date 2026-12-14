@@ -490,8 +490,12 @@ function renderStaticCollectionContent(route) {
     ? String(record.description_ar || record.blurb_ar || "")
     : String(record.description || record.blurb || "");
   const summary = arabic
-    ? String(record.quick_summary_ar || description)
-    : String(record.quick_summary_en || description);
+    ? String(record.quick_summary_ar || "")
+    : String(record.quick_summary_en || "");
+  const faqRows = arabic ? record.faq_ar : record.faq_en;
+  if (!description.trim() || !summary.trim() || !Array.isArray(faqRows) || faqRows.length < 3) {
+    throw new Error("Collection content is incomplete for " + route + ". Translate the brand/category description, summary and FAQs before build.");
+  }
   const entries = productRecords.filter((product) => isBrand
     ? product.brand_id === record.id
     : productCategory(product)?.id === record.id || product.category_id === record.id || product.subcategory_id === record.id
@@ -696,8 +700,8 @@ for (const [route, details] of pages) {
   const englishRoute = isArabicRoute ? (route.replace(/^\/ar(?=\/|$)/, "") || "/") : route;
   const arabicRoute = isArabicRoute ? route : (route === "/" ? "/ar" : "/ar" + route);
   const alternateLinks = [
-    '<link rel="alternate" hreflang="en-OM" href="' + site + (englishRoute === "/" ? "/" : englishRoute + "/") + '" />',
-    '<link rel="alternate" hreflang="ar-OM" href="' + site + (arabicRoute === "/" ? "/" : arabicRoute + "/") + '" />',
+    '<link rel="alternate" hreflang="en" href="' + site + (englishRoute === "/" ? "/" : englishRoute + "/") + '" />',
+    '<link rel="alternate" hreflang="ar" href="' + site + (arabicRoute === "/" ? "/" : arabicRoute + "/") + '" />',
     '<link rel="alternate" hreflang="x-default" href="' + site + (englishRoute === "/" ? "/" : englishRoute + "/") + '" />',
   ].join("\n    ");
   let html = rootHtml.replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+" \/>/g, "");
@@ -738,7 +742,7 @@ for (const [route, details] of pages) {
       throw new Error("Product route has no active catalogue record: " + route);
     }
   }
-  const collectionRouteMatch = route.match(/^\\/(ar\\/)?(brands|categories)\\/([A-Za-z0-9-]+)$/);
+  const collectionRouteMatch = route.match(/^\/(ar\/)?(brands|categories)\/([A-Za-z0-9-]+)$/);
   if (collectionRouteMatch) {
     const collectionContent = renderStaticCollectionContent(route);
     if (!collectionContent) throw new Error("Collection route has no active catalogue record: " + route);
