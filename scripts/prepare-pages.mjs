@@ -137,13 +137,32 @@ if (incompleteDescriptions.length) {
 }
 
 const [brandRecords, categoryRecords, productImageRecords] = await Promise.all([
-  fetchReferenceRows("brands", "id,name,slug"),
-  fetchReferenceRows("categories", "id,name,slug,parent_id,description,blurb,seo_title,seo_description,name_ar,description_ar,blurb_ar,seo_title_ar,seo_description_ar"),
+  fetchReferenceRows("brands", "id,name,slug,description,logo_path,name_ar,description_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,faq_en,faq_ar"),
+  fetchReferenceRows("categories", "id,name,slug,parent_id,description,blurb,seo_title,seo_description,name_ar,description_ar,blurb_ar,seo_title_ar,seo_description_ar,quick_summary_en,quick_summary_ar,faq_en,faq_ar"),
   fetchReferenceRows("product_images", "product_id,storage_path,is_primary,sort_order"),
 ]);
 const productBySlug = new Map(productRecords.map((record) => [record.slug, record]));
 const brandById = new Map(brandRecords.map((record) => [record.id, record]));
+const brandBySlug = new Map(brandRecords.map((record) => [String(record.slug).toLowerCase(), record]));
 const categoryById = new Map(categoryRecords.map((record) => [record.id, record]));
+const categoryBySlug = new Map(categoryRecords.map((record) => [String(record.slug).toLowerCase(), record]));
+
+for (const record of brandRecords) {
+  const route = "/brands/" + record.slug;
+  const brandName = String(record.name || humanize(record.slug));
+  pages.set(route, [
+    brandName + " Products in Oman — Al Safwa Trading",
+    String(record.description || brandName + " products listed by Al Safwa Trading in Nizwa, Oman. Contact us to confirm models, quotation and availability."),
+  ]);
+}
+for (const record of categoryRecords) {
+  const route = "/categories/" + record.slug;
+  const categoryName = String(record.name || humanize(record.slug));
+  pages.set(route, [
+    record.seo_title || (categoryName + " in Oman — Al Safwa Trading"),
+    String(record.seo_description || record.blurb || record.description || (categoryName + " listed by Al Safwa Trading in Nizwa, Oman. Contact us to confirm models and availability.")),
+  ]);
+}
 productImageRecords.sort((a, b) =>
   Number(Boolean(b.is_primary)) - Number(Boolean(a.is_primary)) ||
   Number(a.sort_order || 0) - Number(b.sort_order || 0)
@@ -449,6 +468,82 @@ function renderStaticProductContent(record, route) {
     ],
   };
   return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName };
+}
+
+
+function renderStaticCollectionContent(route) {
+  const parts = route.split("/").filter(Boolean);
+  const arabic = parts[0] === "ar";
+  const type = arabic ? parts[1] : parts[0];
+  const slug = parts[arabic ? 2 : 1];
+  const isBrand = type === "brands";
+  const record = isBrand ? brandBySlug.get(String(slug || "").toLowerCase()) : categoryBySlug.get(String(slug || "").toLowerCase());
+  if (!record) return null;
+
+  if (arabic && !String(isBrand ? record.description_ar : (record.blurb_ar || record.description_ar) || "").trim()) {
+    throw new Error("Arabic collection translation is missing for " + route);
+  }
+  const displayName = arabic
+    ? String(record.name_ar || record.name)
+    : String(record.name || humanize(slug));
+  const description = arabic
+    ? String(record.description_ar || record.blurb_ar || "")
+    : String(record.description || record.blurb || "");
+  const summary = arabic
+    ? String(record.quick_summary_ar || description)
+    : String(record.quick_summary_en || description);
+  const entries = productRecords.filter((product) => isBrand
+    ? product.brand_id === record.id
+    : productCategory(product)?.id === record.id || product.category_id === record.id || product.subcategory_id === record.id
+  );
+  const cards = entries.slice(0, 24).map((product) => {
+    const brandName = productBrand(product);
+    const productName = arabic ? arabicProductName(product) : cleanText(product.name);
+    const href = site + (arabic ? "/ar/products/" : "/products/") + product.slug + "/";
+    const model = cleanText(product.model_number);
+    return '<li><a href="' + href + '">' + htmlEscape(productName) + '</a>' +
+      (model ? ' <span dir="ltr">(' + htmlEscape(model) + ')</span>' : "") +
+      ' — <span dir="auto">' + htmlEscape(brandName) + '</span></li>';
+  }).join("");
+  const faq = productFaqs(record, arabic);
+  const homeUrl = site + (arabic ? "/ar/" : "/");
+  const rootRoute = arabic ? "/ar/" + type + "/" : "/" + type + "/";
+  const url = site + route + "/";
+  const body = (arabic
+    ? '<main id="static-route-content" lang="ar-OM" dir="rtl">'
+    : '<main id="static-route-content" lang="en-OM">') +
+    '<nav aria-label="' + (arabic ? "مسار التنقل" : "Breadcrumb") + '"><a href="' + homeUrl + '">' +
+    (arabic ? "الرئيسية" : "Home") + '</a> / <a href="' + rootRoute + '">' +
+    (arabic ? (isBrand ? "العلامات التجارية" : "الفئات") : (isBrand ? "Brands" : "Categories")) +
+    '</a> / <span>' + htmlEscape(displayName) + '</span></nav>' +
+    '<article><h1>' + htmlEscape(displayName) + '</h1>' +
+    '<p class="quick-technical-summary">' + htmlEscape(summary) + '</p>' +
+    '<section><h2>' + (arabic ? "نبذة" : "Overview") + '</h2><p>' + htmlEscape(description) + '</p></section>' +
+    '<section><h2>' + (arabic ? "المنتجات المدرجة" : "Listed products") + '</h2>' +
+    (cards ? '<ul>' + cards + '</ul>' : '<p>' + (arabic ? "تواصل معنا للاستفسار عن المنتجات المتاحة لهذه الفئة." : "Contact us to enquire about products in this collection.") + '</p>') +
+    '</section>' + faq.html + '</article></main>';
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": url + "#collection",
+      name: displayName,
+      description,
+      url,
+      isPartOf: { "@id": site + "/#website" },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: arabic ? "الرئيسية" : "Home", item: homeUrl },
+        { "@type": "ListItem", position: 2, name: isBrand ? (arabic ? "العلامات التجارية" : "Brands") : (arabic ? "الفئات" : "Categories"), item: site + rootRoute },
+        { "@type": "ListItem", position: 3, name: displayName, item: url },
+      ],
+    },
+  ];
+  if (faq.schema) jsonLd.push(faq.schema);
+  return { body, jsonLd, displayName };
 }
 
 const missingArabic = productRecords.filter((record) =>
