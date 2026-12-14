@@ -187,6 +187,7 @@ export default function AdminExcelImport() {
         const category = categoryMap.get(categoryName.toLowerCase()) || categoryMap.get(slugify(categoryName));
         if (!brand) problems.push(`${line}: brand not found in Admin > Brands: ${brandName}.`);
         if (!category) problems.push(`${line}: category not found in Admin > Categories: ${categoryName}.`);
+        if (!brand || !category) return;
 
         // Existing SKU means update that product, even if the workbook's title/slug has changed.
         const existingSkuSlug = rawSku ? existingSku.get(rawSku.toLowerCase()) : undefined;
