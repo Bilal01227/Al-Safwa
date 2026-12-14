@@ -12,6 +12,7 @@ export interface Product {
   brand: string;
   brandSlug: string;
   modelNumber: string;
+  sku?: string;
   category: string;
   subcategory: string;
   shortDescription: string;
