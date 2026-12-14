@@ -33,6 +33,10 @@ function mapLiveBrand(row: any): Brand {
   return {
     slug,
     name: row.name,
+    nameAr: row.name_ar || undefined,
+    descriptionAr: row.description_ar || undefined,
+    metaTitleAr: row.meta_title_ar || undefined,
+    metaDescriptionAr: row.meta_description_ar || undefined,
     monogram: fallback?.monogram || row.name.slice(0, 2).toUpperCase(),
     divisions: fallback?.divisions || ["Industrial Equipment"],
     about: row.description || fallback?.about || `${row.name} products supplied by Al Safwa Trading in Oman.`,
@@ -41,7 +45,7 @@ function mapLiveBrand(row: any): Brand {
 }
 
 export async function fetchBrands(): Promise<Brand[]> {
-  const { data, error } = await supabase.from("brands").select("name,slug,logo_path,description,active,sort_order").eq("active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
+  const { data, error } = await supabase.from("brands").select("name,slug,logo_path,description,name_ar,description_ar,meta_title_ar,meta_description_ar,active,sort_order").eq("active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
   return error || !data?.length ? brands : data.map(mapLiveBrand);
 }
 
