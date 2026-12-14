@@ -22,17 +22,20 @@ const normalizePath = (value: string): string => {
 };
 const upsertMeta=(selector:string,attrs:Record<string,string>,content:string)=>{let node=document.querySelector<HTMLMetaElement>(selector);if(!node){node=document.createElement("meta");Object.entries(attrs).forEach(([key,value])=>node!.setAttribute(key,value));document.head.appendChild(node);}node.content=content;};
 export function usePageMeta({title,description,path,image,type="website",keywords,jsonLd,indexable=true,enabled=true}:PageMeta):void{
+const queryString = window.location.search;
 useEffect(()=>{
 if (!enabled) return;
 const canonicalPath = normalizePath(path);
-const canonicalUrl = SITE_ORIGIN + canonicalPath;
+const hasQueryString = queryString.length > 0;
+const canonicalUrl = SITE_ORIGIN + canonicalPath + (hasQueryString ? queryString : "");
+const effectiveIndexable = indexable && !hasQueryString;
 const isArabic=canonicalPath==="/ar/"||canonicalPath.startsWith("/ar/");
 const englishPath=isArabic?(canonicalPath.replace(/^\/ar(?=\/|$)/,"")||"/"):canonicalPath;
 const arabicPath=isArabic?canonicalPath:(canonicalPath==="/" ? "/ar/" : "/ar"+canonicalPath);
 const localizedUrl=(value:string)=>SITE_ORIGIN+normalizePath(value);
 document.title=title;
 upsertMeta('meta[name="description"]',{name:"description"},description);
-upsertMeta('meta[name="robots"]',{name:"robots"},indexable?"index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1":"noindex,follow");
+upsertMeta('meta[name="robots"]',{name:"robots"},effectiveIndexable?"index, follow, max-image-preview:large, max-snippet:-1":"noindex, follow");
 upsertMeta('meta[property="og:title"]',{property:"og:title"},title);
 upsertMeta('meta[property="og:description"]',{property:"og:description"},description);
 upsertMeta('meta[property="og:type"]',{property:"og:type"},type==="product"?"product":type);
@@ -40,7 +43,7 @@ upsertMeta('meta[property="og:url"]',{property:"og:url"},canonicalUrl);
 upsertMeta('meta[property="og:site_name"]',{property:"og:site_name"},business.name);
 upsertMeta('meta[property="og:locale"]',{property:"og:locale"},isArabic?"ar_OM":"en_OM");
 document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(node=>node.remove());
-if(indexable){[{lang:"en-OM",href:localizedUrl(englishPath)},{lang:"ar-OM",href:localizedUrl(arabicPath)},{lang:"x-default",href:localizedUrl(englishPath)}].forEach(({lang,href})=>{const link=document.createElement("link");link.rel="alternate";link.hreflang=lang;link.href=href;document.head.appendChild(link);});}
+if(effectiveIndexable){[{lang:"en",href:localizedUrl(englishPath)},{lang:"ar",href:localizedUrl(arabicPath)},{lang:"x-default",href:localizedUrl(englishPath)}].forEach(({lang,href})=>{const link=document.createElement("link");link.rel="alternate";link.hreflang=lang;link.href=href;document.head.appendChild(link);});}
 if(image)upsertMeta('meta[property="og:image"]',{property:"og:image"},image);
 upsertMeta('meta[name="twitter:card"]',{name:"twitter:card"},"summary_large_image");
 upsertMeta('meta[name="twitter:title"]',{name:"twitter:title"},title);
@@ -51,5 +54,5 @@ let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
 if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}canonical.href=canonicalUrl;
 const oldLd=document.getElementById("route-jsonld");oldLd?.remove();
 if(jsonLd){const script=document.createElement("script");script.id="route-jsonld";script.type="application/ld+json";script.textContent=JSON.stringify(jsonLd);document.head.appendChild(script);}
-},[title,description,path,image,type,keywords,jsonLd,indexable,enabled]);}
+},[title,description,path,image,type,keywords,jsonLd,indexable,enabled,queryString]);}
 export const siteTitle=(page?:string):string=>page?`${page} — ${business.name} Nizwa, Oman`:`${business.name} — Power Tools & Industrial Equipment in Nizwa, Oman`;

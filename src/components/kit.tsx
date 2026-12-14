@@ -151,8 +151,8 @@ export const AvailabilityBadge = ({ text = "Contact for price" }: { text?: strin
     in_stock: "In stock",
     low_stock: "Limited stock",
     out_of_stock: "Out of stock",
-    contact_for_availability: "Contact for price",
-    contact_for_price: "Contact for price",
+    contact_for_availability: "Request quote to confirm availability",
+    contact_for_price: "Request quote to confirm availability",
     discontinued: "Discontinued",
   };
   const label = labels[text] || text.replace(/[_-]+/g, " ");

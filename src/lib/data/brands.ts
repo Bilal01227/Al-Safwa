@@ -7,7 +7,7 @@ export const brands: Brand[] = [
   { slug: "dewalt", name: "DeWalt", monogram: "DW", logoPath: "/images/dewalt.jpg", divisions: ["Power Tools"], about: "American brand of professional power tools and accessories for heavy trade use." },
   { slug: "stanley", name: "Stanley", monogram: "ST", logoPath: "/images/Stanley.jpg", divisions: ["Power Tools", "Hand Tools"], about: "American manufacturer of hand tools and professional trade equipment." },
   { slug: "dongcheng", name: "Dongcheng", monogram: "DC", logoPath: "/images/dong%20chong.png", divisions: ["Power Tools"], about: "Chinese manufacturer of professional power tools widely used across Gulf construction sites." },
-  { slug: "Ingco", name: "INGCO", monogram: "IN", logoPath: "/images/ingco.png", divisions: ["Power Tools"], about: "Global power tools and hand tools brand supplied across Oman and regional Gulf markets." },
+  { slug: "ingco", name: "INGCO", monogram: "IN", logoPath: "/images/ingco.png", divisions: ["Power Tools"], about: "Global power tools and hand tools brand supplied across Oman and regional Gulf markets." },
   { slug: "dalilee", name: "Dalilee", monogram: "DA", logoPath: "/images/Dalilee.jpg", divisions: ["Power Tools"], about: "Equipment brand supplying drilling and construction tools to regional distributors." },
   { slug: "ideal", name: "Ideal", monogram: "ID", logoPath: "/images/ideal.jpg", divisions: ["Power Tools", "Hand Tools"], about: "Trade tools brand covering hand tools and power tools for workshops and contractors." },
   { slug: "imperial", name: "Imperial", monogram: "IM", logoPath: "/images/imperial.png", divisions: ["Safety Equipment"], about: "Supplier of personal protective equipment and industrial safety products." },
@@ -20,18 +20,41 @@ export const brands: Brand[] = [
 
 export const getBrandLogoUrl = (path?: string) => !path ? "" : (path.startsWith("/") || path.startsWith("https://") || path.startsWith("http://") ? path : supabase.storage.from("brand-images").getPublicUrl(path).data.publicUrl);
 
+function usableBrandLogo(path?: string | null): string | undefined {
+  if (!path) return undefined;
+  // Google S2 favicons are website icons, not verified manufacturer wordmarks.
+  if (path.toLowerCase().includes("google.com/s2/favicons")) return undefined;
+  return path;
+}
+
 function mapLiveBrand(row: any): Brand {
-  const fallback = brands.find((b) => b.slug === row.slug);
-  return { slug: row.slug, name: row.name, monogram: fallback?.monogram || row.name.slice(0, 2).toUpperCase(), divisions: fallback?.divisions || ["Industrial Equipment"], about: row.description || fallback?.about || `${row.name} products supplied by Al Safwa Trading in Oman.`, logoPath: row.logo_path || fallback?.logoPath };
+  const slug = String(row.slug || "").toLowerCase();
+  const fallback = brands.find((b) => b.slug.toLowerCase() === slug);
+  return {
+    slug,
+    name: row.name,
+    nameAr: row.name_ar || undefined,
+    descriptionAr: row.description_ar || undefined,
+    metaTitleAr: row.meta_title_ar || undefined,
+    metaDescriptionAr: row.meta_description_ar || undefined,
+    quickSummaryEn: row.quick_summary_en || undefined,
+    quickSummaryAr: row.quick_summary_ar || undefined,
+    faqEn: row.faq_en || undefined,
+    faqAr: row.faq_ar || undefined,
+    monogram: fallback?.monogram || row.name.slice(0, 2).toUpperCase(),
+    divisions: fallback?.divisions || ["Industrial Equipment"],
+    about: row.description || fallback?.about || `${row.name} products supplied by Al Safwa Trading in Oman.`,
+    logoPath: usableBrandLogo(row.logo_path) || fallback?.logoPath,
+  };
 }
 
 export async function fetchBrands(): Promise<Brand[]> {
-  const { data, error } = await supabase.from("brands").select("name,slug,logo_path,description,active,sort_order").eq("active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
+  const { data, error } = await supabase.from("brands").select("name,slug,logo_path,description,name_ar,description_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,faq_en,faq_ar,active,sort_order").eq("active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
   return error || !data?.length ? brands : data.map(mapLiveBrand);
 }
 
 export async function fetchBrand(slug: string): Promise<Brand | undefined> {
-  const { data, error } = await supabase.from("brands").select("name,slug,logo_path,description,active,sort_order").eq("slug", slug).eq("active", true).maybeSingle();
+  const { data, error } = await supabase.from("brands").select("name,slug,logo_path,description,name_ar,description_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,faq_en,faq_ar,active,sort_order").eq("slug", slug).eq("active", true).maybeSingle();
   if (error) {
     console.error("Brand detail lookup failed:", slug, error);
     throw error;

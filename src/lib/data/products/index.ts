@@ -27,9 +27,19 @@ type DbProduct = {
   category_id: string | null;
   subcategory_id: string | null;
   model_number: string | null;
+  sku: string | null;
   short_description: string | null;
   full_description: string | null;
   specifications: Record<string, string> | null;
+  name_ar: string | null;
+  description_ar: string | null;
+  specifications_ar: Record<string, string> | null;
+  faq_en: Array<{ question: string; answer: string }> | null;
+  faq_ar: Array<{ question: string; answer: string }> | null;
+  meta_title_ar: string | null;
+  meta_description_ar: string | null;
+  quick_summary_en: string | null;
+  quick_summary_ar: string | null;
   price: number | null;
   currency: string;
   price_type: string;
@@ -42,8 +52,19 @@ type DbProduct = {
   active: boolean;
 };
 
-type Ref = { id: string; name: string; slug: string; image_path?: string | null };
+type Ref = { id: string; name: string; slug: string; image_path?: string | null; parent_id?: string | null };
 type ImageRef = { product_id: string; storage_path: string; is_primary: boolean; sort_order: number };
+
+function publicSpecifications(value: Record<string, string> | null | undefined): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(value || {}).filter(([rawKey]) => {
+      const key = rawKey.trim().toLowerCase();
+      return !key.includes("source") &&
+        key !== "manufacturer / catalogue vendor" &&
+        !key.startsWith("verification ");
+    }),
+  );
+}
 
 const categoryFallbackImages: Record<string, string> = {
   "agricultural-equipment": "/images/15-agricultural-equipment.png",
@@ -132,7 +153,7 @@ async function fetchAllRows<T>(query: any): Promise<T[]> {
 async function fromSupabase(): Promise<Product[]> {
   const [p, b, c, i] = await Promise.all([
     fetchAllRows<DbProduct>(supabase.from("products").select(
-      "id,name,slug,brand_id,category_id,subcategory_id,model_number,short_description,full_description,specifications,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active",
+      "id,name,slug,brand_id,category_id,subcategory_id,model_number,sku,short_description,full_description,specifications,name_ar,description_ar,specifications_ar,faq_en,faq_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active",
     )),
     fetchAllRows<Ref>(supabase.from("brands").select("id,name,slug")),
     fetchAllRows<Ref>(supabase.from("categories").select("id,name,slug,image_path,parent_id")),
@@ -169,6 +190,7 @@ async function fromSupabase(): Promise<Product[]> {
     return {
       slug: x.slug,
       productName: x.name,
+      sku: x.sku || undefined,
       brand: brand?.name || "Al Safwa",
       brandSlug: brand?.slug || "al-safwa",
       modelNumber: x.model_number || "—",
@@ -176,7 +198,16 @@ async function fromSupabase(): Promise<Product[]> {
       subcategory: subcategory?.name || (parentCategory ? category?.name : category?.name) || "Industrial Equipment",
       shortDescription: x.short_description || "",
       description: x.full_description || x.short_description || "",
-      specifications: x.specifications || {},
+      nameAr: x.name_ar || undefined,
+      descriptionAr: x.description_ar || undefined,
+      specificationsAr: x.specifications_ar || undefined,
+      faqEn: x.faq_en || undefined,
+      faqAr: x.faq_ar || undefined,
+      metaTitleAr: x.meta_title_ar || undefined,
+      metaDescriptionAr: x.meta_description_ar || undefined,
+      quickSummaryEn: x.quick_summary_en || undefined,
+      quickSummaryAr: x.quick_summary_ar || undefined,
+      specifications: publicSpecifications(x.specifications),
       imageUrl,
       fallbackImageUrl,
       imageIsCategoryFallback: !image && !categoryImage,
@@ -215,7 +246,7 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
   // catalogue and every product image for a single URL can time out in crawlers.
   const { data: x, error } = await supabase
     .from("products")
-    .select("id,name,slug,brand_id,category_id,subcategory_id,model_number,short_description,full_description,specifications,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active")
+    .select("id,name,slug,brand_id,category_id,subcategory_id,model_number,sku,short_description,full_description,specifications,name_ar,description_ar,specifications_ar,faq_en,faq_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active")
     .eq("slug", slug)
     .eq("active", true)
     .maybeSingle();
@@ -263,6 +294,7 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
   return {
     slug: x.slug,
     productName: x.name,
+    sku: x.sku || undefined,
     brand: brand?.name || "Al Safwa",
     brandSlug: brand?.slug || "al-safwa",
     modelNumber: x.model_number || "—",
@@ -270,7 +302,16 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
     subcategory: subcategory?.name || category?.name || "Industrial Equipment",
     shortDescription: x.short_description || "",
     description: x.full_description || x.short_description || "",
-    specifications: x.specifications || {},
+    nameAr: x.name_ar || undefined,
+    descriptionAr: x.description_ar || undefined,
+    specificationsAr: x.specifications_ar || undefined,
+    faqEn: x.faq_en || undefined,
+    faqAr: x.faq_ar || undefined,
+    metaTitleAr: x.meta_title_ar || undefined,
+    metaDescriptionAr: x.meta_description_ar || undefined,
+    quickSummaryEn: x.quick_summary_en || undefined,
+    quickSummaryAr: x.quick_summary_ar || undefined,
+    specifications: publicSpecifications(x.specifications),
     imageUrl,
     fallbackImageUrl,
     imageIsCategoryFallback: !image && !categoryImage,

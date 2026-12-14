@@ -23,6 +23,8 @@ export function ProductsPage() {
   const sub = params.get("sub") ?? "";
   
   const price = params.get("price") ?? "";
+  const page = params.get("page") ?? "";
+  const product = params.get("product") ?? "";
 
   const [all, setAll] = useState<Product[] | null>(null);
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
@@ -86,7 +88,7 @@ export function ProductsPage() {
     });
   };
 
-  const hasFilters = Boolean(q || brand || cat || sub || price);
+  const hasFilters = Boolean(q || brand || cat || sub || price || page || product);
 
   // Filter combinations are useful to visitors but should not become separate
   // search landing pages. Keep one canonical, indexable catalogue URL.
@@ -335,7 +337,7 @@ export function ProductDetailPage() {
     return `${shortened}…`;
   };
   const productSeoTitle = compactSeoText(`${productTitle} | Al Safwa Trading`, 60);
-  const productDescriptionSource = product?.shortDescription || product?.description || productTitle;
+  const productDescriptionSource = product?.quickSummaryEn || product?.shortDescription || product?.description || productTitle;
   const productSeoDescription = compactSeoText(`${compactSeoText(productDescriptionSource, 95)} Available from Al Safwa Trading in Oman. Request a quotation.`, 155);
   usePageMeta({
     title: productSeoTitle,
@@ -350,10 +352,12 @@ export function ProductDetailPage() {
           {
             "@context": "https://schema.org",
             "@type": "Product",
+            "@id": `https://alsafwaoman.com/products/${slug}/#product`,
             name: productTitle,
-            description: `${product.shortDescription || product.description || product.productName} Supplied by ${business.name} in Oman.`.replace(/\s+/g, " ").trim().slice(0, 500),
+            description: `${product.description || product.shortDescription || product.productName} Supplied by ${business.name} in Oman.`.replace(/\s+/g, " ").trim().slice(0, 5000),
             image: product.imageUrl ? [product.imageUrl] : undefined,
             url: `https://alsafwaoman.com/products/${slug}/`,
+            sku: product.sku || undefined,
             brand: { "@type": "Brand", name: product.brand },
             manufacturer: { "@type": "Organization", name: product.brand },
             model: product.modelNumber && product.modelNumber !== "—" ? product.modelNumber : undefined,
@@ -373,6 +377,15 @@ export function ProductDetailPage() {
               { "@type": "ListItem", position: 3, name: product.productName, item: `https://alsafwaoman.com/products/${slug}/` },
             ],
           },
+          ...(product.faqEn?.length ? [{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: product.faqEn.map((item) => ({
+              "@type": "Question",
+              name: item.question,
+              acceptedAnswer: { "@type": "Answer", text: item.answer },
+            })),
+          }] : []),
         ]
       : undefined,
     indexable: productMatchesSlug,
@@ -383,7 +396,7 @@ export function ProductDetailPage() {
   if (product === null && lookupError) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
-        <MonoTag tone="neutral">Catalogue temporarily unavailable</MonoTag>
+        <MonoTag tone="light">Catalogue temporarily unavailable</MonoTag>
         <h1 className="mt-5 font-display text-4xl font-semibold uppercase">{productTitle}</h1>
         <p className="mt-4 text-smoke">
           We could not retrieve the live catalogue record at this moment. This product listing has not been marked as removed.
@@ -437,6 +450,7 @@ export function ProductDetailPage() {
   const p = product;
   const displayName = p.productName.toLowerCase().startsWith(p.brand.toLowerCase()) ? p.productName : `${p.brand} ${p.productName}`;
   const specificationEntries = Object.entries(p.specifications || {});
+  const quickTechnicalSummary = p.quickSummaryEn || p.shortDescription || p.description || `${p.brand} ${p.productName} is listed by Al Safwa Trading in Oman. Confirm the exact model, configuration and technical ratings before ordering.`;
   const showPrice = p.verified && p.price !== null;
 
   return (
@@ -457,7 +471,8 @@ export function ProductDetailPage() {
             <Reveal className="lg:col-span-6">
               <figure className="relative border border-ink/15 bg-card">
                 <span className="hazard-thin absolute inset-x-0 top-0 z-10 h-1.5" aria-hidden="true" />
-                {p.imageUrl ? <img src={p.imageUrl} alt={p.productName} className="aspect-[4/3] w-full object-contain bg-white" width={900} height={700} onError={e=>{e.currentTarget.style.display="none";}}/> : <div className="grid aspect-[4/3] place-items-center bg-paper-2 px-5 text-center font-mono text-xs uppercase tracking-[.14em] text-smoke">Real product photo not assigned yet</div>}
+                {p.imageUrl ? <img src={p.imageUrl} alt={`${p.brand} ${displayName} ${p.modelNumber !== "—" ? p.modelNumber : ""} — Al Safwa Trading Oman`} className="aspect-[4/3] w-full object-contain bg-white" width={900} height={700} onError={e=>{const img=e.currentTarget;if(p.fallbackImageUrl&&!img.dataset.fallbackApplied){img.dataset.fallbackApplied="true";img.src=p.fallbackImageUrl;return;}img.style.display="none";const placeholder=img.nextElementSibling as HTMLElement|null;if(placeholder)placeholder.classList.remove("hidden");}}/> : null}
+                <div className="hidden absolute inset-0 grid place-items-center bg-paper-2 px-5"><img src={p.category.includes("generator")?"/images/category-generator.svg":p.category.includes("pump")?"/images/category-pump.svg":p.category.includes("safety")?"/images/category-safety.svg":p.category.includes("weld")?"/images/category-welding.svg":p.category.includes("compressor")?"/images/category-compressor.svg":p.category.includes("spare")?"/images/category-parts.svg":p.category.includes("machinery")?"/images/category-machinery.svg":p.category.includes("measure")?"/images/category-measuring.svg":p.category.includes("hand")?"/images/category-hand-tools.svg":p.category.includes("cut")||p.category.includes("grind")?"/images/category-grinding.svg":"/images/category-drill.svg"} alt={`Category illustration for ${p.brand} ${p.productName}`} width={900} height={700} className="h-full w-full object-contain p-8"/></div>
                 {!p.verified && (
                   <span className="absolute bottom-3 left-3">
                     <MonoTag tone="safety">Specs pending verification</MonoTag>
@@ -490,7 +505,10 @@ export function ProductDetailPage() {
                   )}
                   <AvailabilityBadge text={p.availability} />
                 </div>
-                <p className="mt-5 max-w-xl leading-relaxed text-smoke">{p.shortDescription || p.description || "Contact us to confirm the specifications and suitability of this product."}</p>
+                <div className="mt-5 max-w-xl border-l-2 border-safety bg-paper-2 px-4 py-3">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-safety">Quick Technical Summary</p>
+                  <p className="mt-2 leading-relaxed text-smoke">{quickTechnicalSummary}</p>
+                </div>
               </Reveal>
               <Reveal delay={80}>
                 <div className="mt-8 border-y border-ink/10 py-6">
@@ -521,29 +539,42 @@ export function ProductDetailPage() {
 
       <section className="bg-paper-2 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHead eyebrow="Product details" title="Specifications" />
+          <SectionHead index="02" title="Specifications" />
           <div className="mt-8 grid gap-6 lg:grid-cols-3">
             <div className="border border-ink/10 bg-card p-6 lg:col-span-2">
               <p className="leading-relaxed text-smoke">{p.description || p.shortDescription || "Detailed specifications are confirmed against the exact make and model before quotation."}</p>
               {specificationEntries.length ? (
-                <dl className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
-                  {specificationEntries.map(([label, value]) => (
-                    <div key={label} className="grid gap-2 py-4 sm:grid-cols-3">
-                      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-smoke">{label}</dt>
-                      <dd className="sm:col-span-2">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <div className="mt-8 overflow-x-auto">
+                  <table className="w-full border-collapse text-sm">
+                    <tbody>
+                      {specificationEntries.map(([label, value]) => (
+                        <tr key={label} className="border-b border-ink/10">
+                          <th scope="row" className="w-1/3 p-3 text-left font-mono text-[11px] uppercase tracking-[0.12em] text-smoke">{label}</th>
+                          <td className="p-3">{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               ) : null}
+              {p.faqEn?.length ? <section className="mt-8" aria-labelledby="product-faq-heading">
+                <h2 id="product-faq-heading" className="font-display text-2xl font-semibold uppercase">Frequently Asked Questions</h2>
+                <div className="mt-4 space-y-3">
+                  {p.faqEn.map((item, index) => <details key={index} className="border border-ink/10 bg-paper p-4">
+                    <summary className="cursor-pointer font-semibold">{item.question}</summary>
+                    <p className="mt-3 text-sm leading-relaxed text-smoke">{item.answer}</p>
+                  </details>)}
+                </div>
+              </section> : null}
             </div>
             <aside className="border border-ink/10 bg-card p-6">
-              <MonoTag tone="neutral">Supply note</MonoTag>
+              <MonoTag tone="light">Supply note</MonoTag>
               <h2 className="mt-4 font-display text-2xl font-semibold uppercase">Need a bulk quantity?</h2>
               <p className="mt-2 text-smoke">Send the model, quantity and delivery requirement. We will confirm commercial terms and lead time.</p>
               <CTAButton className="mt-6 w-full" to={`/request-quote?product=${encodeURIComponent(p.slug)}`} variant="dark">
                 Request a quote
               </CTAButton>
-              <CTAButton className="mt-3 w-full" href={telHref()} variant="light">
+              <CTAButton className="mt-3 w-full" href={telHref} variant="light">
                 <IcPhone /> Call us
               </CTAButton>
             </aside>
@@ -554,7 +585,7 @@ export function ProductDetailPage() {
       {related.length > 0 && (
         <section className="bg-paper py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <SectionHead eyebrow="Related products" title="You may also need" />
+            <SectionHead index="03" title="You may also need" />
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((item, i) => (
                 <Reveal key={item.slug} delay={(i % 4) * 60}>
