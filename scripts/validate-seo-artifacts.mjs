@@ -119,9 +119,14 @@ for (const url of allUrls) {
     if (!html.includes('"@type":"Product"') || !html.includes('"@type":"BreadcrumbList"')) {
       throw new Error("Product or BreadcrumbList schema is missing: " + url);
     }
-    if (!html.includes('class="quick-technical-summary"') ||
-        !html.includes('<table class="product-specifications">')) {
-      throw new Error("Product summary or semantic specifications are missing: " + url);
+    if (!html.includes('class="quick-technical-summary"')) {
+      throw new Error("Product quick technical summary is missing: " + url);
+    }
+    // Some active catalogue products have no specification object. Do not invent
+    // technical data merely to force a table; verify a semantic table when present.
+    if (html.includes('<table class="product-specifications">') &&
+        !/<table class="product-specifications">[\\s\\S]*?<\\/table>/.test(html)) {
+      throw new Error("Product specification table is malformed: " + url);
     }
     if (html.includes("Source product handle") || html.includes("Manufacturer / catalogue vendor")) {
       throw new Error("Internal catalogue provenance leaked into HTML: " + url);
