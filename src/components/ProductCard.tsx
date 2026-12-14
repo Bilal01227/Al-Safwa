@@ -21,7 +21,25 @@ export default function ProductCard({ product, index, onCompareToggle, isCompare
           {product.imageUrl ? <img src={product.imageUrl} alt={product.imageIsCategoryFallback ? `Representative category image for ${product.productName}; individual product photo not yet assigned` : product.productName} loading="lazy" width={900} height={700}
             onError={(e)=>{const img=e.currentTarget;if(!img.dataset.fallbackApplied&&product.fallbackImageUrl&&img.src!==new URL(product.fallbackImageUrl,window.location.href).href){img.dataset.fallbackApplied="true";img.src=product.fallbackImageUrl;return;}img.style.display="none";const placeholder=img.nextElementSibling as HTMLElement|null;if(placeholder)placeholder.classList.remove("hidden");}}
             className="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]" /> : null}
-          <div className="hidden absolute inset-0 grid place-items-center bg-paper-2 px-4 text-center font-mono text-[10px] uppercase tracking-[.14em] text-smoke">Image unavailable</div>
+          <div className="hidden absolute inset-0 grid place-items-center bg-paper-2 px-4 text-center">
+            <img
+              src={product.category.includes("generator") ? "/images/category-generator.svg"
+                : product.category.includes("pump") || product.category.includes("motors") ? "/images/category-pump.svg"
+                : product.category.includes("safety") ? "/images/category-safety.svg"
+                : product.category.includes("weld") ? "/images/category-welding.svg"
+                : product.category.includes("compressor") ? "/images/category-compressor.svg"
+                : product.category.includes("spare") ? "/images/category-parts.svg"
+                : product.category.includes("hand") ? "/images/category-hand-tools.svg"
+                : product.category.includes("measur") ? "/images/category-measuring.svg"
+                : product.category.includes("machinery") || product.category.includes("heavy") ? "/images/category-machinery.svg"
+                : product.category.includes("cut") || product.category.includes("grind") ? "/images/category-grinding.svg"
+                : "/images/category-drill.svg"}
+              alt={`Illustrative category image for ${product.productName}; individual product photograph not available`}
+              width={900}
+              height={700}
+              className="h-full w-full object-contain p-8"
+            />
+          </div>
           {product.imageIsCategoryFallback && <span className="absolute bottom-2 right-2 bg-white/95 px-2 py-1 font-mono text-[9px] uppercase tracking-[.12em] text-ink">Category image</span>}
         </div>
         <span className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-safety opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
