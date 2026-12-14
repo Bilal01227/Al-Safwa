@@ -104,6 +104,7 @@ function Forbidden() {
 
 export default function App() {
   return <BrowserRouter>
+    <CanonicalTrailingSlash />
     <RouteAnalytics />
     <ScrollToTop />
     <Suspense fallback={null}>
