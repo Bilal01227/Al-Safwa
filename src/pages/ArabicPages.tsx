@@ -181,6 +181,7 @@ export default function ArabicPages() {
   const section = segments[0] || "home";
   const slug = segments[1] || "";
   const isProductDetail = section === "products" && !!slug;
+  const isCategoryDetail = section === "categories" && !!slug;
   const isBrandDetail = section === "brands" && !!slug;
   const isServiceDetail = section === "services" && !!slug;
   const [products,setProducts] = useState<Product[]>([]);
@@ -218,6 +219,7 @@ export default function ArabicPages() {
       : fetchProducts().then((v)=>{if(live)setProducts(v);}))
       : section==="brands" ? (isBrandDetail ? fetchBrand(slug).then((v)=>{if(live){setBrand(v);if(v)fetchProductsByBrand(v.slug).then((rows)=>live&&setBrandProducts(rows));}}) : fetchBrands().then((v)=>{if(live)setBrands(v);}))
       : section==="rental" ? fetchRentalItems().then((v)=>{if(live)setRentals(v);})
+      : section==="categories" ? fetchProducts().then((v)=>{if(live)setProducts(v);})
       : Promise.resolve();
     Promise.resolve(task).finally(()=>{
       if(live){
@@ -237,12 +239,15 @@ export default function ArabicPages() {
       ? (product ? arabicProductName(product) + (product.modelNumber && product.modelNumber!=="—" ? " | رقم الطراز " + product.modelNumber : "") + " | تفاصيل المنتج" : "تفاصيل المنتج")
       : "كتالوج المنتجات")
       : section==="brands" ? (isBrandDetail ? brand?.nameAr || brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
+      : section==="categories" ? (categoryNames[slug] || "فئة المنتجات")
       : section==="rental" ? "تأجير المعدات والآليات"
       : section==="services" ? (isServiceDetail ? serviceNames[slug] || service?.name || "الخدمات" : "خدمات المعدات")
       : isRepair ? "طلب إصلاح أو صيانة" : isQuote ? (isRental ? "طلب عرض سعر للتأجير" : "طلب عرض سعر") : section === "contact" ? "تواصل مع الصفوة للتجارة في نزوى" : "تواصل معنا";
     const description = isProductDetail && product
       ? arabicProductDescription(product).slice(0, 300)
-      : section === "contact"
+      : isCategoryDetail
+        ? "تصفح " + (categoryNames[slug] || "المنتجات الصناعية") + " المدرجة لدى الصفوة للتجارة في عُمان. راجع بيانات الطراز والمواصفات، وتواصل معنا لتأكيد السعر والتوفر."
+        : section === "contact"
         ? "تواصل مع الصفوة للتجارة في نزوى، محافظة الداخلية، سلطنة عُمان عبر الهاتف أو واتساب لاستفسارات المنتجات والتأجير والإصلاح وطلب عروض الأسعار."
         : isBrandDetail && brand ? `منتجات ${brand.name} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.` : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
     const path = location.pathname.replace(/\/$/,"") || "/ar";
@@ -361,6 +366,13 @@ export default function ArabicPages() {
       </div>
     </div>}
   </Page>;
+
+  if(isCategoryDetail) {
+    const categoryProducts = products.filter((item) => item.category === slug);
+    return <Page title={categoryNames[slug] || "فئة المنتجات"} lead={"تصفح " + (categoryNames[slug] || "المنتجات الصناعية") + " المدرجة في كتالوج الصفوة للتجارة. يتم تأكيد الطراز والمواصفات والسعر لكل طلب."}>
+      {loading ? <p>جارٍ تحميل المنتجات...</p> : categoryProducts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{categoryProducts.map((p)=><ProductTile key={p.slug} p={p}/>)}</div> : <p className="text-smoke">لا توجد منتجات مدرجة حالياً ضمن هذه الفئة. تواصل معنا للاستفسار عن الطراز المطلوب.</p>}
+    </Page>;
+  }
 
   if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><div className="grid h-14 w-20 shrink-0 place-items-center"><BrandLogo slug={b.slug} name={b.nameAr || b.name} monogram={b.monogram} logoPath={b.logoPath} className="max-h-full max-w-full object-contain"/></div><span className="font-display text-xl font-semibold">{b.nameAr || b.name}</span></Link>)}</div></Page>;
   if(isBrandDetail) return <Page title={brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? "منتجات " + (brand.nameAr || brand.name) + " المدرجة في كتالوج الصفوة للتجارة." : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7"><p className="leading-8 text-smoke">{brand.descriptionAr || brand.about || brandAbout}</p><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">المنتجات المدرجة · {brandProducts.length}</h2><Link to={"/ar/products/?brand=" + encodeURIComponent(brand.name)} className="inline-block bg-safety px-5 py-3 font-semibold text-white">عرض جميع المنتجات</Link></div>{brandProducts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{brandProducts.slice(0,12).map((p)=><ProductTile key={p.slug} p={p}/>)}</div> : <p className="text-smoke">لا توجد منتجات منشورة لهذه العلامة التجارية حالياً. تواصل معنا للاستفسار عن الطراز المطلوب.</p>}</div>}</Page>;
