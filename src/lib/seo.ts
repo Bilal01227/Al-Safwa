@@ -22,11 +22,12 @@ const normalizePath = (value: string): string => {
 };
 const upsertMeta=(selector:string,attrs:Record<string,string>,content:string)=>{let node=document.querySelector<HTMLMetaElement>(selector);if(!node){node=document.createElement("meta");Object.entries(attrs).forEach(([key,value])=>node!.setAttribute(key,value));document.head.appendChild(node);}node.content=content;};
 export function usePageMeta({title,description,path,image,type="website",keywords,jsonLd,indexable=true,enabled=true}:PageMeta):void{
+const queryString = window.location.search;
 useEffect(()=>{
 if (!enabled) return;
 const canonicalPath = normalizePath(path);
-const hasQueryString = window.location.search.length > 0;
-const canonicalUrl = SITE_ORIGIN + canonicalPath + (hasQueryString ? window.location.search : "");
+const hasQueryString = queryString.length > 0;
+const canonicalUrl = SITE_ORIGIN + canonicalPath + (hasQueryString ? queryString : "");
 const effectiveIndexable = indexable && !hasQueryString;
 const isArabic=canonicalPath==="/ar/"||canonicalPath.startsWith("/ar/");
 const englishPath=isArabic?(canonicalPath.replace(/^\/ar(?=\/|$)/,"")||"/"):canonicalPath;
@@ -53,5 +54,5 @@ let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
 if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}canonical.href=canonicalUrl;
 const oldLd=document.getElementById("route-jsonld");oldLd?.remove();
 if(jsonLd){const script=document.createElement("script");script.id="route-jsonld";script.type="application/ld+json";script.textContent=JSON.stringify(jsonLd);document.head.appendChild(script);}
-},[title,description,path,image,type,keywords,jsonLd,indexable,enabled]);}
+},[title,description,path,image,type,keywords,jsonLd,indexable,enabled,queryString]);}
 export const siteTitle=(page?:string):string=>page?`${page} — ${business.name} Nizwa, Oman`:`${business.name} — Power Tools & Industrial Equipment in Nizwa, Oman`;
