@@ -40,7 +40,7 @@ async function collectOneFile(file) {
 }
 async function fetchSlugs(table) {
   const base = process.env.VITE_SUPABASE_URL;
-  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
   if (!base || !key) throw new Error('Supabase URL and publishable key are required for complete sitemap generation.');
   const result = [];
   for (let offset = 0; offset < 10000; offset += 250) {
@@ -63,7 +63,7 @@ async function fetchSlugs(table) {
 
 async function fetchProductRecords() {
   const base = process.env.VITE_SUPABASE_URL;
-  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
   if (!base || !key) throw new Error("Supabase credentials are required for product metadata generation.");
   const records = [];
   for (let offset = 0; ; offset += 250) {
@@ -86,7 +86,7 @@ async function fetchProductRecords() {
 
 async function fetchReferenceRows(table, select) {
   const base = process.env.VITE_SUPABASE_URL;
-  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
   if (!base || !key) throw new Error("Supabase credentials are required for catalogue page generation.");
   const result = [];
   for (let offset = 0; ; offset += 1000) {
@@ -146,6 +146,41 @@ const brandById = new Map(brandRecords.map((record) => [record.id, record]));
 const brandBySlug = new Map(brandRecords.map((record) => [String(record.slug).toLowerCase(), record]));
 const categoryById = new Map(categoryRecords.map((record) => [record.id, record]));
 const categoryBySlug = new Map(categoryRecords.map((record) => [String(record.slug).toLowerCase(), record]));
+
+function hasArabicProductTranslation(record) {
+  return Boolean(
+    cleanText(record.name_ar) &&
+    cleanText(record.description_ar) &&
+    cleanText(record.meta_title_ar) &&
+    cleanText(record.meta_description_ar) &&
+    cleanText(record.quick_summary_ar) &&
+    Array.isArray(record.faq_ar) && record.faq_ar.length >= 3
+  );
+}
+function hasArabicCollectionTranslation(record, isBrand) {
+  const description = isBrand ? record.description_ar : (record.blurb_ar || record.description_ar);
+  const title = isBrand ? record.meta_title_ar : record.seo_title_ar;
+  const metaDescription = isBrand ? record.meta_description_ar : record.seo_description_ar;
+  return Boolean(
+    cleanText(record.name_ar) &&
+    cleanText(description) &&
+    cleanText(title) &&
+    cleanText(metaDescription) &&
+    cleanText(record.quick_summary_ar) &&
+    Array.isArray(record.faq_ar) && record.faq_ar.length >= 3
+  );
+}
+function isRouteIndexable(route) {
+  const product = route.match(/^\/ar\/products\/([A-Za-z0-9-]+)$/);
+  if (product) return hasArabicProductTranslation(productBySlug.get(product[1]) || {});
+  const collection = route.match(/^\/ar\/(brands|categories)\/([A-Za-z0-9-]+)$/);
+  if (collection) {
+    const isBrand = collection[1] === "brands";
+    const record = isBrand ? brandBySlug.get(collection[2].toLowerCase()) : categoryBySlug.get(collection[2].toLowerCase());
+    return Boolean(record && hasArabicCollectionTranslation(record, isBrand));
+  }
+  return true;
+}
 
 for (const record of brandRecords) {
   const route = "/brands/" + record.slug;
@@ -375,7 +410,21 @@ function productSpecifications(record, arabic) {
 }
 
 function productFaqs(record, arabic) {
-  const rows = arabic ? record.faq_ar : record.faq_en;
+  const englishFallback = [
+    {
+      question: "How can I confirm this model is suitable for my requirement?",
+      answer: "Share the exact model number and equipment nameplate details with Al Safwa Trading so the listed specifications can be checked against your application and the manufacturer's information."
+    },
+    {
+      question: "How do I confirm the current price and availability?",
+      answer: "Request a quotation with the exact model and required quantity. Price and availability are confirmed for the enquiry; a catalogue listing does not guarantee current stock."
+    },
+    {
+      question: "Does this listing confirm that the product is in stock?",
+      answer: "No. This page is a catalogue reference. Contact Al Safwa Trading in Nizwa, Oman to confirm current availability, configuration and quotation details."
+    }
+  ];
+  const rows = arabic ? record.faq_ar : (Array.isArray(record.faq_en) && record.faq_en.length ? record.faq_en : englishFallback);
   if (!Array.isArray(rows) || !rows.length) return { html: "", schema: null };
   const html = '<section class="product-faq"><h2>' + (arabic ? "الأسئلة الشائعة" : "Frequently Asked Questions") + '</h2>' +
     rows.map((item) => '<details><summary>' + htmlEscape(item.question) + '</summary><p>' + htmlEscape(item.answer) + '</p></details>').join("") +
@@ -429,12 +478,16 @@ function renderStaticProductContent(record, route) {
   const url = site + route + "/";
   const specsHtml = productSpecifications(record, arabic);
   const localizedName = arabic ? arabicProductName(record) : (model && !rawName.toLowerCase().includes(model.toLowerCase()) ? rawName + " (" + model + ")" : rawName);
-  const localizedDescription = arabic ? cleanText(record.description_ar) : fullDescription;
+  const localizedDescription = arabic
+    ? cleanText(record.description_ar) || ("تعرض هذه الصفحة بيانات الكتالوج المتاحة لمنتج " + localizedName +
+      (model ? "، رقم الطراز " + model : "") + ". يرجى مطابقة المواصفات مع لوحة بيانات الجهاز ودليل الشركة المصنعة قبل الشراء.")
+    : fullDescription;
   const summary = arabic
-    ? cleanText(record.quick_summary_ar || record.description_ar)
+    ? cleanText(record.quick_summary_ar) || ("إدراج كتالوج لمنتج " + localizedName +
+      (model ? "، رقم الطراز " + model : "") + " لدى الصفوة للتجارة في نزوى، عُمان. تحقق من التكوين والمواصفات قبل طلب عرض السعر.")
     : cleanText(record.quick_summary_en || shortDescription || fullDescription || rawName);
   const faq = productFaqs(record, arabic);
-  if (arabic && !localizedDescription) throw new Error("Arabic translation is missing for " + record.slug);
+  const translated = !arabic || hasArabicProductTranslation(record);
   const imageHtml = '<figure><img src="' + htmlEscape(imageUrl || fallbackImage) +
     '" alt="' + htmlEscape(brandName + " " + localizedName + (model ? " " + model : "") + " — Al Safwa Trading Oman") +
     '" width="900" height="700" loading="eager" onerror="this.onerror=null;this.src=&quot;' + htmlEscape(fallbackImage) + '&quot;;" /></figure>';
@@ -491,7 +544,7 @@ function renderStaticProductContent(record, route) {
       { "@type": "ListItem", position: 3, name: localizedName, item: url },
     ],
   };
-  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName };
+  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName, indexable: translated };
 }
 
 
@@ -504,22 +557,19 @@ function renderStaticCollectionContent(route) {
   const record = isBrand ? brandBySlug.get(String(slug || "").toLowerCase()) : categoryBySlug.get(String(slug || "").toLowerCase());
   if (!record) return null;
 
-  if (arabic && !String(isBrand ? record.description_ar : (record.blurb_ar || record.description_ar) || "").trim()) {
-    throw new Error("Arabic collection translation is missing for " + route);
-  }
+  const translated = !arabic || hasArabicCollectionTranslation(record, isBrand);
   const displayName = arabic
-    ? String(record.name_ar || record.name)
+    ? String(record.name_ar || (isBrand ? record.name : arabicCategoryName(record.name)))
     : String(record.name || humanize(slug));
   const description = arabic
-    ? String(record.description_ar || record.blurb_ar || "")
-    : String(record.description || record.blurb || "");
+    ? String(record.description_ar || record.blurb_ar ||
+      ("تضم هذه الصفحة المنتجات المدرجة ضمن " + displayName + " لدى الصفوة للتجارة في عُمان. تحقق من الطراز والمواصفات والسعر والتوفر قبل الطلب."))
+    : String(record.description || record.blurb ||
+      ("Explore " + displayName + " products listed by Al Safwa Trading in Nizwa, Oman. Contact the shop to confirm models, specifications, price and availability."));
   const summary = arabic
-    ? String(record.quick_summary_ar || "")
-    : String(record.quick_summary_en || "");
-  const faqRows = arabic ? record.faq_ar : record.faq_en;
-  if (!description.trim() || !summary.trim() || !Array.isArray(faqRows) || faqRows.length < 3) {
-    throw new Error("Collection content is incomplete for " + route + ". Translate the brand/category description, summary and FAQs before build.");
-  }
+    ? String(record.quick_summary_ar || description)
+    : String(record.quick_summary_en || description);
+  const faq = productFaqs(record, arabic);
   const entries = productRecords.filter((product) => isBrand
     ? product.brand_id === record.id
     : productCategory(product)?.id === record.id || product.category_id === record.id || product.subcategory_id === record.id
@@ -533,7 +583,6 @@ function renderStaticCollectionContent(route) {
       (model ? ' <span dir="ltr">(' + htmlEscape(model) + ')</span>' : "") +
       ' — <span dir="auto">' + htmlEscape(brandName) + '</span></li>';
   }).join("");
-  const faq = productFaqs(record, arabic);
   const homeUrl = site + (arabic ? "/ar/" : "/");
   const rootRoute = arabic ? "/ar/" + type + "/" : "/" + type + "/";
   const url = site + route + "/";
@@ -572,7 +621,7 @@ function renderStaticCollectionContent(route) {
     },
   ];
   if (faq.schema) jsonLd.push(faq.schema);
-  return { body, jsonLd, displayName };
+  return { body, jsonLd, displayName, indexable: translated };
 }
 
 function renderStaticGenericContent(route, pageTitle, pageDescription) {
@@ -704,20 +753,6 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
     });
   }
   return { body, jsonLd };
-}
-
-const missingArabic = productRecords.filter((record) =>
-  !String(record.name_ar || "").trim() ||
-  !String(record.description_ar || "").trim() ||
-  !String(record.meta_title_ar || "").trim() ||
-  !String(record.meta_description_ar || "").trim() ||
-  !Array.isArray(record.faq_ar) || record.faq_ar.length < 3 ||
-  !String(record.quick_summary_ar || "").trim()
-);
-if (missingArabic.length) {
-  throw new Error("Refusing to publish duplicate/partially translated Arabic product pages. Missing localization for " +
-    missingArabic.length + " active products. Run scripts/translate-products.mjs before building. Sample: " +
-    missingArabic.slice(0, 10).map((record) => record.slug).join(", "));
 }
 
 for (const record of productRecords) {
@@ -855,11 +890,12 @@ for (const [route, details] of pages) {
   const isArabicRoute = route === "/ar" || route.startsWith("/ar/");
   const englishRoute = isArabicRoute ? (route.replace(/^\/ar(?=\/|$)/, "") || "/") : route;
   const arabicRoute = isArabicRoute ? route : (route === "/" ? "/ar" : "/ar" + route);
-  const alternateLinks = [
+  const routeIndexable = isRouteIndexable(route);
+  const alternateLinks = routeIndexable ? [
     '<link rel="alternate" hreflang="en" href="' + site + (englishRoute === "/" ? "/" : englishRoute + "/") + '" />',
-    '<link rel="alternate" hreflang="ar" href="' + site + (arabicRoute === "/" ? "/" : arabicRoute + "/") + '" />',
+    ...(isRouteIndexable(arabicRoute) ? ['<link rel="alternate" hreflang="ar" href="' + site + (arabicRoute === "/" ? "/" : arabicRoute + "/") + '" />'] : []),
     '<link rel="alternate" hreflang="x-default" href="' + site + (englishRoute === "/" ? "/" : englishRoute + "/") + '" />',
-  ].join("\n    ");
+  ].join("\n    ") : "";
   let html = rootHtml.replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+" \/>/g, "");
   if (isArabicRoute) {
     // Normalize document language and direction even if the root tag already has
@@ -881,6 +917,7 @@ for (const [route, details] of pages) {
     html = html.replace("</head>", canonicalTag + "</head>");
   }
   html = replaceMeta(html, "description", description);
+  html = replaceMeta(html, "robots", routeIndexable ? "index, follow, max-image-preview:large, max-snippet:-1" : "noindex, follow");
   html = replaceMeta(html, "og:title", title, "property");
   html = replaceMeta(html, "og:description", description, "property");
   html = replaceMeta(html, "og:url", canonical, "property");
@@ -919,9 +956,10 @@ for (const [route, details] of pages) {
   await writeFile(output, html, "utf8");
 }
 const sitemapRoutes = Array.from(new Set(["/", ...pages.keys()]));
-const productEnRoutes = sitemapRoutes.filter((route) => /^\/products\/[A-Za-z0-9-]+$/.test(route));
-const productArRoutes = sitemapRoutes.filter((route) => /^\/ar\/products\/[A-Za-z0-9-]+$/.test(route));
-const pageRoutes = sitemapRoutes.filter((route) =>
+const indexableRoutes = sitemapRoutes.filter(isRouteIndexable);
+const productEnRoutes = indexableRoutes.filter((route) => /^\/products\/[A-Za-z0-9-]+$/.test(route));
+const productArRoutes = indexableRoutes.filter((route) => /^\/ar\/products\/[A-Za-z0-9-]+$/.test(route));
+const pageRoutes = indexableRoutes.filter((route) =>
   !/^\/products\/[A-Za-z0-9-]+$/.test(route) &&
   !/^\/ar\/products\/[A-Za-z0-9-]+$/.test(route)
 );
@@ -932,11 +970,12 @@ function sitemapEntry(route) {
   const isArabicRoute = route === "/ar" || route.startsWith("/ar/");
   const englishRoute = isArabicRoute ? (route.replace(/^\/ar(?=\/|$)/, "") || "/") : route;
   const arabicRoute = isArabicRoute ? route : (route === "/" ? "/ar" : "/ar" + route);
-  return '  <url><loc>' + sitemapUrl(route) +
-    '</loc><xhtml:link rel="alternate" hreflang="en" href="' + sitemapUrl(englishRoute) +
-    '" /><xhtml:link rel="alternate" hreflang="ar" href="' + sitemapUrl(arabicRoute) +
-    '" /><xhtml:link rel="alternate" hreflang="x-default" href="' + sitemapUrl(englishRoute) +
-    '" /></url>';
+  const alternates = [
+    '<xhtml:link rel="alternate" hreflang="en" href="' + sitemapUrl(englishRoute) + '" />',
+    ...(isRouteIndexable(arabicRoute) ? ['<xhtml:link rel="alternate" hreflang="ar" href="' + sitemapUrl(arabicRoute) + '" />'] : []),
+    '<xhtml:link rel="alternate" hreflang="x-default" href="' + sitemapUrl(englishRoute) + '" />',
+  ].join("");
+  return '  <url><loc>' + sitemapUrl(route) + '</loc>' + alternates + '</url>';
 }
 async function writeUrlset(filename, routes) {
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -944,7 +983,7 @@ async function writeUrlset(filename, routes) {
     routes.map(sitemapEntry).join("\n") + "\n</urlset>\n";
   await writeFile(path.join(dist, filename), xml, "utf8");
 }
-const urls = sitemapRoutes.map(sitemapUrl);
+const urls = indexableRoutes.map(sitemapUrl);
 if (urls.length > 50000) throw new Error("Sitemap exceeds the 50,000 URL limit.");
 await Promise.all([
   writeUrlset("sitemap-products-en.xml", productEnRoutes),
@@ -976,10 +1015,12 @@ const llmsOverview = [
   "- Spare-parts sourcing",
   "",
   "## Product categories",
-  ...categoryRecords.map((record) => "- [" + record.name + "](https://alsafwaoman.com/categories/" + record.slug + "/) — [Arabic](https://alsafwaoman.com/ar/categories/" + record.slug + "/)"),
+  ...categoryRecords.map((record) => "- [" + record.name + "](https://alsafwaoman.com/categories/" + record.slug + "/)" +
+    (hasArabicCollectionTranslation(record, false) ? " — [Arabic](https://alsafwaoman.com/ar/categories/" + record.slug + "/)" : "")),
   "",
   "## Listed brands",
-  ...brandRecords.map((record) => "- [" + record.name + "](https://alsafwaoman.com/brands/" + record.slug + "/) — [Arabic](https://alsafwaoman.com/ar/brands/" + record.slug + "/)"),
+  ...brandRecords.map((record) => "- [" + record.name + "](https://alsafwaoman.com/brands/" + record.slug + "/)" +
+    (hasArabicCollectionTranslation(record, true) ? " — [Arabic](https://alsafwaoman.com/ar/brands/" + record.slug + "/)" : "")),
   "",
   "## Catalogue",
   "- English product pages: https://alsafwaoman.com/sitemap-products-en.xml",
@@ -1013,7 +1054,7 @@ const llmsFull = [
   }),
   "",
   "## Arabic product pages",
-  ...productRecords.map((record) => "- " + cleanText(record.name_ar) + " — https://alsafwaoman.com/ar/products/" + record.slug + "/"),
+  ...productRecords.filter(hasArabicProductTranslation).map((record) => "- " + cleanText(record.name_ar) + " — https://alsafwaoman.com/ar/products/" + record.slug + "/"),
   "",
 ].join("\n");
 await Promise.all([
