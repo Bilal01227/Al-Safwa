@@ -35,22 +35,11 @@ jobs:
 
       - name: Run code syntax and TypeScript checks
         run: |
-          node --check scripts/translate-products.mjs
           node --check scripts/prepare-pages.mjs
           node --check scripts/prepare-error-pages.mjs
           node --check scripts/validate-seo-artifacts.mjs
           npm run typecheck
 
-      - name: Translate missing catalogue localizations
-        env:
-          SUPABASE_URL: https://wdxjlfxepiqvklxlxwkw.supabase.co
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_TRANSLATION_MODEL: gpt-6.3-astra
-        run: |
-          test -n "${SUPABASE_SERVICE_ROLE_KEY:-}" || (echo "::error::Add SUPABASE_SERVICE_ROLE_KEY to GitHub Actions secrets." && exit 1)
-          test -n "${OPENAI_API_KEY:-}" || (echo "::error::Add OPENAI_API_KEY to GitHub Actions secrets." && exit 1)
-          node scripts/translate-products.mjs
 
       - name: Build production app
         env:
