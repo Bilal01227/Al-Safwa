@@ -76,7 +76,7 @@ const outputSchema = {
 const systemPrompt = [
   "You are a technical localization editor for Al Safwa Trading, an industrial equipment supplier in Nizwa, Oman.",
   "Translate each product into natural, professional Modern Standard Arabic for Oman and GCC industrial buyers. It is the SAME database product entity, not a new or separate product.",
-  "Preserve OEM brand names, model codes, SKUs, part numbers, series names, numbers, units and notation exactly, including 240V, 415V, 50Hz, 60Hz, kVA, kW, HP, mm, PSI and RPM.",
+  "Preserve OEM brand names, model codes, SKUs, part numbers, series names, numbers, units and notation exactly, including 240V, 415V, 50Hz, 60Hz, kVA, kW, HP, mm, PSI and RPM. Include the SKU verbatim in the Arabic description when an SKU is supplied and not already present in the translated name.",
   "Translate specification labels only. The script copies original specification values verbatim after receiving your label mapping.",
   "Do not invent stock status, authorised-dealer status, certifications, warranties, technical ratings, performance figures, delivery promises, climate claims or prices.",
   "GCC country references may be retained when they describe genuine technical facts that also apply to Oman. Do not replace Dubai/UAE words mechanically. Do not assert that every GCC product is compatible with every Omani installation.",
@@ -185,6 +185,29 @@ function validateTranslation(record, translated) {
   const modelNumber = String(record.model_number || "").trim();
   if (modelNumber && !translated.name_ar.includes(modelNumber)) {
     throw new Error("Arabic product name lost model number " + modelNumber + " for " + record.slug);
+  }
+  const translatedText = [
+    translated.name_ar,
+    translated.description_ar,
+    ...translated.faq_ar.flatMap((item) => [item.question, item.answer]),
+  ].join(" ").replace(/\\s+/g, "").toLowerCase();
+  for (const token of [String(record.sku || "").trim(), modelNumber].filter(Boolean)) {
+    if (!translatedText.includes(token.replace(/\\s+/g, "").toLowerCase())) {
+      throw new Error("Arabic translation lost identifier " + token + " for " + record.slug);
+    }
+  }
+  const sourceTechnicalText = [
+    record.name,
+    record.short_description,
+    record.full_description,
+    JSON.stringify(record.specifications || {}),
+  ].join(" ");
+  const technicalTokens = sourceTechnicalText.match(/\\b\\d+(?:[.,]\\d+)?\\s*(?:V|Hz|kVA|kWm?|HP|mm|cm|km|PSI|RPM|L\\/min|L\\/h|litres?|bar|A|Ah|Nm|kg|kPa|%|°C|m³\\/h)\\b/gi) || [];
+  for (const token of technicalTokens) {
+    const normalized = token.replace(/\\s+/g, "").toLowerCase();
+    if (!translatedText.includes(normalized)) {
+      throw new Error("Arabic translation changed technical token " + token + " for " + record.slug);
+    }
   }
 }
 
