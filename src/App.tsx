@@ -46,16 +46,15 @@ function CanonicalTrailingSlash() {
 function ReleaseStaticSnapshotForRegularRoutes() {
   const location = useLocation();
   useEffect(() => {
-    const path = location.pathname.replace(/\\/+$/, "") || "/";
+    const path = location.pathname.replace(/\/+$/, "") || "/";
     const dataDetail =
-      /^\\/(ar\\/)?products\\/[^/]+$/.test(path) ||
-      /^\\/(ar\\/)?brands\\/[^/]+$/.test(path) ||
-      /^\\/(ar\\/)?categories\\/[^/]+$/.test(path);
+      /^\/(ar\/)?products\/[^/]+$/.test(path) ||
+      /^\/(ar\/)?brands\/[^/]+$/.test(path) ||
+      /^\/(ar\/)?categories\/[^/]+$/.test(path);
     if (!dataDetail) revealStaticProductPrerender();
   }, [location.pathname]);
   return null;
 }
-
 function RouteAnalytics() {
   const location = useLocation();
   useEffect(() => { trackPageView(location.pathname + location.search); }, [location.pathname, location.search]);
