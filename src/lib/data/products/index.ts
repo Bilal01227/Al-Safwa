@@ -27,6 +27,7 @@ type DbProduct = {
   category_id: string | null;
   subcategory_id: string | null;
   model_number: string | null;
+  sku: string | null;
   short_description: string | null;
   full_description: string | null;
   specifications: Record<string, string> | null;
@@ -189,6 +190,7 @@ async function fromSupabase(): Promise<Product[]> {
     return {
       slug: x.slug,
       productName: x.name,
+      sku: x.sku || undefined,
       brand: brand?.name || "Al Safwa",
       brandSlug: brand?.slug || "al-safwa",
       modelNumber: x.model_number || "—",
@@ -292,6 +294,7 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
   return {
     slug: x.slug,
     productName: x.name,
+    sku: x.sku || undefined,
     brand: brand?.name || "Al Safwa",
     brandSlug: brand?.slug || "al-safwa",
     modelNumber: x.model_number || "—",
