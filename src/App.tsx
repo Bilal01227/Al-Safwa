@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Link, useNavigate } from "react-router-dom";
 import Layout from "./components/Layout";
 import { business } from "./lib/business";
 import { CTAButton } from "./components/kit";
@@ -19,12 +19,26 @@ const RequestQuotePage = lazy(() => import("./pages/Forms").then((m) => ({ defau
 const RepairPage = lazy(() => import("./pages/Forms").then((m) => ({ default: m.RepairPage })));
 const ContactPage = lazy(() => import("./pages/Contact"));
 const CatalogueQRPage = lazy(() => import("./pages/CatalogueQR"));
+const CategoryDetailPage = lazy(() => import("./pages/CategoryDetail"));
 const LocalLandingPage = lazy(() => import("./pages/LocalLandingPage"));
 const Admin = lazy(() => import("./pages/Admin"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); }, [pathname]);
+  return null;
+}
+
+function CanonicalTrailingSlash() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const pathname = location.pathname || "/";
+    const exempt = pathname === "/" || pathname.startsWith("/admin") || pathname === "/403";
+    if (!exempt && !pathname.endsWith("/")) {
+      navigate({ pathname: pathname + "/", search: location.search, hash: location.hash }, { replace: true });
+    }
+  }, [location.pathname, location.search, location.hash, navigate]);
   return null;
 }
 
@@ -102,6 +116,7 @@ export default function App() {
         <Route path="/ar/industrial-tools-nizwa" element={<Layout locale="ar"><LocalLandingPage locale="ar" /></Layout>} />
         <Route path="/ar/*" element={<Layout locale="ar"><ArabicPages /></Layout>} />
         <Route path="/products" element={<Layout><ProductsPage /></Layout>} />
+        <Route path="/categories/:slug" element={<Layout><CategoryDetailPage /></Layout>} />
         <Route path="/products/:slug" element={<Layout><ProductDetailPage /></Layout>} />
         <Route path="/brands" element={<Layout><BrandsPage /></Layout>} />
         <Route path="/brands/:brand" element={<Layout><BrandDetailPage /></Layout>} />
