@@ -153,7 +153,7 @@ async function fetchAllRows<T>(query: any): Promise<T[]> {
 async function fromSupabase(): Promise<Product[]> {
   const [p, b, c, i] = await Promise.all([
     fetchAllRows<DbProduct>(supabase.from("products").select(
-      "id,name,slug,brand_id,category_id,subcategory_id,model_number,short_description,full_description,specifications,name_ar,description_ar,specifications_ar,faq_en,faq_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active",
+      "id,name,slug,brand_id,category_id,subcategory_id,model_number,sku,short_description,full_description,specifications,name_ar,description_ar,specifications_ar,faq_en,faq_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active",
     )),
     fetchAllRows<Ref>(supabase.from("brands").select("id,name,slug")),
     fetchAllRows<Ref>(supabase.from("categories").select("id,name,slug,image_path,parent_id")),
@@ -246,7 +246,7 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
   // catalogue and every product image for a single URL can time out in crawlers.
   const { data: x, error } = await supabase
     .from("products")
-    .select("id,name,slug,brand_id,category_id,subcategory_id,model_number,short_description,full_description,specifications,name_ar,description_ar,specifications_ar,faq_en,faq_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active")
+    .select("id,name,slug,brand_id,category_id,subcategory_id,model_number,sku,short_description,full_description,specifications,name_ar,description_ar,specifications_ar,faq_en,faq_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active")
     .eq("slug", slug)
     .eq("active", true)
     .maybeSingle();
