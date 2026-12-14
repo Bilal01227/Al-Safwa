@@ -167,6 +167,12 @@ function buildArabicSpecifications(source, labelRows) {
   const labels = new Map(labelRows.map((row) => [row.source_key, row.label_ar]));
   const result = {};
   for (const [key, value] of Object.entries(source || {})) {
+    const normalized = key.trim().toLowerCase();
+    // Keep scraper provenance and verification notes in their English source record;
+    // neither raw nor translated internal fields are part of the public spec table.
+    if (normalized.includes("source") ||
+        normalized === "manufacturer / catalogue vendor" ||
+        normalized.startsWith("verification ")) continue;
     // Preserve original technical values byte-for-byte; translate visible labels only.
     result[labels.get(key) || key] = value;
   }
