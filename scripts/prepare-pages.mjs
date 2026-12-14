@@ -399,6 +399,21 @@ function productImageUrl(record) {
   const encodedPath = String(image.storage_path).split("/").map(encodeURIComponent).join("/");
   return base + "/storage/v1/object/public/product-images/" + encodedPath;
 }
+
+function productFallbackImage(record) {
+  const slug = String(productCategory(record)?.slug || "").toLowerCase();
+  if (slug.includes("generator")) return "/images/category-generator.svg";
+  if (slug.includes("pump") || slug.includes("motor")) return "/images/category-pump.svg";
+  if (slug.includes("safety") || slug.includes("helmet") || slug.includes("glove")) return "/images/category-safety.svg";
+  if (slug.includes("weld")) return "/images/category-welding.svg";
+  if (slug.includes("compressor")) return "/images/category-compressor.svg";
+  if (slug.includes("spare") || slug.includes("parts")) return "/images/category-parts.svg";
+  if (slug.includes("hand")) return "/images/category-hand-tools.svg";
+  if (slug.includes("measur")) return "/images/category-measuring.svg";
+  if (slug.includes("machinery") || slug.includes("heavy")) return "/images/category-machinery.svg";
+  if (slug.includes("cut") || slug.includes("grind")) return "/images/category-grinding.svg";
+  return "/images/category-drill.svg";
+}
 function renderStaticProductContent(record, route) {
   const arabic = route.startsWith("/ar/");
   const brandName = productBrand(record);
@@ -410,6 +425,7 @@ function renderStaticProductContent(record, route) {
   const shortDescription = cleanText(record.short_description);
   const fullDescription = cleanText(record.full_description);
   const imageUrl = productImageUrl(record);
+  const fallbackImage = productFallbackImage(record);
   const url = site + route + "/";
   const specsHtml = productSpecifications(record, arabic);
   const localizedName = arabic ? arabicProductName(record) : (model && !rawName.toLowerCase().includes(model.toLowerCase()) ? rawName + " (" + model + ")" : rawName);
@@ -419,9 +435,9 @@ function renderStaticProductContent(record, route) {
     : cleanText(record.quick_summary_en || shortDescription || fullDescription || rawName);
   const faq = productFaqs(record, arabic);
   if (arabic && !localizedDescription) throw new Error("Arabic translation is missing for " + record.slug);
-  const imageHtml = imageUrl
-    ? '<figure><img src="' + htmlEscape(imageUrl) + '" alt="' + htmlEscape(brandName + " " + localizedName + (model ? " " + model : "") + " — Al Safwa Trading Oman") + '" width="900" height="700" loading="eager" /></figure>'
-    : "";
+  const imageHtml = '<figure><img src="' + htmlEscape(imageUrl || fallbackImage) +
+    '" alt="' + htmlEscape(brandName + " " + localizedName + (model ? " " + model : "") + " — Al Safwa Trading Oman") +
+    '" width="900" height="700" loading="eager" onerror="this.onerror=null;this.src=\\'' + htmlEscape(fallbackImage) + '\\';" /></figure>';
   const breadcrumb = arabic
     ? '<nav aria-label="مسار التنقل"><a href="/ar/">الرئيسية</a> / <a href="/ar/products/">المنتجات</a> / <span>' + htmlEscape(localizedName) + '</span></nav>'
     : '<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/products/">Products</a> / <span>' + htmlEscape(rawName) + '</span></nav>';
