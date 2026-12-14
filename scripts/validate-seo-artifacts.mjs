@@ -159,6 +159,25 @@ for (const url of urls) {
   }
 }
 
+const generalPageUrls = sitemapByFile.get("sitemap-pages.xml");
+for (const url of generalPageUrls) {
+  const pathname = new URL(url).pathname;
+  const parts = pathname.split("/").filter(Boolean);
+  const isCollection = /\\/(ar\\/)?(brands|categories)\\/[^/]+\\/$/.test(pathname);
+  const isRootOrIndex =
+    pathname === "/" || pathname === "/ar/" ||
+    pathname === "/products/" || pathname === "/ar/products/" ||
+    pathname === "/brands/" || pathname === "/ar/brands/";
+  const route = pathname === "/" ? "" : pathname.replace(/^\\/+|\\/+$/g, "");
+  const html = await readFile(path.join(dist, route, "index.html"), "utf8");
+  if (!isCollection && !isRootOrIndex && !html.includes('id="static-route-content"')) {
+    throw new Error("Core route is missing a meaningful static HTML body: " + url);
+  }
+  if ((isRootOrIndex || isCollection) && !html.includes('id="static-route-content"') && !html.includes('id="static-product-content"')) {
+    throw new Error("Index/collection page is missing meaningful static HTML: " + url);
+  }
+}
+
 const productEnUrls = sitemapByFile.get("sitemap-products-en.xml");
 const productArUrls = sitemapByFile.get("sitemap-products-ar.xml");
 if (productEnUrls.length !== productArUrls.length || !productEnUrls.length) {
