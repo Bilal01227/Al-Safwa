@@ -32,7 +32,7 @@ const arabicPath=isArabic?canonicalPath:(canonicalPath==="/" ? "/ar/" : "/ar"+ca
 const localizedUrl=(value:string)=>SITE_ORIGIN+normalizePath(value);
 document.title=title;
 upsertMeta('meta[name="description"]',{name:"description"},description);
-upsertMeta('meta[name="robots"]',{name:"robots"},indexable?"index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1":"noindex,follow");
+upsertMeta('meta[name="robots"]',{name:"robots"},indexable?"index, follow, max-image-preview:large, max-snippet:-1":"noindex, follow");
 upsertMeta('meta[property="og:title"]',{property:"og:title"},title);
 upsertMeta('meta[property="og:description"]',{property:"og:description"},description);
 upsertMeta('meta[property="og:type"]',{property:"og:type"},type==="product"?"product":type);
@@ -40,7 +40,7 @@ upsertMeta('meta[property="og:url"]',{property:"og:url"},canonicalUrl);
 upsertMeta('meta[property="og:site_name"]',{property:"og:site_name"},business.name);
 upsertMeta('meta[property="og:locale"]',{property:"og:locale"},isArabic?"ar_OM":"en_OM");
 document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(node=>node.remove());
-if(indexable){[{lang:"en-OM",href:localizedUrl(englishPath)},{lang:"ar-OM",href:localizedUrl(arabicPath)},{lang:"x-default",href:localizedUrl(englishPath)}].forEach(({lang,href})=>{const link=document.createElement("link");link.rel="alternate";link.hreflang=lang;link.href=href;document.head.appendChild(link);});}
+if(indexable){[{lang:"en",href:localizedUrl(englishPath)},{lang:"ar",href:localizedUrl(arabicPath)},{lang:"x-default",href:localizedUrl(englishPath)}].forEach(({lang,href})=>{const link=document.createElement("link");link.rel="alternate";link.hreflang=lang;link.href=href;document.head.appendChild(link);});}
 if(image)upsertMeta('meta[property="og:image"]',{property:"og:image"},image);
 upsertMeta('meta[name="twitter:card"]',{name:"twitter:card"},"summary_large_image");
 upsertMeta('meta[name="twitter:title"]',{name:"twitter:title"},title);
