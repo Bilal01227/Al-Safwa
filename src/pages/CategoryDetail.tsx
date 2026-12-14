@@ -44,6 +44,7 @@ export default function CategoryDetailPage() {
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
+      "@id": `https://alsafwaoman.com/categories/${slug}/#category`,
       name: title,
       description,
       url: `https://alsafwaoman.com/categories/${slug}/`,
