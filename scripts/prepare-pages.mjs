@@ -256,6 +256,14 @@ function htmlEscape(value) {
   return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
+
+function normalizeInternalAnchorHrefs(html) {
+  return html.replace(/(<a\\b[^>]*\\bhref=")(\\/[^"#?]*)(?=")/gi, (match, prefix, pathname) => {
+    if (pathname === "/" || pathname.endsWith("/") ||
+        pathname.startsWith("/admin/") || pathname === "/403") return match;
+    return prefix + pathname + "/";
+  });
+}
 function productBrand(record) {
   return brandById.get(record.brand_id)?.name || "Al Safwa";
 }
@@ -754,6 +762,7 @@ for (const [route, details] of pages) {
     html = html.replace("</head>", '<script id="route-jsonld" type="application/ld+json">' + safeJson + "</script></head>");
   }
   html = html.replace("</head>", alternateLinks + "</head>");
+  html = normalizeInternalAnchorHrefs(html);
   await writeFile(output, html, "utf8");
 }
 const sitemapRoutes = Array.from(new Set(["/", ...pages.keys()]));
