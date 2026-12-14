@@ -187,7 +187,7 @@ export default function ArabicPages() {
   const [products,setProducts] = useState<Product[]>([]);
   const [product,setProduct] = useState<Product | undefined>();
   const [brands,setBrands] = useState<Brand[]>([]);
-  const [brand,setBrand] = useState<Brand | undefined>();
+  const [brand,setBrand] = useState<Brand | undefined | null>(null);
   const [brandProducts,setBrandProducts] = useState<Product[]>([]);
   const [rentals,setRentals] = useState<RentalItem[]>([]);
   const [categoryRows,setCategoryRows] = useState<Category[]>(categories);
@@ -242,7 +242,7 @@ export default function ArabicPages() {
       live=false;
       if(isProductDetail) revealStaticProductPrerender();
     };
-  },[section,slug,isProductDetail,isBrandDetail]);
+  },[section,slug,isProductDetail,isBrandDetail,isCategoryDetail,location.pathname]);
 
   const pageMeta = useMemo(()=>{
     const title = section==="products" ? (isProductDetail
@@ -373,9 +373,13 @@ export default function ArabicPages() {
     description:pageMeta.description,
     path:pageMeta.path,
     jsonLd:pageMeta.jsonLd,
-    indexable:isProductDetail ? productMatchesSlug : !nonIndexableQueryPage,
+    indexable:isProductDetail ? productMatchesSlug :
+      isBrandDetail ? Boolean(brand) :
+      isCategoryDetail ? Boolean(activeCategory) : !nonIndexableQueryPage,
     // Keep the build-time product metadata intact until the matching live record is loaded.
-    enabled:productMetaReady && (!isBrandDetail || (!loading && brand !== undefined)) && (!isCategoryDetail || !loading),
+    enabled:productMetaReady &&
+      (!isBrandDetail || (!loading && brand !== null)) &&
+      (!isCategoryDetail || (!loading && Boolean(activeCategory))),
   });
 
   const visibleProducts = products.filter((p)=> (!search || `${p.productName} ${p.brand} ${p.modelNumber}`.toLowerCase().includes(search.toLowerCase())) && (!category || p.category===category) && (!brandFilter || p.brand===brandFilter));
