@@ -295,6 +295,60 @@ export default function ArabicPages() {
           acceptedAnswer: { "@type": "Answer", text: item.answer },
         })),
       }] : []),
+    ] : isBrandDetail && brand ? [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": "https://alsafwaoman.com/brands/" + brand.slug + "/#brand",
+        name: brand.name,
+        description: brand.descriptionAr || brand.about,
+        url: "https://alsafwaoman.com/ar/brands/" + brand.slug + "/",
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: "https://alsafwaoman.com/ar/" },
+          { "@type": "ListItem", position: 2, name: "العلامات التجارية", item: "https://alsafwaoman.com/ar/brands/" },
+          { "@type": "ListItem", position: 3, name: brand.name, item: "https://alsafwaoman.com/ar/brands/" + brand.slug + "/" },
+        ],
+      },
+      ...(brand.faqAr?.length ? [{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: brand.faqAr.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }] : []),
+    ] : isCategoryDetail && activeCategory ? [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": "https://alsafwaoman.com/categories/" + slug + "/#collection",
+        name: activeCategory.nameAr || categoryNames[slug] || activeCategory.name,
+        description: activeCategory.descriptionAr || activeCategory.blurbAr,
+        url: "https://alsafwaoman.com/ar/categories/" + slug + "/",
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: "https://alsafwaoman.com/ar/" },
+          { "@type": "ListItem", position: 2, name: "الفئات", item: "https://alsafwaoman.com/ar/categories/" },
+          { "@type": "ListItem", position: 3, name: activeCategory.nameAr || categoryNames[slug], item: "https://alsafwaoman.com/ar/categories/" + slug + "/" },
+        ],
+      },
+      ...(activeCategory.faqAr?.length ? [{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: activeCategory.faqAr.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }] : []),
     ] : undefined;
     return {
       title: isProductDetail && product?.metaTitleAr ? product.metaTitleAr : title,
