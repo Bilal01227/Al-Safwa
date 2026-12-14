@@ -51,8 +51,11 @@ const robots = await readFile(path.join(dist, "robots.txt"), "utf8");
 for (const bot of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Google-Extended", "ClaudeBot"]) {
   if (!robots.includes("User-agent: " + bot)) throw new Error("robots.txt is missing " + bot);
 }
-for (const pathRule of ["Disallow: /admin/", "Disallow: /api/", "Disallow: /*?*"]) {
+for (const pathRule of ["Disallow: /admin/", "Disallow: /api/"]) {
   if (!robots.includes(pathRule)) throw new Error("robots.txt is missing " + pathRule);
+}
+if (robots.includes("Disallow: /*?*")) {
+  throw new Error("robots.txt blocks query URLs whose noindex meta tags must be crawled.");
 }
 
 const urls = [];
