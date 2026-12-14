@@ -245,7 +245,11 @@ async function translateStaticEntities(table, entityType) {
   const pending = (data || []).filter((row) =>
     !String(row.name_ar || "").trim() ||
     !String(row.description_ar || row.blurb_ar || "").trim() ||
+    !String(row.meta_title_ar || (table === "brands" ? "" : row.seo_title_ar) || "").trim() ||
+    !String(row.meta_description_ar || (table === "brands" ? "" : row.seo_description_ar) || "").trim() ||
+    !String(row.quick_summary_en || "").trim() ||
     !String(row.quick_summary_ar || "").trim() ||
+    !Array.isArray(row.faq_en) || row.faq_en.length < 3 ||
     !Array.isArray(row.faq_ar) || row.faq_ar.length < 3
   );
   console.log(table + " localized pages pending: " + pending.length);
@@ -307,13 +311,17 @@ async function translateStaticEntities(table, entityType) {
         faq_en: row.faq_en,
         faq_ar: row.faq_ar
       };
+      let updateResult;
       if (table === "brands") {
-        await supabase.from("brands").update(update).eq("id", record.id);
+        updateResult = await supabase.from("brands").update(update).eq("id", record.id);
       } else {
         update.blurb_ar = row.blurb_ar.trim() || row.description_ar.trim();
         update.seo_title_ar = row.meta_title_ar.trim();
         update.seo_description_ar = row.meta_description_ar.trim();
-        await supabase.from("categories").update(update).eq("id", record.id);
+        updateResult = await supabase.from("categories").update(update).eq("id", record.id);
+      }
+      if (updateResult.error) {
+        throw new Error("Supabase " + entityType + " update failed for " + record.slug + ": " + updateResult.error.message);
       }
     }
     console.log("Localized " + Math.min(offset + batch.length, pending.length) + " / " + pending.length + " " + table + ".");
@@ -327,7 +335,11 @@ async function main() {
   const pending = products.filter((record) =>
     !String(record.description_ar || "").trim() ||
     !String(record.name_ar || "").trim() ||
+    !String(record.meta_title_ar || "").trim() ||
+    !String(record.meta_description_ar || "").trim() ||
+    !Array.isArray(record.faq_en) || record.faq_en.length < 3 ||
     !Array.isArray(record.faq_ar) || record.faq_ar.length < 3 ||
+    !String(record.quick_summary_en || "").trim() ||
     !String(record.quick_summary_ar || "").trim()
   ).slice(0, limit > 0 ? limit : undefined);
 
