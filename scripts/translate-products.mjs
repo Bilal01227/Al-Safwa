@@ -190,9 +190,9 @@ function validateTranslation(record, translated) {
     translated.name_ar,
     translated.description_ar,
     ...translated.faq_ar.flatMap((item) => [item.question, item.answer]),
-  ].join(" ").replace(/\\s+/g, "").toLowerCase();
+  ].join(" ").replace(/\s+/g, "").toLowerCase();
   for (const token of [String(record.sku || "").trim(), modelNumber].filter(Boolean)) {
-    if (!translatedText.includes(token.replace(/\\s+/g, "").toLowerCase())) {
+    if (!translatedText.includes(token.replace(/\s+/g, "").toLowerCase())) {
       throw new Error("Arabic translation lost identifier " + token + " for " + record.slug);
     }
   }
@@ -202,7 +202,7 @@ function validateTranslation(record, translated) {
     record.full_description,
     JSON.stringify(record.specifications || {}),
   ].join(" ");
-  const technicalTokens = sourceTechnicalText.match(/\\b\\d+(?:[.,]\\d+)?\\s*(?:V|Hz|kVA|kWm?|HP|mm|cm|km|PSI|RPM|L\\/min|L\\/h|litres?|bar|A|Ah|Nm|kg|kPa|%|°C|m³\\/h)\\b/gi) || [];
+  const technicalTokens = sourceTechnicalText.match(/\b\d+(?:[.,]\d+)?\s*(?:V|Hz|kVA|kWm?|HP|mm|cm|km|PSI|RPM|L\/min|L\/h|litres?|bar|A|Ah|Nm|kg|kPa|%|°C|m³\/h)\b/gi) || [];
   for (const token of technicalTokens) {
     const normalized = token.replace(/\\s+/g, "").toLowerCase();
     if (!translatedText.includes(normalized)) {
