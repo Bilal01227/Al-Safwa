@@ -52,7 +52,7 @@ type DbProduct = {
   active: boolean;
 };
 
-type Ref = { id: string; name: string; slug: string; image_path?: string | null };
+type Ref = { id: string; name: string; slug: string; image_path?: string | null; parent_id?: string | null };
 type ImageRef = { product_id: string; storage_path: string; is_primary: boolean; sort_order: number };
 
 function publicSpecifications(value: Record<string, string> | null | undefined): Record<string, string> {
