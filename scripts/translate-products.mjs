@@ -188,6 +188,138 @@ function validateTranslation(record, translated) {
   }
 }
 
+const entitySchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["translations"],
+  properties: {
+    translations: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: [
+          "id", "name_ar", "description_ar", "blurb_ar",
+          "meta_title_ar", "meta_description_ar",
+          "quick_summary_en", "quick_summary_ar", "faq_en", "faq_ar"
+        ],
+        properties: {
+          id: { type: "string" },
+          name_ar: { type: "string" },
+          description_ar: { type: "string" },
+          blurb_ar: { type: "string" },
+          meta_title_ar: { type: "string" },
+          meta_description_ar: { type: "string" },
+          quick_summary_en: { type: "string" },
+          quick_summary_ar: { type: "string" },
+          faq_en: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["question", "answer"],
+              properties: { question: { type: "string" }, answer: { type: "string" } }
+            }
+          },
+          faq_ar: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["question", "answer"],
+              properties: { question: { type: "string" }, answer: { type: "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+async function translateStaticEntities(table, entityType) {
+  const select = table === "brands"
+    ? "id,name,slug,description,name_ar,description_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,faq_en,faq_ar"
+    : "id,name,slug,description,blurb,name_ar,description_ar,blurb_ar,seo_title_ar,seo_description_ar,quick_summary_en,quick_summary_ar,faq_en,faq_ar";
+  const { data, error } = await supabase.from(table).select(select).eq("active", true);
+  if (error) throw new Error("Supabase " + table + " read failed: " + error.message);
+  const pending = (data || []).filter((row) =>
+    !String(row.name_ar || "").trim() ||
+    !String(row.description_ar || row.blurb_ar || "").trim() ||
+    !String(row.quick_summary_ar || "").trim() ||
+    !Array.isArray(row.faq_ar) || row.faq_ar.length < 3
+  );
+  console.log(table + " localized pages pending: " + pending.length);
+  for (let offset = 0; offset < pending.length; offset += batchSize) {
+    const batch = pending.slice(offset, offset + batchSize);
+    const input = batch.map((row) => ({
+      id: row.id,
+      entity_type: entityType,
+      original_name: row.name,
+      slug: row.slug,
+      description: cleanText(row.description || row.blurb || ""),
+    }));
+    const prompt = entityType === "brand"
+      ? "Translate the following brand-page content. Brand names are OEM/trademark identifiers: keep name_ar identical to original_name. Translate the description and page summary/FAQs into Arabic for Oman. Never claim authorised-dealer status or invent product ranges. GCC references should be preserved when technically relevant."
+      : "Translate these category-page records into Arabic for Oman. Translate the category name and descriptions naturally, but do not add claims, stock availability, delivery promises, certifications, or specifications not present in the source. Keep the identity and category slug unchanged.";
+    const payload = {
+      model,
+      messages: [
+        { role: "system", content: prompt + " Create a 45–60 word English quick summary and Arabic equivalent, plus 3 FAQs in each language. Answer only with the requested structured JSON." },
+        { role: "user", content: JSON.stringify(input) }
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "al_safwa_" + entityType + "_localizations",
+          strict: true,
+          schema: entitySchema
+        }
+      },
+      max_completion_tokens: 12000
+    };
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + openAiKey, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(180000)
+    });
+    if (!response.ok) throw new Error("OpenAI " + entityType + " localization failed (" + response.status + "): " + (await response.text()).slice(0, 900));
+    const content = (await response.json()).choices?.[0]?.message?.content;
+    if (!content) throw new Error("OpenAI returned no " + entityType + " localization.");
+    const translated = JSON.parse(content).translations;
+    const byId = new Map(translated.map((row) => [row.id, row]));
+    for (const record of batch) {
+      const row = byId.get(record.id);
+      if (!row || !row.name_ar?.trim() || !row.description_ar?.trim() ||
+          !row.meta_title_ar?.trim() || !row.meta_description_ar?.trim() ||
+          !row.quick_summary_en?.trim() || !row.quick_summary_ar?.trim() ||
+          !Array.isArray(row.faq_en) || row.faq_en.length < 3 ||
+          !Array.isArray(row.faq_ar) || row.faq_ar.length < 3) {
+        throw new Error("Incomplete " + entityType + " translation for " + record.slug);
+      }
+      const update = {
+        name_ar: row.name_ar.trim(),
+        description_ar: row.description_ar.trim(),
+        meta_title_ar: row.meta_title_ar.trim(),
+        meta_description_ar: row.meta_description_ar.trim(),
+        quick_summary_en: row.quick_summary_en.trim(),
+        quick_summary_ar: row.quick_summary_ar.trim(),
+        faq_en: row.faq_en,
+        faq_ar: row.faq_ar
+      };
+      if (table === "brands") {
+        await supabase.from("brands").update(update).eq("id", record.id);
+      } else {
+        update.blurb_ar = row.blurb_ar.trim() || row.description_ar.trim();
+        update.seo_title_ar = row.meta_title_ar.trim();
+        update.seo_description_ar = row.meta_description_ar.trim();
+        await supabase.from("categories").update(update).eq("id", record.id);
+      }
+    }
+    console.log("Localized " + Math.min(offset + batch.length, pending.length) + " / " + pending.length + " " + table + ".");
+  }
+}
+
 async function main() {
   const [products, brands, categories] = await Promise.all([
     fetchAllActiveProducts(), fetchLookup("brands"), fetchLookup("categories")
@@ -225,6 +357,9 @@ async function main() {
     }
     console.log("Translated " + completed + " / " + pending.length + " products.");
   }
+
+  await translateStaticEntities("brands", "brand");
+  await translateStaticEntities("categories", "category");
 
   const { count, error } = await supabase.from("products")
     .select("id", { count: "exact", head: true })
