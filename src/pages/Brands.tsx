@@ -4,7 +4,7 @@ import { brands as fallbackBrands, fetchBrand, fetchBrands, TRADEMARK_NOTE } fro
 import { fetchProducts, fetchProductsByBrand } from "../lib/data/products";
 import { waHref, waBrandMessage } from "../lib/whatsapp";
 import { business, telHref } from "../lib/business";
-import { usePageMeta, siteTitle } from "../lib/seo";
+import { usePageMeta, siteTitle, revealStaticProductPrerender } from "../lib/seo";
 import type { Brand, Product } from "../lib/types";
 import { Reveal, CTAButton, PageHeader, SectionHead } from "../components/kit";
 import { IcArrowUpRight, IcWhatsApp, IcPhone, IcArrowRight } from "../components/icons";
@@ -94,15 +94,26 @@ export function BrandDetailPage() {
       fetchBrand(brandSlug).then((row) => {
         if (!live) return;
         setBrand(row);
-        if (row) fetchProductsByBrand(row.slug).then((list) => live && setItems(list));
-        else setItems([]);
+        if (row) {
+          fetchProductsByBrand(row.slug).then((list) => {
+            if (!live) return;
+            setItems(list);
+            revealStaticProductPrerender();
+          }).catch((error) => {
+            console.error("Brand products could not be loaded:", brandSlug, error);
+            if (live) { setItems([]); revealStaticProductPrerender(); }
+          });
+        } else {
+          setItems([]);
+          revealStaticProductPrerender();
+        }
       }).catch((error) => {
         console.error("Brand detail could not be loaded:", brandSlug, error);
         if (!live) return;
-        // Keep the published brand route indexable when the catalogue API is temporarily unavailable.
         setLookupError(true);
         setBrand(null);
         setItems(null);
+        revealStaticProductPrerender();
       });
     } else {
       setBrand(undefined);
@@ -115,9 +126,38 @@ export function BrandDetailPage() {
   const fallbackBrandName = brand?.name || fallbackBrand?.name ||
     (brandSlug ? brandSlug.split("-").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ") : "Brand");
 
+  const brandJsonLd = brand ? [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: brand.name,
+      description: brand.about,
+      url: `https://alsafwaoman.com/brands/${brand.slug}/`,
+      isPartOf: { "@id": "https://alsafwaoman.com/#website" },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://alsafwaoman.com/" },
+        { "@type": "ListItem", position: 2, name: "Brands", item: "https://alsafwaoman.com/brands/" },
+        { "@type": "ListItem", position: 3, name: brand.name, item: `https://alsafwaoman.com/brands/${brand.slug}/` },
+      ],
+    },
+    ...(brand.faqEn?.length ? [{
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: brand.faqEn.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    }] : []),
+  ] : undefined;
+
   usePageMeta({
     title: siteTitle(brand
-      ? (brand.slug === "makita" ? "Makita Power Tools in Oman" : `${brand.name} in Oman`)
+      ? (brand.metaTitleAr ? brand.name : (brand.slug === "makita" ? "Makita Power Tools in Oman" : `${brand.name} in Oman`))
       : (brandSlug === "makita" ? "Makita Power Tools in Oman" : `${fallbackBrandName} in Oman`)),
     description: brand
       ? brand.slug === "makita"
@@ -125,6 +165,7 @@ export function BrandDetailPage() {
         : `${brand.name} products supplied by ${business.name} in Oman — contact us for price by quotation or WhatsApp.`
       : `${fallbackBrandName} products listed by ${business.name} in Oman. Contact us to confirm models, availability and quotation.`,
     path: `/brands/${brandSlug ?? ""}`,
+    jsonLd: brandJsonLd,
     indexable: Boolean(brandSlug),
   });
 
@@ -176,7 +217,11 @@ export function BrandDetailPage() {
               <CTAButton href={telHref} variant="outlineLight"><IcPhone /> Call</CTAButton>
             </div>
           </div>
-          <p className="mt-8 max-w-2xl leading-relaxed text-mist">{brand.about}</p>
+          <div className="mt-8 max-w-3xl space-y-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-safety">Quick Technical Summary</p>
+            <p className="leading-relaxed text-mist">{brand.quickSummaryEn || brand.about}</p>
+            <p className="leading-relaxed text-mist">{brand.about}</p>
+          </div>
           {brand.slug === "makita" && (
             <div className="mt-8 max-w-3xl border-l-2 border-safety bg-white/5 px-5 py-4">
               <h2 className="font-display text-2xl font-semibold uppercase text-paper">Makita Power Tools in Oman</h2>
@@ -209,6 +254,15 @@ export function BrandDetailPage() {
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{items.map((pr, i) => <Reveal key={pr.slug} delay={(i % 4) * 70}><ProductCard product={pr} index={i} /></Reveal>)}</div>
           )}
+          {brand.faqEn?.length ? <section className="mt-10" aria-labelledby="brand-faq-heading">
+            <h2 id="brand-faq-heading" className="font-display text-2xl font-semibold uppercase">Frequently Asked Questions</h2>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {brand.faqEn.map((item,index)=><details key={index} className="border border-ink/10 bg-card p-4">
+                <summary className="cursor-pointer font-semibold">{item.question}</summary>
+                <p className="mt-3 text-sm leading-relaxed text-smoke">{item.answer}</p>
+              </details>)}
+            </div>
+          </section> : null}
           <Reveal><p className="mt-10 border border-dashed border-ink/25 bg-card px-4 py-3 font-mono text-[10.5px] uppercase leading-relaxed tracking-[0.1em] text-smoke">{TRADEMARK_NOTE}</p></Reveal>
         </div>
       </section>
