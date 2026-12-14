@@ -53,6 +53,10 @@ export interface Brand {
   descriptionAr?: string;
   metaTitleAr?: string;
   metaDescriptionAr?: string;
+  quickSummaryEn?: string;
+  quickSummaryAr?: string;
+  faqEn?: Array<{ question: string; answer: string }>;
+  faqAr?: Array<{ question: string; answer: string }>;
   /** Relative path in the Supabase brand-images bucket. */
   logoPath?: string;
 }
@@ -66,6 +70,10 @@ export interface Category {
   blurbAr?: string;
   seoTitleAr?: string;
   seoDescriptionAr?: string;
+  quickSummaryEn?: string;
+  quickSummaryAr?: string;
+  faqEn?: Array<{ question: string; answer: string }>;
+  faqAr?: Array<{ question: string; answer: string }>;
   imageUrl: string;
   icon: IconKey;
   homepageVisible?: boolean;
