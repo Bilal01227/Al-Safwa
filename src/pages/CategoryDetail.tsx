@@ -75,6 +75,7 @@ export default function CategoryDetailPage() {
     path: `/categories/${slug}`,
     jsonLd,
     indexable: Boolean(category && slug),
+    enabled: !loading && Boolean(category && slug),
   });
 
   return (
