@@ -9,6 +9,7 @@
       content="Power tools, industrial equipment, safety gear, motors and pumps in Nizwa, Oman. Al Safwa Trading provides equipment rental, repair and maintenance across Oman."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://alsafwaoman.com/" />
     <!-- Keep faceted and prefilled URLs out of the index before the SPA hydrates. -->
     <script id="parameterized-url-robots-guard">
       (() => {
@@ -16,6 +17,7 @@
         if (Array.from(params.keys()).length === 0) return;
         const robots = document.querySelector('meta[name="robots"]');
         if (robots) robots.setAttribute("content", "noindex, follow");
+        document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => link.remove());
         let canonical = document.querySelector('link[rel="canonical"]');
         if (!canonical) {
           canonical = document.createElement("link");
