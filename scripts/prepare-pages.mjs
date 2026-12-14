@@ -521,6 +521,7 @@ function renderStaticCollectionContent(route) {
   const homeUrl = site + (arabic ? "/ar/" : "/");
   const rootRoute = arabic ? "/ar/" + type + "/" : "/" + type + "/";
   const url = site + route + "/";
+  const sharedEntityId = site + "/" + type + "/" + slug + "/#" + (isBrand ? "brand" : "category");
   const body = (arabic
     ? '<main id="static-route-content" lang="ar-OM" dir="rtl">'
     : '<main id="static-route-content" lang="en-OM">') +
@@ -538,7 +539,7 @@ function renderStaticCollectionContent(route) {
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      "@id": url + "#collection",
+      "@id": sharedEntityId,
       name: displayName,
       description,
       url,
