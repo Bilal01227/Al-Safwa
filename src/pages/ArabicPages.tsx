@@ -365,17 +365,26 @@ export default function ArabicPages() {
       jsonLd,
     };
   },[section,isProductDetail,product,isBrandDetail,brand,isCategoryDetail,activeCategory,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
-  const nonIndexableQueryPage = (section === "products" || section === "request-quote") && params.toString().length > 0;
+  const nonIndexableQueryPage = params.toString().length > 0;
   const productMatchesSlug = product?.slug === slug;
+  const productArabicTranslationReady = Boolean(product?.nameAr && product.descriptionAr &&
+    product.metaTitleAr && product.metaDescriptionAr && product.quickSummaryAr &&
+    (product.faqAr?.length ?? 0) >= 3);
+  const brandArabicTranslationReady = Boolean(brand?.nameAr && brand.descriptionAr &&
+    brand.metaTitleAr && brand.metaDescriptionAr && brand.quickSummaryAr &&
+    (brand.faqAr?.length ?? 0) >= 3);
+  const categoryArabicTranslationReady = Boolean(activeCategory?.nameAr && activeCategory.descriptionAr &&
+    activeCategory.seoTitleAr && activeCategory.seoDescriptionAr && activeCategory.quickSummaryAr &&
+    (activeCategory.faqAr?.length ?? 0) >= 3);
   const productMetaReady = !isProductDetail || productMatchesSlug || (!loading && product === undefined && !productLookupError);
   usePageMeta({
     title:pageMeta.title + " | الصفوة للتجارة في عُمان",
     description:pageMeta.description,
     path:pageMeta.path,
     jsonLd:pageMeta.jsonLd,
-    indexable:isProductDetail ? productMatchesSlug :
-      isBrandDetail ? Boolean(brand) :
-      isCategoryDetail ? Boolean(activeCategory) : !nonIndexableQueryPage,
+    indexable:isProductDetail ? productMatchesSlug && productArabicTranslationReady :
+      isBrandDetail ? brandArabicTranslationReady :
+      isCategoryDetail ? categoryArabicTranslationReady : !nonIndexableQueryPage,
     // Keep the build-time product metadata intact until the matching live record is loaded.
     enabled:productMetaReady &&
       (!isBrandDetail || (!loading && brand !== null)) &&
