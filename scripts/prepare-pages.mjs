@@ -622,9 +622,15 @@ for (const [route, details] of Array.from(pages.entries())) {
       description = "راجع تفاصيل المنتج ورقم الطراز والبيانات الفنية المتاحة، ثم تواصل مع الصفوة للتجارة في نزوى، سلطنة عُمان لطلب عرض سعر.";
     }
   } else if (route.startsWith("/brands/")) {
-    const brandName = title.split(" Products")[0];
-    title = "منتجات " + brandName + " | الصفوة للتجارة";
-    description = "تصفح المنتجات المدرجة لهذه العلامة التجارية وتواصل معنا لمعرفة الأسعار.";
+    const brandSlug = route.slice("/brands/".length).toLowerCase();
+    const brandRecord = brandBySlug.get(brandSlug);
+    title = brandRecord?.meta_title_ar || ("منتجات " + (brandRecord?.name_ar || brandRecord?.name || humanize(brandSlug)) + " | الصفوة للتجارة");
+    description = brandRecord?.meta_description_ar || brandRecord?.description_ar || "تصفح المنتجات المدرجة لهذه العلامة التجارية لدى الصفوة للتجارة في سلطنة عُمان.";
+  } else if (route.startsWith("/categories/")) {
+    const categorySlug = route.slice("/categories/".length).toLowerCase();
+    const categoryRecord = categoryBySlug.get(categorySlug);
+    title = categoryRecord?.seo_title_ar || ((categoryRecord?.name_ar || "فئة المنتجات") + " | الصفوة للتجارة");
+    description = categoryRecord?.seo_description_ar || categoryRecord?.description_ar || categoryRecord?.blurb_ar || "تصفح المنتجات المدرجة في هذه الفئة لدى الصفوة للتجارة في سلطنة عُمان.";
   } else if (route.startsWith("/services/")) {
     const serviceSlug = route.split("/").pop();
     title = (serviceArabicTitles[serviceSlug] || "خدمات المعدات") + " | الصفوة للتجارة";
@@ -634,6 +640,38 @@ for (const [route, details] of Array.from(pages.entries())) {
 }
 
 const rootHtml = await readFile(path.join(dist, "index.html"), "utf8");
+const staticPrerenderStyles = `
+  <style id="static-product-prerender-styles">
+    html.static-product-prerender-active #root { display: none !important; }
+    #static-product-prerender { min-height: 60vh; padding: clamp(24px, 5vw, 64px) 20px; background: #f5f3ee; color: #17191d; font-family: Arial, Helvetica, sans-serif; line-height: 1.65; }
+    #static-product-prerender main { width: min(100%, 1120px); margin: 0 auto; }
+    #static-product-prerender nav { margin-bottom: 28px; color: #62666d; font-size: 13px; }
+    #static-product-prerender a { color: #c9441c; text-underline-offset: 3px; }
+    #static-product-prerender h1 { margin: 0 0 20px; font-size: clamp(28px, 4vw, 44px); line-height: 1.12; }
+    #static-product-prerender h2 { margin: 28px 0 10px; font-size: 20px; }
+    #static-product-prerender figure { margin: 24px 0; }
+    #static-product-prerender img { display: block; width: min(100%, 560px); height: auto; max-height: 520px; object-fit: contain; background: #fff; }
+    #static-product-prerender .product-specifications { width: 100%; border-collapse: collapse; }
+    #static-product-prerender .product-specifications th, #static-product-prerender .product-specifications td { padding: 12px; border: 1px solid rgba(23,25,29,.14); text-align: start; vertical-align: top; }
+    #static-product-prerender .product-specifications th { width: 38%; background: #fff; color: #62666d; font-weight: 600; }
+    #static-product-prerender .product-faq { margin-top: 28px; }
+    #static-product-prerender .product-faq details { margin: 10px 0; padding: 14px; border: 1px solid rgba(23,25,29,.14); background: #fff; }
+    #static-product-prerender .product-faq summary { cursor: pointer; font-weight: 600; }
+    #static-product-prerender .product-faq p { margin-top: 9px; }
+    #static-product-prerender ul { padding-inline-start: 24px; }
+    #static-product-prerender li { margin: 8px 0; }
+  </style>`;
+function injectStaticPrerender(html, body) {
+  const marker = '<div id="root"></div>';
+  if (!html.includes(marker)) throw new Error("Missing root mount during static route generation.");
+  html = html.replace(/<html([^>]*)>/i, (_tag, attributes) =>
+    '<html' + attributes.replace(/\s+class="[^"]*"/i, "") + ' class="static-product-prerender-active">'
+  );
+  if (!html.includes('id="static-product-prerender-styles"')) {
+    html = html.replace("</head>", staticPrerenderStyles + "</head>");
+  }
+  return html.replace(marker, '<div id="static-product-prerender">' + body + '</div>' + marker);
+}
 const escapeHtml = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 function replaceMeta(html, key, value, attribute = "name") {
   const expression = new RegExp('(<meta[^>]*' + attribute + '="' + key + '"[^>]*content=")[^"]*(")', "i");
@@ -642,8 +680,14 @@ function replaceMeta(html, key, value, attribute = "name") {
 for (const [route, details] of pages) {
   const localizedRecordMatch = route.match(/^\/ar\/products\/([A-Za-z0-9-]+)$/);
   const localizedRecord = localizedRecordMatch ? productBySlug.get(localizedRecordMatch[1]) : null;
-  const title = localizedRecord?.meta_title_ar || details[0];
-  const description = localizedRecord?.meta_description_ar || details[1];
+  const localizedBrandMatch = route.match(/^\/ar\/brands\/([A-Za-z0-9-]+)$/);
+  const localizedCategoryMatch = route.match(/^\/ar\/categories\/([A-Za-z0-9-]+)$/);
+  const localizedBrand = localizedBrandMatch ? brandBySlug.get(localizedBrandMatch[1].toLowerCase()) : null;
+  const localizedCategory = localizedCategoryMatch ? categoryBySlug.get(localizedCategoryMatch[1].toLowerCase()) : null;
+  const title = localizedRecord?.meta_title_ar || localizedBrand?.meta_title_ar ||
+    localizedCategory?.seo_title_ar || details[0];
+  const description = localizedRecord?.meta_description_ar || localizedBrand?.meta_description_ar ||
+    localizedCategory?.seo_description_ar || details[1];
   let structuredData = details[2];
   const output = path.join(dist, route.slice(1), "index.html");
   await mkdir(path.dirname(output), { recursive: true });
@@ -687,38 +731,19 @@ for (const [route, details] of pages) {
     const productRecord = productBySlug.get(productRouteMatch[2]);
     if (productRecord) {
       const productContent = renderStaticProductContent(productRecord, route);
-      const rootMarker = '<div id="root"></div>';
-      if (!html.includes(rootMarker)) throw new Error("Missing root mount for product prerender: " + route);
-
-      // Keep the pre-rendered product document outside the React mount. createRoot()
-      // replaces the contents of #root, so putting SEO HTML inside #root silently
-      // removes the pre-rendered product as soon as the client bundle executes.
-      html = html.replace(/<html([^>]*)>/i, '<html$1 class="static-product-prerender-active">');
-      const prerenderStyles = `
-        <style id="static-product-prerender-styles">
-          html.static-product-prerender-active #root { display: none !important; }
-          #static-product-prerender { min-height: 60vh; padding: clamp(24px, 5vw, 64px) 20px; background: #f5f3ee; color: #17191d; font-family: Arial, Helvetica, sans-serif; line-height: 1.65; }
-          #static-product-prerender main { width: min(100%, 1120px); margin: 0 auto; }
-          #static-product-prerender nav { margin-bottom: 28px; color: #62666d; font-size: 13px; }
-          #static-product-prerender a { color: #c9441c; text-underline-offset: 3px; }
-          #static-product-prerender h1 { margin: 0 0 20px; font-size: clamp(28px, 4vw, 44px); line-height: 1.12; }
-          #static-product-prerender h2 { margin: 28px 0 10px; font-size: 20px; }
-          #static-product-prerender figure { margin: 24px 0; }
-          #static-product-prerender img { display: block; width: min(100%, 560px); height: auto; max-height: 520px; object-fit: contain; background: #fff; }
-          #static-product-prerender .product-specifications { width: 100%; border-collapse: collapse; }
-          #static-product-prerender .product-specifications th, #static-product-prerender .product-specifications td { padding: 12px; border: 1px solid rgba(23,25,29,.14); text-align: start; vertical-align: top; }
-          #static-product-prerender .product-specifications th { width: 38%; background: #fff; color: #62666d; font-weight: 600; }
-          #static-product-prerender .product-faq { margin-top: 28px; }
-          #static-product-prerender .product-faq details { margin: 10px 0; padding: 14px; border: 1px solid rgba(23,25,29,.14); background: #fff; }
-          #static-product-prerender .product-faq summary { cursor: pointer; font-weight: 600; }
-          #static-product-prerender .product-faq p { margin-top: 9px; }
-        </style>`;
-      html = html.replace("</head>", prerenderStyles + "</head>");
-      html = html.replace(rootMarker, '<div id="static-product-prerender">' + productContent.body + '</div>' + rootMarker);
+      // Keep meaningful product HTML outside React's root until the live lookup settles.
+      html = injectStaticPrerender(html, productContent.body);
       structuredData = productContent.jsonLd;
     } else {
       throw new Error("Product route has no active catalogue record: " + route);
     }
+  }
+  const collectionRouteMatch = route.match(/^\\/(ar\\/)?(brands|categories)\\/([A-Za-z0-9-]+)$/);
+  if (collectionRouteMatch) {
+    const collectionContent = renderStaticCollectionContent(route);
+    if (!collectionContent) throw new Error("Collection route has no active catalogue record: " + route);
+    html = injectStaticPrerender(html, collectionContent.body);
+    structuredData = collectionContent.jsonLd;
   }
   if (structuredData) {
     const safeJson = JSON.stringify(structuredData).replaceAll("</", "<\\/");
