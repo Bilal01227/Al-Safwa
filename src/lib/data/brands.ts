@@ -50,7 +50,7 @@ export async function fetchBrands(): Promise<Brand[]> {
 }
 
 export async function fetchBrand(slug: string): Promise<Brand | undefined> {
-  const { data, error } = await supabase.from("brands").select("name,slug,logo_path,description,active,sort_order").eq("slug", slug).eq("active", true).maybeSingle();
+  const { data, error } = await supabase.from("brands").select("name,slug,logo_path,description,name_ar,description_ar,meta_title_ar,meta_description_ar,active,sort_order").eq("slug", slug).eq("active", true).maybeSingle();
   if (error) {
     console.error("Brand detail lookup failed:", slug, error);
     throw error;
