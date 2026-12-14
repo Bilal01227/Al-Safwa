@@ -48,6 +48,11 @@ function mapLiveCategory(row: any): Category {
   return {
     slug: row.slug,
     name: row.name,
+    nameAr: row.name_ar || undefined,
+    descriptionAr: row.description_ar || undefined,
+    blurbAr: row.blurb_ar || undefined,
+    seoTitleAr: row.seo_title_ar || undefined,
+    seoDescriptionAr: row.seo_description_ar || undefined,
     blurb: row.blurb || row.description || fallback?.blurb || `${row.name} supplied by Al Safwa Trading in Oman.`,
     imageUrl,
     icon,
@@ -59,7 +64,7 @@ function mapLiveCategory(row: any): Category {
 export async function fetchCategories(): Promise<Category[]> {
   const { data, error } = await supabase
     .from("categories")
-    .select("id,name,slug,description,parent_id,image_path,active,sort_order,blurb,icon,homepage_visible")
+    .select("id,name,slug,description,parent_id,image_path,active,sort_order,blurb,icon,homepage_visible,name_ar,description_ar,blurb_ar,seo_title_ar,seo_description_ar")
     .eq("active", true)
     .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
