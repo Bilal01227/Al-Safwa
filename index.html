@@ -17,7 +17,7 @@
           ? pathname.slice(0, -1)
           : pathname;
         const params = new URLSearchParams(window.location.search);
-        const filterKeys = ["q", "brand", "cat", "sub", "price", "page"];
+        const filterKeys = ["q", "brand", "cat", "sub", "price", "page", "product"];
         const isCatalogueRoute = route === "/products" || route === "/ar/products";
         const isQuoteRoute = route === "/request-quote" || route === "/ar/request-quote";
         const isFilteredCatalogue =
