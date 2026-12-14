@@ -258,7 +258,7 @@ function htmlEscape(value) {
 }
 
 function normalizeInternalAnchorHrefs(html) {
-  return html.replace(/(<a\\b[^>]*\\bhref=")(\\/[^"#?]*)(?=")/gi, (match, prefix, pathname) => {
+  return html.replace(/(<a\b[^>]*\bhref=")(\/[^"#?]*)(?=")/gi, (match, prefix, pathname) => {
     if (pathname === "/" || pathname.endsWith("/") ||
         pathname.startsWith("/admin/") || pathname === "/403") return match;
     return prefix + pathname + "/";
