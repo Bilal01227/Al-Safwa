@@ -139,7 +139,9 @@ const categoryFallbackImages: Record<string, string> = {
 
 async function fetchAllRows<T>(query: any): Promise<T[]> {
   const rows: T[] = [];
-  const pageSize = 1000;
+  // Keep catalogue requests below the Supabase statement-timeout threshold.
+  // 250-row pages are also used by the production static generator.
+  const pageSize = 200;
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await query.range(offset, offset + pageSize - 1);
     if (error) throw error;
@@ -153,8 +155,8 @@ async function fetchAllRows<T>(query: any): Promise<T[]> {
 async function fromSupabase(): Promise<Product[]> {
   const [p, b, c, i] = await Promise.all([
     fetchAllRows<DbProduct>(supabase.from("products").select(
-      "id,name,slug,brand_id,category_id,subcategory_id,model_number,sku,short_description,full_description,specifications,name_ar,description_ar,specifications_ar,faq_en,faq_ar,meta_title_ar,meta_description_ar,quick_summary_en,quick_summary_ar,price,currency,price_type,availability_status,featured,verified,source_url,source_company,last_verified_at,active",
-    )),
+      "id,name,slug,brand_id,category_id,subcategory_id,model_number,sku,short_description,specifications,name_ar,description_ar,specifications_ar,price,currency,price_type,availability_status,featured,verified,last_verified_at,active",
+    ).eq("active", true)),
     fetchAllRows<Ref>(supabase.from("brands").select("id,name,slug")),
     fetchAllRows<Ref>(supabase.from("categories").select("id,name,slug,image_path,parent_id")),
     fetchAllRows<ImageRef>(supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").order("sort_order")),
@@ -197,7 +199,8 @@ async function fromSupabase(): Promise<Product[]> {
       category: primaryCategory?.slug || "industrial-equipment",
       subcategory: subcategory?.name || (parentCategory ? category?.name : category?.name) || "Industrial Equipment",
       shortDescription: x.short_description || "",
-      description: x.full_description || x.short_description || "",
+      // Full descriptions and FAQs are loaded by the exact product-detail query.
+      description: x.short_description || "",
       nameAr: x.name_ar || undefined,
       descriptionAr: x.description_ar || undefined,
       specificationsAr: x.specifications_ar || undefined,
@@ -235,8 +238,10 @@ export async function fetchProducts(): Promise<Product[]> {
     // Supabase is authoritative. Every database product is retained in the public catalogue;
     // pagination prevents the default PostgREST row cap from truncating larger imports.
     return await fromSupabase();
-  } catch {
-    // Only use the old catalogue if the database itself is unavailable.
+  } catch (error) {
+    // Keep a visible diagnostic in DevTools: never mistake this small legacy
+    // emergency dataset for the complete live catalogue.
+    console.error("Could not load the full Al Safwa product catalogue from Supabase:", error);
     return products;
   }
 }
