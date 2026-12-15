@@ -21,10 +21,7 @@ export const brands: Brand[] = [
 export const getBrandLogoUrl = (path?: string) => !path ? "" : (path.startsWith("/") || path.startsWith("https://") || path.startsWith("http://") ? path : supabase.storage.from("brand-images").getPublicUrl(path).data.publicUrl);
 
 function usableBrandLogo(path?: string | null): string | undefined {
-  if (!path) return undefined;
-  // Google S2 favicons are website icons, not verified manufacturer wordmarks.
-  if (path.toLowerCase().includes("google.com/s2/favicons")) return undefined;
-  return path;
+  return path || undefined;
 }
 
 function mapLiveBrand(row: any): Brand {
