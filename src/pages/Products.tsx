@@ -189,7 +189,7 @@ export function ProductsPage() {
               </p>
               <div className="mt-6 flex justify-center gap-3">
                 <CTAButton variant="dark" className="h-10 px-4 text-[15px]" to="/request-quote">
-                  Request a quote
+                  Request Requote
                 </CTAButton>
                 <button
                   onClick={() => setParams(new URLSearchParams(), { replace: true })}
@@ -230,7 +230,7 @@ export function ProductsPage() {
                   <IcWhatsApp /> WhatsApp us
                 </CTAButton>
                 <CTAButton to="/request-quote" variant="safety">
-                  Request a quote <IcArrowRight width={16} height={16} />
+                  Request Requote <IcArrowRight width={16} height={16} />
                 </CTAButton>
               </div>
             </div>
@@ -528,7 +528,7 @@ export function ProductDetailPage() {
                     <IcWhatsApp /> Request on WhatsApp
                   </CTAButton>
                   <CTAButton to={`/request-quote?product=${encodeURIComponent(p.productName)}${p.modelNumber && p.modelNumber !== "—" ? `&model=${encodeURIComponent(p.modelNumber)}` : ""}`} variant="safety">
-                    Request a quote <IcArrowRight width={16} height={16} />
+                    Request Requote <IcArrowRight width={16} height={16} />
                   </CTAButton>
                 </div>
               </Reveal>
@@ -572,7 +572,7 @@ export function ProductDetailPage() {
               <h2 className="mt-4 font-display text-2xl font-semibold uppercase">Need a bulk quantity?</h2>
               <p className="mt-2 text-smoke">Send the model, quantity and delivery requirement. We will confirm commercial terms and lead time.</p>
               <CTAButton className="mt-6 w-full" to={`/request-quote?product=${encodeURIComponent(p.slug)}`} variant="dark">
-                Request a quote
+                Request Requote
               </CTAButton>
               <CTAButton className="mt-3 w-full" href={telHref} variant="light">
                 <IcPhone /> Call us
