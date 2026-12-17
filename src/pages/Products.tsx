@@ -11,6 +11,7 @@ import { IcSearch, IcFilter, IcWhatsApp, IcPhone, IcArrowRight, IcX } from "../c
 import { telHref } from "../lib/business";
 import ProductCard from "../components/ProductCard";
 import { trackEvent } from "../lib/analytics";
+import { buildWhatsAppLink } from "../utils/whatsapp";
 
 /* ── Catalogue page ────────────────────────────────────────────── */
 export function ProductsPage() {
@@ -259,7 +260,7 @@ export function ProductsPage() {
                   <tr><th className="border-b border-ink/10 p-3 font-mono text-[10px] uppercase text-smoke">Description</th>{compared.map((p) => <td key={p.slug + "-description"} className="border-b border-ink/10 p-3 align-top">{p.shortDescription || p.description || "Contact the shop for details."}</td>)}</tr>
                   <tr><th className="border-b border-ink/10 p-3 font-mono text-[10px] uppercase text-smoke">Availability</th>{compared.map((p) => <td key={p.slug + "-availability"} className="border-b border-ink/10 p-3">{p.availability}</td>)}</tr>
                   {compareSpecLabels.map((label) => <tr key={label}><th className="border-b border-ink/10 p-3 font-mono text-[10px] uppercase text-smoke">{label}</th>{compared.map((p) => <td key={p.slug + "-" + label} className="border-b border-ink/10 p-3">{p.specifications?.[label] || "Not listed"}</td>)}</tr>)}
-                  <tr><th className="p-3 font-mono text-[10px] uppercase text-smoke">Enquiry</th>{compared.map((p) => <td key={p.slug + "-enquiry"} className="p-3"><a target="_blank" rel="noopener noreferrer" href={waHref(waProductMessage(p))} className="inline-flex border border-wa/40 px-3 py-2 font-mono text-[10px] uppercase text-wa hover:bg-wa hover:text-white">Ask on WhatsApp</a></td>)}</tr>
+                  <tr><th className="p-3 font-mono text-[10px] uppercase text-smoke">Enquiry</th>{compared.map((p) => <td key={p.slug + "-enquiry"} className="p-3"><a target="_blank" rel="noopener noreferrer" href={buildWhatsAppLink({ productName: p.productName, modelNumber: p.modelNumber, locale: "en" })} className="inline-flex border border-wa/40 px-3 py-2 font-mono text-[10px] uppercase text-wa hover:bg-wa hover:text-white">Ask on WhatsApp</a></td>)}</tr>
                 </tbody>
               </table>
               <p className="mt-4 text-xs text-smoke">Only catalogue fields are compared. Missing specifications are shown as “Not listed”; no technical values or prices are inferred.</p>
@@ -524,7 +525,7 @@ export function ProductDetailPage() {
               </Reveal>
               <Reveal delay={120}>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <CTAButton href={waHref(waProductMessage(p))} variant="wa">
+                  <CTAButton href={buildWhatsAppLink({ productName: displayName, modelNumber: p.modelNumber, locale: "en" })} variant="wa">
                     <IcWhatsApp /> Request on WhatsApp
                   </CTAButton>
                   <CTAButton to={`/request-quote?product=${encodeURIComponent(p.productName)}${p.modelNumber && p.modelNumber !== "—" ? `&model=${encodeURIComponent(p.modelNumber)}` : ""}`} variant="safety">
