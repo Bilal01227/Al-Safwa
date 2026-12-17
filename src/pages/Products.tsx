@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { business } from "../lib/business";
-import { waHref, waProductMessage } from "../lib/whatsapp";
+import { waHref } from "../lib/whatsapp";
 import { usePageMeta, siteTitle, revealStaticProductPrerender } from "../lib/seo";
 import { fetchProducts, fetchProductBySlug, fetchRelatedProducts } from "../lib/data/products";
 import { categories } from "../lib/data/categories";
