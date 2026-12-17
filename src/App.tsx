@@ -7,6 +7,7 @@ import { CTAButton } from "./components/kit";
 import { trackEvent, trackPageView } from "./lib/analytics";
 
 const Home = lazy(() => import("./pages/Home"));
+const About = lazy(() => import("./pages/About"));
 const ArabicHome = lazy(() => import("./pages/ArabicHome"));
 const ArabicPages = lazy(() => import("./pages/ArabicPages"));
 const ProductsPage = lazy(() => import("./pages/Products").then((m) => ({ default: m.ProductsPage })));
@@ -129,7 +130,9 @@ export default function App() {
         <Route path="/ar/" element={<ArabicHome />} />
         <Route path="/ar/catalogue-qr" element={<Layout locale="ar"><CatalogueQRPage locale="ar" /></Layout>} />
         <Route path="/ar/industrial-tools-nizwa" element={<Layout locale="ar"><LocalLandingPage locale="ar" /></Layout>} />
+        <Route path="/ar/about" element={<Layout locale="ar"><About locale="ar" /></Layout>} />
         <Route path="/ar/*" element={<Layout locale="ar"><ArabicPages /></Layout>} />
+        <Route path="/about" element={<Layout><About /></Layout>} />
         <Route path="/products" element={<Layout><ProductsPage /></Layout>} />
         <Route path="/categories/:slug" element={<Layout><CategoryDetailPage /></Layout>} />
         <Route path="/products/:slug" element={<Layout><ProductDetailPage /></Layout>} />
