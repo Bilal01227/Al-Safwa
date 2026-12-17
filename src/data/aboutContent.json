@@ -1,0 +1,102 @@
+{
+  "en": {
+    "title": "About Al Safwa Trading",
+    "metaTitle": "About Al Safwa Trading — Industrial Equipment in Nizwa, Oman",
+    "metaDescription": "Learn about Al Safwa Trading in Nizwa, Oman: industrial equipment and tool supply, rental enquiries, repair, maintenance and customer quotations.",
+    "lead": "A Nizwa-based trading and equipment services business supporting contractors, workshops and industrial businesses across Oman.",
+    "sections": [
+      {
+        "id": "who-we-are",
+        "number": "01",
+        "heading": "Who We Are",
+        "body": "Al Safwa Trading is a trading and equipment services business located in Nizwa, Sinaya, in the Al Dakhiliyah Governorate of Oman. We support contractors, workshops and industrial businesses with equipment listings, product enquiries and practical service coordination."
+      },
+      {
+        "id": "what-we-do",
+        "number": "02",
+        "heading": "What We Do",
+        "body": "Our catalogue covers power tools, hand tools, industrial equipment, generators, motors, pumps, safety products and spare parts. We also handle enquiries for equipment rental, repair, preventive maintenance and field service. Product models, configurations and service scope are confirmed for each enquiry."
+      },
+      {
+        "id": "business-approach",
+        "number": "03",
+        "heading": "Our Business Approach",
+        "body": "We work from the exact equipment name, brand, model number, specifications, quantity and site requirement. Prices and current availability are confirmed for each enquiry; a catalogue listing does not guarantee live stock. Technical details should be checked against the manufacturer's documentation and the equipment nameplate before ordering."
+      },
+      {
+        "id": "team-departments",
+        "number": "04",
+        "heading": "Our Team / Departments",
+        "body": "These are the main work areas through which enquiries are handled. The cards describe responsibilities, not individual staff biographies.",
+        "cards": [
+          { "heading": "Supply & Sourcing", "body": "Product and model enquiries, sourcing and catalogue coordination." },
+          { "heading": "Rental Coordination", "body": "Equipment type, rental period, project scope and site requirements." },
+          { "heading": "Repair & Maintenance", "body": "Fault details, diagnosis requests, maintenance and field-service coordination." },
+          { "heading": "Customer Enquiries & Quotations", "body": "Enquiry details, quotation preparation and customer follow-up." }
+        ]
+      },
+      {
+        "id": "where-we-operate",
+        "number": "05",
+        "heading": "Where We Operate",
+        "body": "Our base is in Nizwa, Sinaya, Al Dakhiliyah Governorate. We support enquiries from customers across Oman. Delivery, rental availability and field visits are confirmed according to the equipment, location and service requirement."
+      },
+      {
+        "id": "contact-our-team",
+        "number": "06",
+        "heading": "Contact Our Team",
+        "body": "Call or message our team on WhatsApp, or submit a quotation request through the website. For a faster response, include the product or service name, model number, quantity and delivery or site location."
+      }
+    ]
+  },
+  "ar": {
+    "title": "من نحن — الصفوة للتجارة",
+    "metaTitle": "من نحن | الصفوة للتجارة للمعدات الصناعية في نزوى، عُمان",
+    "metaDescription": "تعرّف على الصفوة للتجارة في نزوى، سلطنة عُمان، وخدمات توريد الأدوات والمعدات وتأجيرها وإصلاحها وصيانتها وطلبات عروض الأسعار.",
+    "lead": "منشأة تجارية وخدمات معدات مقرها في نزوى، وتدعم المقاولين والورش والمنشآت الصناعية في مختلف مناطق سلطنة عُمان.",
+    "sections": [
+      {
+        "id": "who-we-are",
+        "number": "01",
+        "heading": "من نحن",
+        "body": "الصفوة للتجارة منشأة تجارية وخدمات معدات تقع في نزوى، الصناعية، بمحافظة الداخلية في سلطنة عُمان. نعمل على تلبية استفسارات المقاولين والورش والمنشآت الصناعية بشأن المنتجات والمعدات وتنسيق الخدمات العملية المرتبطة بها."
+      },
+      {
+        "id": "what-we-do",
+        "number": "02",
+        "heading": "ماذا نقدم",
+        "body": "يشمل الكتالوج الأدوات الكهربائية واليدوية والمعدات الصناعية والمولدات والمحركات والمضخات ومستلزمات السلامة وقطع الغيار. كما نستقبل استفسارات تأجير المعدات والإصلاح والصيانة الوقائية والخدمات الميدانية. ويتم تأكيد الطراز والتكوين ونطاق الخدمة لكل طلب على حدة."
+      },
+      {
+        "id": "business-approach",
+        "number": "03",
+        "heading": "منهجية العمل",
+        "body": "نعتمد على اسم المعدة والعلامة التجارية ورقم الطراز والمواصفات والكمية ومتطلبات الموقع لفهم كل طلب. يتم تأكيد الأسعار والتوفر الحالي عند الاستفسار؛ فوجود المنتج في الكتالوج لا يعني أنه متوفر في المخزون حالياً. ينبغي مطابقة البيانات الفنية مع وثائق الشركة المصنعة ولوحة بيانات المعدة قبل الشراء."
+      },
+      {
+        "id": "team-departments",
+        "number": "04",
+        "heading": "فريق العمل ومجالات المسؤولية",
+        "body": "توضح البطاقات التالية مجالات العمل الرئيسية التي تُعالج من خلالها الاستفسارات، ولا تمثل سيراً ذاتية لأفراد محددين.",
+        "cards": [
+          { "heading": "توريد المعدات والبحث عن المنتجات", "body": "استفسارات المنتجات والطرازات وتنسيق التوريد والكتالوج." },
+          { "heading": "تنسيق التأجير", "body": "نوع المعدة ومدة التأجير ونطاق المشروع ومتطلبات الموقع." },
+          { "heading": "الإصلاح والصيانة", "body": "تفاصيل الأعطال وطلبات التشخيص وتنسيق الصيانة والخدمات الميدانية." },
+          { "heading": "استفسارات العملاء وعروض الأسعار", "body": "استكمال بيانات الطلب وإعداد عروض الأسعار ومتابعة الاستفسارات." }
+        ]
+      },
+      {
+        "id": "where-we-operate",
+        "number": "05",
+        "heading": "مناطق العمل",
+        "body": "يقع مقرنا في نزوى، الصناعية، بمحافظة الداخلية. ونستقبل استفسارات العملاء من مختلف مناطق سلطنة عُمان. ويتم تأكيد التوصيل وتوفر معدات التأجير والزيارات الميدانية وفقاً لنوع المعدة والموقع ومتطلبات الخدمة."
+      },
+      {
+        "id": "contact-our-team",
+        "number": "06",
+        "heading": "تواصل مع فريقنا",
+        "body": "يمكنك الاتصال بفريقنا أو مراسلتنا عبر واتساب، كما يمكنك إرسال طلب عرض سعر من خلال الموقع. لتسهيل الرد، يرجى ذكر اسم المنتج أو الخدمة ورقم الطراز والكمية وموقع التوصيل أو المشروع."
+      }
+    ]
+  }
+}
