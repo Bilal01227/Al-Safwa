@@ -3,6 +3,7 @@ import path from "node:path";
 
 const dist = path.resolve("dist");
 const site = "https://alsafwaoman.com";
+const aboutContent = JSON.parse(await readFile(path.resolve("src/data/aboutContent.json"), "utf8"));
 const pages = new Map([
   ["/", ["Power Tools & Industrial Equipment in Nizwa, Oman | Al Safwa Trading", "Power tools, industrial equipment, safety gear, motors and pumps in Nizwa, Oman. Al Safwa Trading provides equipment rental, repair and maintenance across Oman."]],
   ["/products", ["Power Tools & Industrial Equipment Catalogue in Nizwa, Oman — Al Safwa Trading", "Browse industrial power tools, safety equipment, motors, pumps and spare parts in Nizwa, Oman. Al Safwa Trading supplies contractors across the Sultanate."]],
@@ -14,6 +15,7 @@ const pages = new Map([
   ["/contact", ["Contact Al Safwa Trading — Nizwa, Sinaya, Oman", "Contact Al Safwa Trading in Nizwa, Al Dakhiliyah, Oman by phone or WhatsApp, or open the verified Google Maps shop location for product, rental and repair enquiries."]],
   ["/catalogue-qr", ["Product Catalogue QR Code — Al Safwa Trading Nizwa, Oman", "Download or print the Al Safwa Trading product catalogue QR code in Nizwa, Oman. Share the live tools and equipment catalogue with customers and request a quotation."]],
   ["/industrial-tools-nizwa", ["Industrial Tools & Equipment in Nizwa, Oman — Al Safwa Trading", "Find industrial tools and equipment listed by Al Safwa Trading in Nizwa, Sinaya, Oman. Browse power tools, hand tools, safety equipment, motors, pumps and spare parts, then request a quotation."]],
+  ["/about", [aboutContent.en.metaTitle, aboutContent.en.metaDescription]],
   ["/ar", ["الصفوة للتجارة | الأدوات والمعدات والآلات الصناعية في عُمان", "الصفوة للتجارة في الصناعية، نزوى، سلطنة عُمان: توريد الأدوات والمعدات الصناعية ومستلزمات السلامة والمحركات والمضخات، مع خيارات التأجير والإصلاح والصيانة."]],
 ]);
 
@@ -147,14 +149,21 @@ const brandBySlug = new Map(brandRecords.map((record) => [String(record.slug).to
 const categoryById = new Map(categoryRecords.map((record) => [record.id, record]));
 const categoryBySlug = new Map(categoryRecords.map((record) => [String(record.slug).toLowerCase(), record]));
 
+function arabicCharacterCount(value) {
+  return (String(value ?? "").match(/[\u0600-\u06FF]/g) || []).length;
+}
+function hasArabicText(value, minimum = 1) {
+  return arabicCharacterCount(cleanText(value)) >= minimum;
+}
 function hasArabicProductTranslation(record) {
   return Boolean(
-    cleanText(record.name_ar) &&
-    cleanText(record.description_ar) &&
-    cleanText(record.meta_title_ar) &&
-    cleanText(record.meta_description_ar) &&
-    cleanText(record.quick_summary_ar) &&
-    Array.isArray(record.faq_ar) && record.faq_ar.length >= 3
+    hasArabicText(record.name_ar, 3) &&
+    hasArabicText(record.description_ar, 30) &&
+    hasArabicText(record.meta_title_ar, 3) &&
+    hasArabicText(record.meta_description_ar, 12) &&
+    hasArabicText(record.quick_summary_ar, 12) &&
+    Array.isArray(record.faq_ar) && record.faq_ar.length >= 3 &&
+    record.faq_ar.every((item) => hasArabicText(item?.question, 3) && hasArabicText(item?.answer, 12))
   );
 }
 function hasArabicCollectionTranslation(record, isBrand) {
@@ -162,24 +171,50 @@ function hasArabicCollectionTranslation(record, isBrand) {
   const title = isBrand ? record.meta_title_ar : record.seo_title_ar;
   const metaDescription = isBrand ? record.meta_description_ar : record.seo_description_ar;
   return Boolean(
-    cleanText(record.name_ar) &&
-    cleanText(description) &&
-    cleanText(title) &&
-    cleanText(metaDescription) &&
-    cleanText(record.quick_summary_ar) &&
-    Array.isArray(record.faq_ar) && record.faq_ar.length >= 3
+    hasArabicText(record.name_ar, 3) &&
+    hasArabicText(description, 20) &&
+    hasArabicText(title, 3) &&
+    hasArabicText(metaDescription, 12) &&
+    hasArabicText(record.quick_summary_ar, 12) &&
+    Array.isArray(record.faq_ar) && record.faq_ar.length >= 3 &&
+    record.faq_ar.every((item) => hasArabicText(item?.question, 3) && hasArabicText(item?.answer, 12))
   );
 }
 function isRouteIndexable(route) {
+  if (!/^\/ar(?:\/|$)/.test(route)) return true;
+
   const product = route.match(/^\/ar\/products\/([A-Za-z0-9-]+)$/);
-  if (product) return hasArabicProductTranslation(productBySlug.get(product[1]) || {});
+  if (product) {
+    const record = productBySlug.get(product[1]);
+    if (!record || !hasArabicProductTranslation(record)) return false;
+    const content = renderStaticProductContent(record, route);
+    const title = record.meta_title_ar || content.localizedName;
+    const description = record.meta_description_ar || content.summary;
+    return hasArabicText(title, 3) && hasArabicText(description, 12) && hasArabicText(content.summary, 12);
+  }
+
   const collection = route.match(/^\/ar\/(brands|categories)\/([A-Za-z0-9-]+)$/);
   if (collection) {
     const isBrand = collection[1] === "brands";
     const record = isBrand ? brandBySlug.get(collection[2].toLowerCase()) : categoryBySlug.get(collection[2].toLowerCase());
-    return Boolean(record && hasArabicCollectionTranslation(record, isBrand));
+    if (!record || !hasArabicCollectionTranslation(record, isBrand)) return false;
+    const content = renderStaticCollectionContent(route);
+    const title = isBrand ? record.meta_title_ar : record.seo_title_ar;
+    const description = isBrand ? record.meta_description_ar : record.seo_description_ar;
+    return Boolean(content && hasArabicText(title || content.displayName, 3) &&
+      hasArabicText(description || content.summary, 12) && hasArabicText(content.summary, 12));
   }
-  return true;
+
+  if (route === "/ar/about") {
+    const about = aboutContent.ar;
+    return hasArabicText(about.metaTitle, 3) && hasArabicText(about.metaDescription, 12) &&
+      hasArabicText(about.lead, 20) && about.sections.length === 6 &&
+      about.sections.every((section) => hasArabicText(section.heading, 3) && hasArabicText(section.body, 20) &&
+        (!section.cards || section.cards.every((card) => hasArabicText(card.heading, 3) && hasArabicText(card.body, 12))));
+  }
+
+  const details = pages.get(route);
+  return Boolean(details && hasArabicText(details[0], 3) && hasArabicText(details[1], 12) && hasArabicText(details[1], 12));
 }
 
 for (const record of brandRecords) {
@@ -544,7 +579,7 @@ function renderStaticProductContent(record, route) {
       { "@type": "ListItem", position: 3, name: localizedName, item: url },
     ],
   };
-  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName, indexable: translated };
+  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName, summary, indexable: translated && (!arabic || (hasArabicText(localizedName, 3) && hasArabicText(summary, 12))) };
 }
 
 
@@ -621,7 +656,56 @@ function renderStaticCollectionContent(route) {
     },
   ];
   if (faq.schema) jsonLd.push(faq.schema);
-  return { body, jsonLd, displayName, indexable: translated };
+  return { body, jsonLd, displayName, summary, indexable: translated && (!arabic || (hasArabicText(displayName, 3) && hasArabicText(summary, 12))) };
+}
+
+function renderStaticAboutContent(route, pageTitle, pageDescription) {
+  const arabic = route.startsWith("/ar/");
+  const data = arabic ? aboutContent.ar : aboutContent.en;
+  const pageUrl = site + route + "/";
+  const sections = data.sections.map((section) => {
+    const cards = section.cards
+      ? '<div class="about-role-cards">' + section.cards.map((card) =>
+        '<article><h3>' + htmlEscape(card.heading) + '</h3><p>' + htmlEscape(card.body) + '</p></article>'
+      ).join("") + '</div>'
+      : "";
+    const contact = section.id === "contact-our-team"
+      ? '<p><a href="https://wa.me/96890167345?text=' + encodeURIComponent(arabic
+          ? "مرحباً، أود الاستفسار لدى الصفوة للتجارة. صفحة الموقع: " + pageUrl
+          : "Hello Al Safwa Trading, I would like to make an enquiry. Page: " + pageUrl) + '">' +
+          (arabic ? "راسلنا عبر واتساب" : "WhatsApp our team") + '</a> · <a href="tel:+96890167345">+968 9016 7345</a> · <a href="' +
+          (arabic ? "/ar/request-quote/" : "/request-quote/") + '">' + (arabic ? "طلب عرض سعر" : "Request a quote") + '</a></p>'
+      : "";
+    return '<section id="' + htmlEscape(section.id) + '"><p>' + htmlEscape(section.number) + '</p><h2>' +
+      htmlEscape(section.heading) + '</h2><p>' + htmlEscape(section.body) + '</p>' + cards + contact + '</section>';
+  }).join("");
+  const breadcrumb = '<nav aria-label="' + (arabic ? "مسار التنقل" : "Breadcrumb") + '"><a href="' +
+    (arabic ? "/ar/" : "/") + '">' + (arabic ? "الرئيسية" : "Home") + '</a> / <span>' +
+    (arabic ? "من نحن" : "About") + '</span></nav>';
+  const body = (arabic
+    ? '<main id="static-route-content" lang="ar-OM" dir="rtl">'
+    : '<main id="static-route-content" lang="en-OM">') + breadcrumb + '<article><h1>' + htmlEscape(data.title) +
+    '</h1><p class="quick-technical-summary">' + htmlEscape(data.lead) + '</p>' + sections + '</article></main>';
+  const jsonLd = [{
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": pageUrl + "#about",
+    name: data.metaTitle || pageTitle,
+    description: data.metaDescription || pageDescription,
+    url: pageUrl,
+    inLanguage: arabic ? "ar-OM" : "en-OM",
+    mainEntity: { "@id": site + "/#organization" },
+    about: { "@id": site + "/#organization" },
+    isPartOf: { "@id": site + "/#website" },
+  }, {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: arabic ? "الرئيسية" : "Home", item: site + (arabic ? "/ar/" : "/") },
+      { "@type": "ListItem", position: 2, name: data.title, item: pageUrl },
+    ],
+  }];
+  return { body, jsonLd };
 }
 
 function renderStaticGenericContent(route, pageTitle, pageDescription) {
@@ -774,6 +858,7 @@ for (const slug of products) {
 }
 
 const arabicStaticPages = new Map([
+  ["/ar/about", [aboutContent.ar.metaTitle, aboutContent.ar.metaDescription]],
   ["/ar/products", ["كتالوج الأدوات والمعدات الصناعية في نزوى | الصفوة للتجارة", "تصفح الأدوات الكهربائية ومعدات السلامة والمحركات والمضخات وقطع الغيار في نزوى، سلطنة عُمان. تواصل معنا لطلب عرض سعر."]],
   ["/ar/brands", ["العلامات التجارية للأدوات الصناعية في عُمان | الصفوة للتجارة", "تصفح العلامات التجارية للأدوات والمعدات الصناعية المدرجة لدى الصفوة للتجارة في نزوى، سلطنة عُمان."]],
   ["/ar/rental", ["تأجير المعدات في نزوى وعُمان | الصفوة للتجارة", "استفسر عن تأجير الأدوات والمولدات ومعدات المواقع من الصفوة للتجارة في نزوى، سلطنة عُمان، لمشاريعك في مختلف المحافظات."]],
@@ -942,6 +1027,10 @@ for (const [route, details] of pages) {
     if (!collectionContent) throw new Error("Collection route has no active catalogue record: " + route);
     html = injectStaticPrerender(html, collectionContent.body);
     structuredData = collectionContent.jsonLd;
+  } else if (route === "/about" || route === "/ar/about") {
+    const aboutStaticContent = renderStaticAboutContent(route, title, description);
+    html = injectStaticPrerender(html, aboutStaticContent.body);
+    structuredData = aboutStaticContent.jsonLd;
   } else if (!isProductDetailRoute) {
     const genericContent = renderStaticGenericContent(route, title, description);
     html = injectStaticPrerender(html, genericContent.body);
