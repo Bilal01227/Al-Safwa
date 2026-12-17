@@ -13,7 +13,7 @@ export default function TrustProof({ items, brands, categories }: TrustProofProp
     verifiedBusiness.googleReviewCount !== null &&
     Boolean(verifiedBusiness.googleMapsUrl);
   const hasThreeApprovedQuotes =
-    verifiedBusiness.approvedQuotes.length === 3 &&
+    verifiedBusiness.approvedQuotes.length >= 3 &&
     verifiedBusiness.approvedQuotes.every(
       (quote) =>
         quote.text.trim() &&
@@ -62,7 +62,7 @@ export default function TrustProof({ items, brands, categories }: TrustProofProp
 
           {hasThreeApprovedQuotes && (
             <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
-              {verifiedBusiness.approvedQuotes.map((quote, index) => (
+              {verifiedBusiness.approvedQuotes.slice(0, 3).map((quote, index) => (
                 <figure key={quote.sourceUrl || index} className="border border-white/15 p-4">
                   <blockquote className="text-sm leading-relaxed">“{quote.text}”</blockquote>
                   <figcaption className="mt-3 border-t border-white/10 pt-3">
