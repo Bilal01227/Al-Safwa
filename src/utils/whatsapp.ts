@@ -27,7 +27,7 @@ export function buildWhatsAppLink(options: WhatsAppInquiry = {}): string {
           "مرحباً، أود الاستفسار لدى الصفوة للتجارة.",
           options.productName ? `المنتج: ${options.productName}` : "",
           options.serviceName ? `الخدمة: ${options.serviceName}` : "",
-          options.modelNumber ? `رقم الطراز: ${options.modelNumber}` : "",
+          options.modelNumber && options.modelNumber !== "—" ? `رقم الطراز: ${options.modelNumber}` : "",
           subject ? "" : "يرجى التواصل معي بشأن استفسار تجاري.",
           `صفحة الموقع: ${pageUrl}`,
         ]
@@ -35,7 +35,7 @@ export function buildWhatsAppLink(options: WhatsAppInquiry = {}): string {
           "Hello Al Safwa Trading, I would like to make an enquiry.",
           options.productName ? `Product: ${options.productName}` : "",
           options.serviceName ? `Service: ${options.serviceName}` : "",
-          options.modelNumber ? `Model number: ${options.modelNumber}` : "",
+          options.modelNumber && options.modelNumber !== "—" ? `Model number: ${options.modelNumber}` : "",
           subject ? "" : "Please contact me about a business enquiry.",
           `Page: ${pageUrl}`,
         ];
