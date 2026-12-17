@@ -27,7 +27,7 @@ useEffect(()=>{
 if (!enabled) return;
 const canonicalPath = normalizePath(path);
 const hasQueryString = queryString.length > 0;
-const canonicalUrl = SITE_ORIGIN + canonicalPath + (hasQueryString ? queryString : "");
+const canonicalUrl = SITE_ORIGIN + canonicalPath;
 const effectiveIndexable = indexable && !hasQueryString;
 const isArabic=canonicalPath==="/ar/"||canonicalPath.startsWith("/ar/");
 const englishPath=isArabic?(canonicalPath.replace(/^\/ar(?=\/|$)/,"")||"/"):canonicalPath;
