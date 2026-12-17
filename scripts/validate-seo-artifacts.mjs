@@ -122,9 +122,9 @@ for (const url of allUrls) {
     const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
     const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || "";
     const summary = visibleSummary(html);
-    if (arabicCount(title) < 3) throw new Error("Indexable Arabic title lacks Arabic text: " + url);
-    if (arabicCount(description) < 12) throw new Error("Indexable Arabic meta description lacks Arabic text: " + url);
-    if (arabicCount(summary) < 12) throw new Error("Indexable Arabic visible summary lacks Arabic text: " + url);
+    if (arabicCount(title) < 5) throw new Error("Indexable Arabic title lacks Arabic text: " + url);
+    if (arabicCount(description) < 20) throw new Error("Indexable Arabic meta description lacks Arabic text: " + url);
+    if (arabicCount(summary) < 20) throw new Error("Indexable Arabic visible summary lacks Arabic text: " + url);
   }
   const parts = parsed.pathname.split("/").filter(Boolean);
   const isProduct = parts.length === 2 && parts[0] === "products";
@@ -183,7 +183,7 @@ for (const slug of productSlugs) {
   const arTitle = arHtml.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
   const arDescription = arHtml.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || "";
   const arSummary = visibleSummary(arHtml);
-  if (arabicCount(arTitle) < 3 || arabicCount(arDescription) < 12 || arabicCount(arSummary) < 12) {
+  if (arabicCount(arTitle) < 5 || arabicCount(arDescription) < 20 || arabicCount(arSummary) < 20) {
     throw new Error("Arabic product fallback title/meta/visible summary is incomplete: " + slug);
   }
   if (arIsNoindex) {
