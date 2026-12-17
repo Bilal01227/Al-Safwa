@@ -27,7 +27,7 @@ const queryGuard = [
   'id="parameterized-url-robots-guard"',
   "new URLSearchParams(window.location.search)",
   "noindex, follow",
-  "window.location.origin + window.location.pathname + window.location.search",
+  "window.location.origin + canonicalPath",
   'link[rel="canonical"]',
   'link[rel="alternate"][hreflang]',
 ];
@@ -82,6 +82,13 @@ const canonicalOf = (html) => Array.from(
 );
 const isNoindex = (html) => /<meta\s+name="robots"\s+content="noindex,\s*follow"/i.test(html);
 const isIndexFollow = (html) => /<meta\s+name="robots"\s+content="index,\s*follow/i.test(html);
+const arabicCount = (value) => (String(value ?? "").match(/[\u0600-\u06FF]/g) || []).length;
+const visibleSummary = (html) => {
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || "";
+  const match = main.match(/class="quick-technical-summary"[^>]*>([\s\S]*?)<\/p>/i) ||
+    main.match(/<article[^>]*>[\s\S]*?<h1[^>]*>[\s\S]*?<\/h1>\s*<p[^>]*>([\s\S]*?)<\/p>/i);
+  return (match?.[1] || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+};
 const routeInSitemap = (url) => uniqueUrls.has(url);
 
 for (const url of allUrls) {
@@ -110,6 +117,14 @@ for (const url of allUrls) {
   if (parsed.pathname.startsWith("/ar/") &&
       !/<html\b(?=[^>]*\blang="ar-OM")(?=[^>]*\bdir="rtl")[^>]*>/i.test(html)) {
     throw new Error("Arabic route missing Arabic language and RTL attributes: " + url);
+  }
+  if (parsed.pathname.startsWith("/ar/")) {
+    const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
+    const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || "";
+    const summary = visibleSummary(html);
+    if (arabicCount(title) < 3) throw new Error("Indexable Arabic title lacks Arabic text: " + url);
+    if (arabicCount(description) < 12) throw new Error("Indexable Arabic meta description lacks Arabic text: " + url);
+    if (arabicCount(summary) < 12) throw new Error("Indexable Arabic visible summary lacks Arabic text: " + url);
   }
   const parts = parsed.pathname.split("/").filter(Boolean);
   const isProduct = parts.length === 2 && parts[0] === "products";
@@ -165,6 +180,12 @@ for (const slug of productSlugs) {
     throw new Error("Arabic product must have a self-referencing canonical: " + slug);
   }
   const arIsNoindex = isNoindex(arHtml);
+  const arTitle = arHtml.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
+  const arDescription = arHtml.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || "";
+  const arSummary = visibleSummary(arHtml);
+  if (arabicCount(arTitle) < 3 || arabicCount(arDescription) < 12 || arabicCount(arSummary) < 12) {
+    throw new Error("Arabic product fallback title/meta/visible summary is incomplete: " + slug);
+  }
   if (arIsNoindex) {
     if (productArSet.has(arUrl)) throw new Error("Untranslated Arabic product must not appear in sitemap: " + slug);
     if (/hreflang="ar"[^>]*href="[^"]*\/ar\/products\//.test(enHtml)) {
@@ -189,7 +210,7 @@ for (const slug of productSlugs) {
 
 const requiredIndexablePages = [
   "/", "/products/", "/brands/", "/rental/", "/services/", "/repair/",
-  "/request-quote/", "/contact/", "/catalogue-qr/", "/industrial-tools-nizwa/",
+  "/request-quote/", "/contact/", "/catalogue-qr/", "/industrial-tools-nizwa/", "/about/",
   "/brands/generac/", "/brands/ingco/", "/categories/generators/",
 ];
 const pagesSitemap = new Set(sitemapByFile.get("sitemap-pages.xml"));
@@ -200,6 +221,21 @@ for (const pathname of requiredIndexablePages) {
   if (!isIndexFollow(html) || isNoindex(html)) {
     throw new Error("Canonical English/core page must be index, follow: " + url);
   }
+}
+
+const englishAbout = await readRoute("/about/");
+const arabicAbout = await readRoute("/ar/about/");
+for (const [label, html] of [["English", englishAbout], ["Arabic", arabicAbout]]) {
+  if (!html.includes('"@type":"AboutPage"') ||
+      !html.includes('"mainEntity":{"@id":"https://alsafwaoman.com/#organization"}')) {
+    throw new Error(label + " AboutPage schema is missing or not linked to the main LocalBusiness entity.");
+  }
+  for (const sectionId of ["who-we-are", "what-we-do", "business-approach", "team-departments", "where-we-operate", "contact-our-team"]) {
+    if (!html.includes('id="' + sectionId + '"')) throw new Error(label + " About page is missing section " + sectionId);
+  }
+}
+if (!pagesSitemap.has(origin + "/ar/about/") || !isIndexFollow(arabicAbout) || isNoindex(arabicAbout)) {
+  throw new Error("Fully translated /ar/about/ must be indexable and included in the page sitemap.");
 }
 
 // Arabic collection pages are generated even before localization, but are
