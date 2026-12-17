@@ -25,7 +25,7 @@
           document.head.appendChild(canonical);
         }
         const pathname = window.location.pathname;
-        const canonicalPath = pathname === "/" ? "/" : pathname.replace(/\\/+$/, "") + "/";
+        const canonicalPath = pathname === "/" ? "/" : pathname.replace(/\/+$/, "") + "/";
         canonical.href = window.location.origin + canonicalPath;
       })();
     </script>
