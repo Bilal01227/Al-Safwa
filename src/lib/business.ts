@@ -1,3 +1,5 @@
+import { verifiedBusiness } from "../data/verifiedBusiness";
+
 /**
  * Single source of truth for public business identity and contact details.
  * The website's direct-call and WhatsApp contact is the original customer line.
@@ -11,8 +13,8 @@ export const business = {
     "Industrial equipment supply, rental, repair and maintenance for contractors, workshops and industrial businesses across Oman.",
 
   // Original business contact line: direct calls and WhatsApp.
-  phone: "+968 9016 7345",
-  whatsappNumber: "96890167345",
+  phone: verifiedBusiness.phone,
+  whatsappNumber: verifiedBusiness.phone.replace(/\D/g, ""),
 
   email: "",
 
@@ -21,12 +23,12 @@ export const business = {
   addressLine2: "Al Dakhiliyah Governorate, Sultanate of Oman",
 
   // Published Google Maps hours: daytime split shifts, with a short Friday morning session.
-  hours: "Sun–Wed & Sat: 7:00 AM–1:00 PM and 3:30 PM–8:00 PM · Thu: 7:00 AM–1:00 PM and 1:30 PM–8:00 PM · Fri: 8:30 AM–11:00 AM",
+  hours: verifiedBusiness.openingHours.en,
 
   googleMapsEmbedUrl: "https://www.google.com/maps?q=22.843413435210888%2C57.547324134826276&z=19&output=embed",
-  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=22.843413435210888%2C57.547324134826276",
+  googleMapsUrl: verifiedBusiness.googleMapsUrl || "https://www.google.com/maps/search/?api=1&query=22.843413435210888%2C57.547324134826276",
 
-  registration: "",
+  registration: verifiedBusiness.commercialRegistration || "",
   placeholdersPending: false,
 } as const;
 
