@@ -56,7 +56,7 @@ export const verifiedBusiness: VerifiedBusinessConfig = {
   googleMapsUrl:
     "https://www.google.com/maps/search/?api=1&query=22.843413435210888%2C57.547324134826276",
   googleReviewLink:
-    "https://www.google.com/maps/search/?api=1&query=place_id%3AChIJJ2Frsf77jj4RyRewZBd2WIY",
+    "https://search.google.com/local/writereview?placeid=ChIJJ2Frsf77jj4RyRewZBd2WIY",
 
   plusCode: "RGVW+9WM, Nizwa, Sinaya",
   phone: "+968 9016 7345",
