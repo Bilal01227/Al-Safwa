@@ -798,6 +798,16 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
         "Contact Al Safwa Trading to confirm scope, details and pricing.") + '</p></section>';
   }
 
+  if (section === "home" || !section) {
+    sections += '<section class="catalog-proof-static"><h2>' + (arabic ? "حجم الكتالوج" : "Catalogue scale") + '</h2><p>' +
+      (arabic ? "المنتجات المدرجة: " : "Listed items: ") + productRecords.length + " · " +
+      (arabic ? "العلامات التجارية: " : "Brands: ") + brandRecords.length + " · " +
+      (arabic ? "الفئات: " : "Categories: ") + categoryRecords.length + '</p><p>' +
+      (arabic ? "إدراج المنتج في الكتالوج لا يضمن توفره في المخزون حالياً." : "A catalogue listing does not guarantee live stock.") +
+      '</p><a href="https://www.google.com/maps/search/?api=1&query=22.843413435210888%2C57.547324134826276"><img src="/images/nizwa-sinaya-location-card.svg" width="720" height="260" loading="lazy" decoding="async" alt="' +
+      (arabic ? "موقع الصفوة للتجارة في نزوى، الصناعية" : "Al Safwa Trading location in Nizwa, Sinaya") + '" /></a></section>';
+  }
+
   const isHome = route === "/" || route === "/ar" || route === "/ar/";
   const parentLabel = section === "products" ? (arabic ? "المنتجات" : "Products")
     : section === "brands" ? (arabic ? "العلامات التجارية" : "Brands")
