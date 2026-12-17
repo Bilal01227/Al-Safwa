@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { business, telHref } from "../lib/business";
-import { waHref, waProductMessage, waRentalMessage } from "../lib/whatsapp";
+import { waHref, waRentalMessage } from "../lib/whatsapp";
+import { buildWhatsAppLink } from "../utils/whatsapp";
 import { usePageMeta, revealStaticProductPrerender } from "../lib/seo";
 import { fetchProducts, fetchProductBySlug, fetchProductsByBrand } from "../lib/data/products";
 import { fetchBrands, fetchBrand } from "../lib/data/brands";
@@ -93,8 +94,14 @@ const arabicSpecLabels: Record<string, string> = {
   "frequency": "التردد",
   "power": "القدرة",
 };
+function arabicCharacterCount(value: string | null | undefined): number {
+  return (String(value ?? "").match(/[\\u0600-\\u06FF]/g) || []).length;
+}
+function hasArabicText(value: string | null | undefined, minimum = 1): boolean {
+  return arabicCharacterCount(value) >= minimum;
+}
 function arabicProductName(p: Product): string {
-  if (p.nameAr?.trim()) return p.nameAr.trim();
+  if (hasArabicText(p.nameAr, 3)) return p.nameAr!.trim();
   let name = String(p.productName || "").trim();
   const brandPrefix = String(p.brand || "").trim();
   while (brandPrefix && name.toLowerCase().startsWith(brandPrefix.toLowerCase() + " ")) {
@@ -125,7 +132,7 @@ function arabicSpecValue(value: string): string {
   return known[raw.toLowerCase()] || raw;
 }
 function arabicProductDescription(p: Product) {
-  if (p.descriptionAr?.trim()) return p.descriptionAr.trim();
+  if (hasArabicText(p.descriptionAr, 20)) return p.descriptionAr!.trim();
   const category = categoryNames[p.category] || "المعدات والمنتجات الصناعية";
   const localizedSpecs = p.specificationsAr && Object.keys(p.specificationsAr).length
     ? p.specificationsAr
@@ -164,7 +171,7 @@ function PriceLabel(){return <span className="inline-flex border border-safety/3
 function ProductTile({p}:{p:Product}) {
   return <article className="card-hard overflow-hidden">
     <Link to={`/ar/products/${p.slug}/`} className="block bg-paper-2"><img src={p.imageUrl} alt={arabicProductName(p)} loading="lazy" className="aspect-[4/3] w-full object-contain" /></Link>
-    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{p.brand}</p><h2 className="font-display text-xl font-semibold uppercase"><Link to={`/ar/products/${p.slug}/`}>{arabicProductName(p)}</Link></h2><p className="text-sm leading-7 text-smoke">{arabicProductDescription(p)}</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" to={`/ar/request-quote/?product=${encodeURIComponent(p.productName)}`}>اطلب عرض سعر</Link><a className="grid w-11 place-items-center border border-wa text-wa" href={waHref(waProductMessage(p))} target="_blank" rel="noopener noreferrer" aria-label="استفسار عبر واتساب">واتساب</a></div></div>
+    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{p.brand}</p><h2 className="font-display text-xl font-semibold uppercase"><Link to={`/ar/products/${p.slug}/`}>{arabicProductName(p)}</Link></h2><p className="text-sm leading-7 text-smoke">{arabicProductDescription(p)}</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" to={`/ar/request-quote/?product=${encodeURIComponent(p.productName)}`}>اطلب عرض سعر</Link><a className="grid w-11 place-items-center border border-wa text-wa" href={buildWhatsAppLink({ productName: arabicProductName(p), modelNumber: p.modelNumber, locale: "ar" })} target="_blank" rel="noopener noreferrer" aria-label="استفسار عبر واتساب">واتساب</a></div></div>
   </article>;
 }
 function RentalTile({r}:{r:RentalItem}) {
@@ -367,19 +374,53 @@ export default function ArabicPages() {
   },[section,isProductDetail,product,isBrandDetail,brand,isCategoryDetail,activeCategory,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
   const nonIndexableQueryPage = params.toString().length > 0;
   const productMatchesSlug = product?.slug === slug;
-  const productArabicTranslationReady = Boolean(product?.nameAr && product.descriptionAr &&
-    product.metaTitleAr && product.metaDescriptionAr && product.quickSummaryAr &&
-    (product.faqAr?.length ?? 0) >= 3);
-  const brandArabicTranslationReady = Boolean(brand?.nameAr && brand.descriptionAr &&
-    brand.metaTitleAr && brand.metaDescriptionAr && brand.quickSummaryAr &&
-    (brand.faqAr?.length ?? 0) >= 3);
-  const categoryArabicTranslationReady = Boolean(activeCategory?.nameAr && activeCategory.descriptionAr &&
-    activeCategory.seoTitleAr && activeCategory.seoDescriptionAr && activeCategory.quickSummaryAr &&
-    (activeCategory.faqAr?.length ?? 0) >= 3);
+  const productArabicTranslationReady = Boolean(
+    hasArabicText(product?.nameAr, 3) &&
+    hasArabicText(product?.descriptionAr, 30) &&
+    hasArabicText(product?.metaTitleAr, 5) &&
+    hasArabicText(product?.metaDescriptionAr, 20) &&
+    hasArabicText(product?.quickSummaryAr, 20) &&
+    (product?.faqAr?.length ?? 0) >= 3 &&
+    product?.faqAr?.every((item) => hasArabicText(item.question, 3) && hasArabicText(item.answer, 12))
+  );
+  const brandArabicTranslationReady = Boolean(
+    hasArabicText(brand?.nameAr, 3) &&
+    hasArabicText(brand?.descriptionAr, 20) &&
+    hasArabicText(brand?.metaTitleAr, 5) &&
+    hasArabicText(brand?.metaDescriptionAr, 20) &&
+    hasArabicText(brand?.quickSummaryAr, 20) &&
+    (brand?.faqAr?.length ?? 0) >= 3 &&
+    brand?.faqAr?.every((item) => hasArabicText(item.question, 3) && hasArabicText(item.answer, 12))
+  );
+  const categoryArabicTranslationReady = Boolean(
+    hasArabicText(activeCategory?.nameAr, 3) &&
+    hasArabicText(activeCategory?.descriptionAr, 20) &&
+    hasArabicText(activeCategory?.seoTitleAr, 5) &&
+    hasArabicText(activeCategory?.seoDescriptionAr, 20) &&
+    hasArabicText(activeCategory?.quickSummaryAr, 20) &&
+    (activeCategory?.faqAr?.length ?? 0) >= 3 &&
+    activeCategory?.faqAr?.every((item) => hasArabicText(item.question, 3) && hasArabicText(item.answer, 12))
+  );
   const productMetaReady = !isProductDetail || productMatchesSlug || (!loading && product === undefined && !productLookupError);
+  const runtimeArabicTitle =
+    isProductDetail && product && productArabicTranslationReady && hasArabicText(product.metaTitleAr, 5)
+      ? product.metaTitleAr!
+      : isBrandDetail
+        ? (hasArabicText(brand?.metaTitleAr, 5) ? brand!.metaTitleAr! : (hasArabicText(brand?.nameAr, 3) ? brand!.nameAr! : "العلامة التجارية") + " | الصفوة للتجارة")
+        : isCategoryDetail
+          ? (hasArabicText(activeCategory?.seoTitleAr, 5) ? activeCategory!.seoTitleAr! : (hasArabicText(activeCategory?.nameAr, 3) ? activeCategory!.nameAr! : categoryNames[slug] || "فئة المنتجات") + " | الصفوة للتجارة")
+          : pageMeta.title + " | الصفوة للتجارة في عُمان";
+  const runtimeArabicDescription =
+    isProductDetail && product && productArabicTranslationReady && hasArabicText(product.metaDescriptionAr, 20)
+      ? product.metaDescriptionAr!
+      : isBrandDetail
+        ? (hasArabicText(brand?.metaDescriptionAr, 20) ? brand!.metaDescriptionAr! : "تصفح المنتجات المدرجة لدى الصفوة للتجارة في سلطنة عُمان، وتواصل معنا لتأكيد الطراز والمواصفات والسعر والتوفر.")
+        : isCategoryDetail
+          ? (hasArabicText(activeCategory?.seoDescriptionAr, 20) ? activeCategory!.seoDescriptionAr! : "تصفح المنتجات المدرجة في هذه الفئة لدى الصفوة للتجارة في سلطنة عُمان، وتواصل معنا لتأكيد المواصفات والسعر والتوفر.")
+          : pageMeta.description;
   usePageMeta({
-    title:pageMeta.title + " | الصفوة للتجارة في عُمان",
-    description:pageMeta.description,
+    title:runtimeArabicTitle,
+    description:runtimeArabicDescription,
     path:pageMeta.path,
     jsonLd:pageMeta.jsonLd,
     indexable:isProductDetail ? productMatchesSlug && productArabicTranslationReady :
