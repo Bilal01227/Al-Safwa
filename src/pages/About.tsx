@@ -27,12 +27,28 @@ export default function About({ locale = "en" }: AboutProps) {
     isPartOf: { "@id": "https://alsafwaoman.com/#website" },
   };
 
+  const arabicCharCount = (value: string) => (value.match(/[\\u0600-\\u06FF]/g) || []).length;
+  const arabicPageComplete =
+    !arabic ||
+    (arabicCharCount(content.metaTitle) >= 5 &&
+      arabicCharCount(content.metaDescription) >= 20 &&
+      arabicCharCount(content.lead) >= 20 &&
+      content.sections.length === 6 &&
+      content.sections.every((section) =>
+        arabicCharCount(section.heading) >= 3 &&
+        arabicCharCount(section.body) >= 20 &&
+        (!section.cards ||
+          section.cards.every((card) =>
+            arabicCharCount(card.heading) >= 3 && arabicCharCount(card.body) >= 12
+          ))
+      ));
+
   usePageMeta({
     title: content.metaTitle,
     description: content.metaDescription,
     path: route,
     jsonLd: aboutSchema,
-    indexable: true,
+    indexable: arabicPageComplete,
   });
 
   return (
