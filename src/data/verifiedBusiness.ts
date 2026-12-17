@@ -39,7 +39,7 @@ export interface VerifiedBusinessConfig {
   phone: string;
   commercialRegistration: string | null;
   foundingYear: number | null;
-  openingHours: string;
+  openingHours: { en: string; ar: string };
   approvedQuotes: ApprovedQuote[];
   shopPhotos: ShopPhoto[];
   serviceAreas: { en: string[]; ar: string[] };
@@ -62,8 +62,10 @@ export const verifiedBusiness: VerifiedBusinessConfig = {
   phone: "+968 9016 7345",
   commercialRegistration: null,
   foundingYear: null,
-  openingHours:
-    "Sun–Wed & Sat: 7:00 AM–1:00 PM and 3:30 PM–8:00 PM · Thu: 7:00 AM–1:00 PM and 1:30 PM–8:00 PM · Fri: 8:30 AM–11:00 AM",
+  openingHours: {
+    en: "Sun–Wed & Sat: 7:00 AM–1:00 PM and 3:30 PM–8:00 PM · Thu: 7:00 AM–1:00 PM and 1:30 PM–8:00 PM · Fri: 8:30 AM–11:00 AM",
+    ar: "الأحد إلى الأربعاء والسبت: 7:00 صباحاً–1:00 ظهراً و3:30–8:00 مساءً · الخميس: 7:00 صباحاً–1:00 ظهراً و1:30–8:00 مساءً · الجمعة: 8:30–11:00 صباحاً",
+  },
 
   approvedQuotes: [],
   shopPhotos: [],
