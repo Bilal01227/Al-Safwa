@@ -30,6 +30,8 @@ import {
   IcMail,
 } from "../components/icons";
 import ProductCard from "../components/ProductCard";
+import TrustProof from "../components/TrustProof";
+import { verifiedBusiness } from "../data/verifiedBusiness";
 
 export default function Home() {
   usePageMeta({
@@ -96,16 +98,32 @@ export default function Home() {
             </Reveal>
             <Reveal delay={260}>
               <div className="mt-8 flex flex-wrap gap-3">
+                <CTAButton to="/products/" variant="safety">
+                  Shop Products <IcArrowRight width={18} height={18} />
+                </CTAButton>
+                <CTAButton to="/request-quote/" variant="outlineLight">
+                  Request a Quote
+                </CTAButton>
                 <CTAButton href={waHref(waGeneralMessage())} variant="wa">
                   <IcWhatsApp /> WhatsApp Us
                 </CTAButton>
-                <CTAButton to="/request-quote" variant="safety">
-                  Request a Quote <IcArrowRight width={18} height={18} />
-                </CTAButton>
-                <CTAButton to="/products/" variant="outlineLight">
-                  Explore Products
-                </CTAButton>
               </div>
+              <form action="/products/" method="get" role="search" className="mt-4 flex max-w-xl flex-wrap gap-2">
+                <label className="sr-only" htmlFor="home-catalogue-search">Search by SKU or model</label>
+                <input
+                  id="home-catalogue-search"
+                  type="search"
+                  name="q"
+                  placeholder="Search by SKU, model or product…"
+                  className="min-w-0 flex-1 border border-white/20 bg-ink/80 px-4 py-3 text-sm text-paper placeholder:text-mist focus:border-safety focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="border border-white/25 px-5 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-paper transition-colors hover:border-safety hover:text-safety"
+                >
+                  Search catalogue
+                </button>
+              </form>
             </Reveal>
             <Reveal delay={340}>
               <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t border-white/10 pt-6">
@@ -152,6 +170,12 @@ export default function Home() {
         </div>
         <div className="hazard h-2.5" aria-hidden="true" />
       </section>
+
+      <TrustProof
+        items={liveProducts.length}
+        brands={liveBrands.length}
+        categories={categories.length}
+      />
 
       {/* ── 2 · CATEGORIES ───────────────────────────────────────── */}
       <section className="grid-light bg-paper py-20 md:py-24">
@@ -618,17 +642,20 @@ export default function Home() {
               </div>
             </Reveal>
             <Reveal delay={140} className="lg:col-span-3">
-              <div className="h-full border border-ink/15 bg-card p-2">
-                <iframe
-                  src={business.googleMapsEmbedUrl}
-                  title="Al Safwa Trading — verified Google Maps location, Nizwa Sinaya, Oman"
-                  loading="lazy"
-                  className="h-[320px] w-full border-0 grayscale-[35%] md:h-[420px]"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-                <p className="px-3 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-smoke">
+              <div className="flex h-full min-h-[320px] flex-col justify-center border border-ink/15 bg-ink p-7 text-paper md:p-10">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-safety">Visit our shop</p>
+                <h3 className="mt-4 font-display text-3xl font-semibold uppercase md:text-4xl">Nizwa · Sinaya</h3>
+                <p className="mt-3 max-w-lg text-sm leading-relaxed text-mist">
                   Al Safwa Trading, RGVW+9WM, Nizwa, Sinaya, Al Dakhiliyah Governorate, Sultanate of Oman.
                 </p>
+                <a
+                  href={verifiedBusiness.googleMapsUrl || business.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex w-fit items-center gap-2 border border-white/25 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-paper transition-colors hover:border-safety hover:text-safety"
+                >
+                  Open Google Maps <IcArrowUpRight width={16} height={16} />
+                </a>
               </div>
             </Reveal>
           </div>
