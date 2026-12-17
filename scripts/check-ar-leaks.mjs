@@ -35,8 +35,8 @@ for (const file of files) {
   checkedIndexable += 1;
   const title = extract(html, /<title>([\s\S]*?)<\/title>/i);
   const description = extract(html, /<meta\s+name="description"\s+content="([^"]*)"/i);
-  if (arabicCount(title) < 3) failures.push(path.relative(root, file) + ": indexable title lacks Arabic text");
-  if (arabicCount(description) < 12) failures.push(path.relative(root, file) + ": indexable meta description lacks Arabic text");
+  if (arabicCount(title) < 5) failures.push(path.relative(root, file) + ": indexable title lacks Arabic text");
+  if (arabicCount(description) < 20) failures.push(path.relative(root, file) + ": indexable meta description lacks Arabic text");
 }
 
 let targetStatus = "MISSING";
@@ -51,7 +51,7 @@ try {
     status +
     ` | title Arabic chars: ${arabicCount(title)} | meta description Arabic chars: ${arabicCount(description)} | visible summary Arabic chars: ${arabicCount(summary)}`;
   if (!isNoindex(html)) failures.push(targetRoute + ": expected untranslated Perkins Arabic route to remain noindex, follow");
-  if (arabicCount(title) < 3 || arabicCount(description) < 12 || arabicCount(summary) < 12) {
+  if (arabicCount(title) < 5 || arabicCount(description) < 20 || arabicCount(summary) < 20) {
     failures.push(targetRoute + ": Arabic fallback title, meta description or visible summary is incomplete");
   }
 } catch {
