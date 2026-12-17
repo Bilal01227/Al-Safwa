@@ -41,7 +41,7 @@ export default function About({ locale = "en" }: AboutProps) {
         crumb={arabic ? "من نحن" : "About"}
         title={content.title}
         lead={content.lead}
-        ghost="ABOUT"
+        ghost={arabic ? "من نحن" : "ABOUT"}
       />
       <section className="grid-light bg-paper py-14 md:py-20" lang={arabic ? "ar-OM" : "en-OM"} dir={arabic ? "rtl" : "ltr"}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -80,7 +80,7 @@ export default function About({ locale = "en" }: AboutProps) {
           <div className="mt-6 border border-ink/15 bg-paper-2 p-5">
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-smoke">{arabic ? "موقعنا" : "Our location"}</p>
             <p className="mt-2 font-semibold text-ink">{verifiedBusiness.plusCode}</p>
-            <p className="mt-1 text-sm text-smoke">{arabic ? "ساعات العمل" : "Opening hours"}: {verifiedBusiness.openingHours}</p>
+            <p className="mt-1 text-sm text-smoke">{arabic ? "ساعات العمل" : "Opening hours"}: {verifiedBusiness.openingHours[locale]}</p>
           </div>
         </div>
       </section>
