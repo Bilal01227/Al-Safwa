@@ -38,6 +38,7 @@ jobs:
           node --check scripts/prepare-pages.mjs
           node --check scripts/prepare-error-pages.mjs
           node --check scripts/validate-seo-artifacts.mjs
+          node --check scripts/check-ar-leaks.mjs
           npm run typecheck
 
 
@@ -113,6 +114,8 @@ jobs:
           test -f dist/contact/index.html
           test -f dist/catalogue-qr/index.html
           test -f dist/industrial-tools-nizwa/index.html
+          test -f dist/about/index.html
+          test -f dist/ar/about/index.html
           test -f dist/ar/catalogue-qr/index.html
           test -f dist/ar/industrial-tools-nizwa/index.html
           # Customer contact must remain the original direct-call and WhatsApp line.
@@ -186,9 +189,11 @@ jobs:
             /contact/ \
             /catalogue-qr/ \
             /industrial-tools-nizwa/ \
+            /about/ \
             /ar/ \
             /ar/catalogue-qr/ \
             /ar/industrial-tools-nizwa/ \
+            /ar/about/ \
             /ar/products/ \
             /ar/brands/ \
             /ar/rental/ \
@@ -247,7 +252,7 @@ jobs:
           test "$query_status" = "200"
           grep -Fq 'id="parameterized-url-robots-guard"' "$query_page"
           grep -Fq 'robots.setAttribute("content", "noindex, follow")' "$query_page"
-          grep -Fq 'canonical.href = window.location.origin + window.location.pathname + window.location.search' "$query_page"
+          grep -Fq 'canonical.href = window.location.origin + canonicalPath' "$query_page"
           rm -f "$query_page"
           sitemap="$(mktemp)"
           curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
