@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { business } from "../lib/business";
-import { waHref, waServiceMessage } from "../lib/whatsapp";
+import { buildWhatsAppLink } from "../utils/whatsapp";
 import { usePageMeta, siteTitle } from "../lib/seo";
 import { services, getService } from "../lib/data/services";
 import { useSiteMedia } from "../lib/data/siteMedia";
@@ -140,7 +140,7 @@ export function ServiceDetailPage() {
                 <CTAButton to={ctaTarget(service.cta)} variant="safety">
                   {ctaLabel(service.cta, service.name)} <IcArrowRight width={16} height={16} />
                 </CTAButton>
-                <CTAButton href={waHref(waServiceMessage(service.name))} variant="wa">
+                <CTAButton href={buildWhatsAppLink({ serviceName: service.name, locale: "en" })} variant="wa">
                   <IcWhatsApp /> WhatsApp
                 </CTAButton>
               </div>
