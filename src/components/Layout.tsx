@@ -37,6 +37,7 @@ const navItems = [
   { to: "/rental/", label: "Rental" },
   { to: "/services/", label: "Services" },
   { to: "/repair/", label: "Repair" },
+  { to: "/about/", label: "About" },
   { to: "/contact/", label: "Contact" },
 ];
 
@@ -46,7 +47,7 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
   const location = useLocation();
   const navigate = useNavigate();
   const prefix = locale === "ar" ? "/ar" : "";
-  const arabicNav: Record<string, string> = { Home: "الرئيسية", Products: "المنتجات", Brands: "العلامات التجارية", Rental: "التأجير", Services: "الخدمات", Repair: "الإصلاح", Contact: "اتصل بنا" };
+  const arabicNav: Record<string, string> = { Home: "الرئيسية", Products: "المنتجات", Brands: "العلامات التجارية", Rental: "التأجير", Services: "الخدمات", Repair: "الإصلاح", About: "من نحن", Contact: "اتصل بنا" };
   const localizedNavItems = navItems.map((item) => ({ ...item, to: prefix + item.to, label: locale === "ar" ? arabicNav[item.label] : item.label }));
   const languageTarget = locale === "ar" ? (location.pathname.replace(/^\/ar(?=\/|$)/, "") || "/") : ("/ar" + (location.pathname === "/" ? "/" : location.pathname));
 
@@ -247,6 +248,7 @@ function Footer({ locale = "en" }: { locale?: "en" | "ar" }) {
               {s.name}
             </FooterLink>
           ))}
+          <FooterLink to={`${prefix}/about/`}>{arabic ? "من نحن" : "About"}</FooterLink>
           <FooterLink to={`${prefix}/industrial-tools-nizwa/`}>{arabic ? "الأدوات الصناعية في نزوى" : "Industrial tools in Nizwa"}</FooterLink>
           <FooterLink to={`${prefix}/catalogue-qr/`}>{arabic ? "رمز QR للكتالوج" : "Catalogue QR code"}</FooterLink>
         </FooterCol>
