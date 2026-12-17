@@ -25,6 +25,7 @@ jobs:
           node --check scripts/prepare-pages.mjs
           node --check scripts/prepare-error-pages.mjs
           node --check scripts/validate-seo-artifacts.mjs
+          node --check scripts/check-ar-leaks.mjs
           npm run typecheck
 
 
