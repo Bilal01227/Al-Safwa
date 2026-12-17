@@ -159,9 +159,9 @@ function hasArabicProductTranslation(record) {
   return Boolean(
     hasArabicText(record.name_ar, 3) &&
     hasArabicText(record.description_ar, 30) &&
-    hasArabicText(record.meta_title_ar, 3) &&
-    hasArabicText(record.meta_description_ar, 12) &&
-    hasArabicText(record.quick_summary_ar, 12) &&
+    hasArabicText(record.meta_title_ar, 5) &&
+    hasArabicText(record.meta_description_ar, 20) &&
+    hasArabicText(record.quick_summary_ar, 20) &&
     Array.isArray(record.faq_ar) && record.faq_ar.length >= 3 &&
     record.faq_ar.every((item) => hasArabicText(item?.question, 3) && hasArabicText(item?.answer, 12))
   );
@@ -190,7 +190,7 @@ function isRouteIndexable(route) {
     const content = renderStaticProductContent(record, route);
     const title = record.meta_title_ar || content.localizedName;
     const description = record.meta_description_ar || content.summary;
-    return hasArabicText(title, 3) && hasArabicText(description, 12) && hasArabicText(content.summary, 12);
+    return hasArabicText(title, 5) && hasArabicText(description, 20) && hasArabicText(content.summary, 20);
   }
 
   const collection = route.match(/^\/ar\/(brands|categories)\/([A-Za-z0-9-]+)$/);
@@ -201,20 +201,20 @@ function isRouteIndexable(route) {
     const content = renderStaticCollectionContent(route);
     const title = isBrand ? record.meta_title_ar : record.seo_title_ar;
     const description = isBrand ? record.meta_description_ar : record.seo_description_ar;
-    return Boolean(content && hasArabicText(title || content.displayName, 3) &&
-      hasArabicText(description || content.summary, 12) && hasArabicText(content.summary, 12));
+    return Boolean(content && hasArabicText(title || content.displayName, 5) &&
+      hasArabicText(description || content.summary, 20) && hasArabicText(content.summary, 20));
   }
 
   if (route === "/ar/about") {
     const about = aboutContent.ar;
-    return hasArabicText(about.metaTitle, 3) && hasArabicText(about.metaDescription, 12) &&
+    return hasArabicText(about.metaTitle, 5) && hasArabicText(about.metaDescription, 20) &&
       hasArabicText(about.lead, 20) && about.sections.length === 6 &&
       about.sections.every((section) => hasArabicText(section.heading, 3) && hasArabicText(section.body, 20) &&
         (!section.cards || section.cards.every((card) => hasArabicText(card.heading, 3) && hasArabicText(card.body, 12))));
   }
 
   const details = pages.get(route);
-  return Boolean(details && hasArabicText(details[0], 3) && hasArabicText(details[1], 12) && hasArabicText(details[1], 12));
+  return Boolean(details && hasArabicText(details[0], 5) && hasArabicText(details[1], 20) && hasArabicText(details[1], 20));
 }
 
 for (const record of brandRecords) {
@@ -581,7 +581,7 @@ function renderStaticProductContent(record, route) {
       { "@type": "ListItem", position: 3, name: localizedName, item: url },
     ],
   };
-  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName, summary, indexable: translated && (!arabic || (hasArabicText(localizedName, 3) && hasArabicText(summary, 12))) };
+  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName, summary, indexable: translated && (!arabic || (hasArabicText(localizedName, 5) && hasArabicText(summary, 20))) };
 }
 
 
@@ -917,10 +917,10 @@ for (const [route, details] of Array.from(pages.entries())) {
   } else if (route.startsWith("/brands/")) {
     const brandSlug = route.slice("/brands/".length).toLowerCase();
     const brandRecord = brandBySlug.get(brandSlug);
-    title = hasArabicText(brandRecord?.meta_title_ar, 3)
+    title = hasArabicText(brandRecord?.meta_title_ar, 5)
       ? brandRecord.meta_title_ar
       : ("منتجات " + (hasArabicText(brandRecord?.name_ar, 3) ? brandRecord.name_ar : (brandRecord?.name || humanize(brandSlug))) + " | الصفوة للتجارة");
-    description = hasArabicText(brandRecord?.meta_description_ar, 12)
+    description = hasArabicText(brandRecord?.meta_description_ar, 20)
       ? brandRecord.meta_description_ar
       : hasArabicText(brandRecord?.description_ar, 20)
         ? brandRecord.description_ar
@@ -928,10 +928,10 @@ for (const [route, details] of Array.from(pages.entries())) {
   } else if (route.startsWith("/categories/")) {
     const categorySlug = route.slice("/categories/".length).toLowerCase();
     const categoryRecord = categoryBySlug.get(categorySlug);
-    title = hasArabicText(categoryRecord?.seo_title_ar, 3)
+    title = hasArabicText(categoryRecord?.seo_title_ar, 5)
       ? categoryRecord.seo_title_ar
       : ((hasArabicText(categoryRecord?.name_ar, 3) ? categoryRecord.name_ar : arabicCategoryName(categoryRecord?.name)) + " | الصفوة للتجارة");
-    description = hasArabicText(categoryRecord?.seo_description_ar, 12)
+    description = hasArabicText(categoryRecord?.seo_description_ar, 20)
       ? categoryRecord.seo_description_ar
       : hasArabicText(categoryRecord?.description_ar || categoryRecord?.blurb_ar, 20)
         ? (categoryRecord.description_ar || categoryRecord.blurb_ar)
