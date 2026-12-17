@@ -346,7 +346,7 @@ function arabicCategoryName(categoryName) {
   return arabicCategoryMap[categoryName] || "المعدات والمنتجات الصناعية";
 }
 function arabicProductName(record) {
-  if (String(record.name_ar || "").trim()) return cleanText(record.name_ar);
+  if (hasArabicText(record.name_ar, 3)) return cleanText(record.name_ar);
   const brandName = productBrand(record);
   let name = cleanText(record.name || humanize(record.slug));
   while (brandName && name.toLowerCase().startsWith(brandName.toLowerCase() + " ")) {
@@ -512,17 +512,19 @@ function renderStaticProductContent(record, route) {
   const fallbackImage = productFallbackImage(record);
   const url = site + route + "/";
   const specsHtml = productSpecifications(record, arabic);
+  const translated = !arabic || hasArabicProductTranslation(record);
   const localizedName = arabic ? arabicProductName(record) : (model && !rawName.toLowerCase().includes(model.toLowerCase()) ? rawName + " (" + model + ")" : rawName);
+  const fallbackArabicDescription = "تعرض هذه الصفحة بيانات الكتالوج المتاحة لمنتج " + localizedName +
+    (model ? "، رقم الطراز " + model : "") + ". يرجى مطابقة المواصفات مع لوحة بيانات الجهاز ودليل الشركة المصنعة قبل الشراء.";
+  const fallbackArabicSummary = "إدراج كتالوج لمنتج " + localizedName +
+    (model ? "، رقم الطراز " + model : "") + " لدى الصفوة للتجارة في نزوى، عُمان. تحقق من التكوين والمواصفات قبل طلب عرض السعر.";
   const localizedDescription = arabic
-    ? cleanText(record.description_ar) || ("تعرض هذه الصفحة بيانات الكتالوج المتاحة لمنتج " + localizedName +
-      (model ? "، رقم الطراز " + model : "") + ". يرجى مطابقة المواصفات مع لوحة بيانات الجهاز ودليل الشركة المصنعة قبل الشراء.")
+    ? (hasArabicText(record.description_ar, 20) ? cleanText(record.description_ar) : fallbackArabicDescription)
     : fullDescription;
   const summary = arabic
-    ? cleanText(record.quick_summary_ar) || ("إدراج كتالوج لمنتج " + localizedName +
-      (model ? "، رقم الطراز " + model : "") + " لدى الصفوة للتجارة في نزوى، عُمان. تحقق من التكوين والمواصفات قبل طلب عرض السعر.")
+    ? (hasArabicText(record.quick_summary_ar, 12) ? cleanText(record.quick_summary_ar) : fallbackArabicSummary)
     : cleanText(record.quick_summary_en || shortDescription || fullDescription || rawName);
   const faq = productFaqs(record, arabic);
-  const translated = !arabic || hasArabicProductTranslation(record);
   const imageHtml = '<figure><img src="' + htmlEscape(imageUrl || fallbackImage) +
     '" alt="' + htmlEscape(brandName + " " + localizedName + (model ? " " + model : "") + " — Al Safwa Trading Oman") +
     '" width="900" height="700" loading="eager" onerror="this.onerror=null;this.src=&quot;' + htmlEscape(fallbackImage) + '&quot;;" /></figure>';
@@ -594,15 +596,16 @@ function renderStaticCollectionContent(route) {
 
   const translated = !arabic || hasArabicCollectionTranslation(record, isBrand);
   const displayName = arabic
-    ? String(record.name_ar || (isBrand ? record.name : arabicCategoryName(record.name)))
+    ? (hasArabicText(record.name_ar, 3) ? cleanText(record.name_ar) :
+      (isBrand ? "منتجات " + String(record.name || humanize(slug)) : arabicCategoryName(record.name)))
     : String(record.name || humanize(slug));
+  const fallbackArabicDescription = "تضم هذه الصفحة المنتجات المدرجة ضمن " + displayName + " لدى الصفوة للتجارة في عُمان. تحقق من الطراز والمواصفات والسعر والتوفر قبل الطلب.";
   const description = arabic
-    ? String(record.description_ar || record.blurb_ar ||
-      ("تضم هذه الصفحة المنتجات المدرجة ضمن " + displayName + " لدى الصفوة للتجارة في عُمان. تحقق من الطراز والمواصفات والسعر والتوفر قبل الطلب."))
+    ? (hasArabicText(record.description_ar || record.blurb_ar, 20) ? cleanText(record.description_ar || record.blurb_ar) : fallbackArabicDescription)
     : String(record.description || record.blurb ||
       ("Explore " + displayName + " products listed by Al Safwa Trading in Nizwa, Oman. Contact the shop to confirm models, specifications, price and availability."));
   const summary = arabic
-    ? String(record.quick_summary_ar || description)
+    ? (hasArabicText(record.quick_summary_ar, 12) ? cleanText(record.quick_summary_ar) : description)
     : String(record.quick_summary_en || description);
   const faq = productFaqs(record, arabic);
   const entries = productRecords.filter((product) => isBrand
@@ -914,13 +917,25 @@ for (const [route, details] of Array.from(pages.entries())) {
   } else if (route.startsWith("/brands/")) {
     const brandSlug = route.slice("/brands/".length).toLowerCase();
     const brandRecord = brandBySlug.get(brandSlug);
-    title = brandRecord?.meta_title_ar || ("منتجات " + (brandRecord?.name_ar || brandRecord?.name || humanize(brandSlug)) + " | الصفوة للتجارة");
-    description = brandRecord?.meta_description_ar || brandRecord?.description_ar || "تصفح المنتجات المدرجة لهذه العلامة التجارية لدى الصفوة للتجارة في سلطنة عُمان.";
+    title = hasArabicText(brandRecord?.meta_title_ar, 3)
+      ? brandRecord.meta_title_ar
+      : ("منتجات " + (hasArabicText(brandRecord?.name_ar, 3) ? brandRecord.name_ar : (brandRecord?.name || humanize(brandSlug))) + " | الصفوة للتجارة");
+    description = hasArabicText(brandRecord?.meta_description_ar, 12)
+      ? brandRecord.meta_description_ar
+      : hasArabicText(brandRecord?.description_ar, 20)
+        ? brandRecord.description_ar
+        : "تصفح المنتجات المدرجة لهذه العلامة التجارية لدى الصفوة للتجارة في نزوى، سلطنة عُمان.";
   } else if (route.startsWith("/categories/")) {
     const categorySlug = route.slice("/categories/".length).toLowerCase();
     const categoryRecord = categoryBySlug.get(categorySlug);
-    title = categoryRecord?.seo_title_ar || ((categoryRecord?.name_ar || "فئة المنتجات") + " | الصفوة للتجارة");
-    description = categoryRecord?.seo_description_ar || categoryRecord?.description_ar || categoryRecord?.blurb_ar || "تصفح المنتجات المدرجة في هذه الفئة لدى الصفوة للتجارة في سلطنة عُمان.";
+    title = hasArabicText(categoryRecord?.seo_title_ar, 3)
+      ? categoryRecord.seo_title_ar
+      : ((hasArabicText(categoryRecord?.name_ar, 3) ? categoryRecord.name_ar : arabicCategoryName(categoryRecord?.name)) + " | الصفوة للتجارة");
+    description = hasArabicText(categoryRecord?.seo_description_ar, 12)
+      ? categoryRecord.seo_description_ar
+      : hasArabicText(categoryRecord?.description_ar || categoryRecord?.blurb_ar, 20)
+        ? (categoryRecord.description_ar || categoryRecord.blurb_ar)
+        : "تصفح المنتجات المدرجة في هذه الفئة لدى الصفوة للتجارة في سلطنة عُمان.";
   } else if (route.startsWith("/services/")) {
     const serviceSlug = route.split("/").pop();
     title = (serviceArabicTitles[serviceSlug] || "خدمات المعدات") + " | الصفوة للتجارة";
@@ -974,10 +989,17 @@ for (const [route, details] of pages) {
   const localizedCategoryMatch = route.match(/^\/ar\/categories\/([A-Za-z0-9-]+)$/);
   const localizedBrand = localizedBrandMatch ? brandBySlug.get(localizedBrandMatch[1].toLowerCase()) : null;
   const localizedCategory = localizedCategoryMatch ? categoryBySlug.get(localizedCategoryMatch[1].toLowerCase()) : null;
-  const title = localizedRecord?.meta_title_ar || localizedBrand?.meta_title_ar ||
-    localizedCategory?.seo_title_ar || details[0];
-  const description = localizedRecord?.meta_description_ar || localizedBrand?.meta_description_ar ||
-    localizedCategory?.seo_description_ar || details[1];
+  const fullyTranslatedProduct = localizedRecord && hasArabicProductTranslation(localizedRecord);
+  const fullyTranslatedBrand = localizedBrand && hasArabicCollectionTranslation(localizedBrand, true);
+  const fullyTranslatedCategory = localizedCategory && hasArabicCollectionTranslation(localizedCategory, false);
+  const title = fullyTranslatedProduct ? localizedRecord.meta_title_ar
+    : fullyTranslatedBrand ? localizedBrand.meta_title_ar
+      : fullyTranslatedCategory ? localizedCategory.seo_title_ar
+        : details[0];
+  const description = fullyTranslatedProduct ? localizedRecord.meta_description_ar
+    : fullyTranslatedBrand ? localizedBrand.meta_description_ar
+      : fullyTranslatedCategory ? localizedCategory.seo_description_ar
+        : details[1];
   let structuredData = details[2];
   const output = path.join(dist, route.slice(1), "index.html");
   await mkdir(path.dirname(output), { recursive: true });
