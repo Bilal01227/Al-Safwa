@@ -28,7 +28,7 @@ export default function TrustProof({ items, brands, categories }: TrustProofProp
         <div className="grid gap-3 sm:grid-cols-2">
           {hasGoogleProof && (
             <a
-              href={verifiedBusiness.googleReviewLink || verifiedBusiness.googleMapsUrl || "#"}
+              href={verifiedBusiness.googleMapsUrl || "#"}
               target="_blank"
               rel="noopener noreferrer"
               className="border border-white/15 p-4 transition-colors hover:border-safety"
