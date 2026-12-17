@@ -24,7 +24,9 @@
           canonical.rel = "canonical";
           document.head.appendChild(canonical);
         }
-        canonical.href = window.location.origin + window.location.pathname + window.location.search;
+        const pathname = window.location.pathname;
+        const canonicalPath = pathname === "/" ? "/" : pathname.replace(/\\/+$/, "") + "/";
+        canonical.href = window.location.origin + canonicalPath;
       })();
     </script>
     <meta name="theme-color" content="#10141a" />
