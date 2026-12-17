@@ -173,8 +173,8 @@ function hasArabicCollectionTranslation(record, isBrand) {
   return Boolean(
     hasArabicText(record.name_ar, 3) &&
     hasArabicText(description, 20) &&
-    hasArabicText(title, 3) &&
-    hasArabicText(metaDescription, 12) &&
+    hasArabicText(title, 5) &&
+    hasArabicText(metaDescription, 20) &&
     hasArabicText(record.quick_summary_ar, 12) &&
     Array.isArray(record.faq_ar) && record.faq_ar.length >= 3 &&
     record.faq_ar.every((item) => hasArabicText(item?.question, 3) && hasArabicText(item?.answer, 12))
