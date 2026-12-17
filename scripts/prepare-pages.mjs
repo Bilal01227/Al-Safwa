@@ -175,7 +175,7 @@ function hasArabicCollectionTranslation(record, isBrand) {
     hasArabicText(description, 20) &&
     hasArabicText(title, 5) &&
     hasArabicText(metaDescription, 20) &&
-    hasArabicText(record.quick_summary_ar, 12) &&
+    hasArabicText(record.quick_summary_ar, 20) &&
     Array.isArray(record.faq_ar) && record.faq_ar.length >= 3 &&
     record.faq_ar.every((item) => hasArabicText(item?.question, 3) && hasArabicText(item?.answer, 12))
   );
@@ -659,7 +659,7 @@ function renderStaticCollectionContent(route) {
     },
   ];
   if (faq.schema) jsonLd.push(faq.schema);
-  return { body, jsonLd, displayName, summary, indexable: translated && (!arabic || (hasArabicText(displayName, 3) && hasArabicText(summary, 12))) };
+  return { body, jsonLd, displayName, summary, indexable: translated && (!arabic || (hasArabicText(displayName, 5) && hasArabicText(summary, 20))) };
 }
 
 function renderStaticAboutContent(route, pageTitle, pageDescription) {
