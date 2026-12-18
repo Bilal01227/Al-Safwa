@@ -245,7 +245,7 @@ export default function ArabicPages() {
   },[section,slug,isProductDetail,isBrandDetail,isCategoryDetail,location.pathname]);
 
   const pageMeta = useMemo(()=>{
-    const title = section==="products" ? (isProductDetail
+    const title = section==="about" ? "من نحن" : section==="products" ? (isProductDetail
       ? (product ? arabicProductName(product) + (product.modelNumber && product.modelNumber!=="—" ? " | رقم الطراز " + product.modelNumber : "") + " | تفاصيل المنتج" : "تفاصيل المنتج")
       : "كتالوج المنتجات")
       : section==="brands" ? (isBrandDetail ? brand?.nameAr || brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
@@ -253,7 +253,7 @@ export default function ArabicPages() {
       : section==="rental" ? "تأجير المعدات والآليات"
       : section==="services" ? (isServiceDetail ? serviceNames[slug] || service?.name || "الخدمات" : "خدمات المعدات")
       : isRepair ? "طلب إصلاح أو صيانة" : isQuote ? (isRental ? "طلب عرض سعر للتأجير" : "طلب عرض سعر") : section === "contact" ? "تواصل مع الصفوة للتجارة في نزوى" : "تواصل معنا";
-    const description = isProductDetail && product
+    const description = section === "about" ? "الصفوة للتجارة مورّد للأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ويقع مقر عملها في نزوى. يشمل الكتالوج أدوات ومعدات صناعية وقطع غيار، كما تتوفر قنوات للاستفسار عن التأجير والإصلاح والصيانة. يتم تأكيد المواصفات والسعر والتوفر لكل طلب." : isProductDetail && product
       ? arabicProductDescription(product).slice(0, 300)
       : isCategoryDetail
         ? (activeCategory?.seoDescriptionAr || activeCategory?.descriptionAr || activeCategory?.blurbAr || ("تصفح " + (categoryNames[slug] || "المنتجات الصناعية") + " المدرجة لدى الصفوة للتجارة في عُمان. راجع بيانات الطراز والمواصفات، وتواصل معنا لتأكيد السعر والتوفر."))
@@ -512,6 +512,96 @@ export default function ArabicPages() {
       {error&&<p className="text-sm text-red-600 md:col-span-2">{error}</p>}
       <button disabled={sending} className="bg-safety px-6 py-3 font-semibold text-white disabled:opacity-50 md:col-span-2">{sending?"جارٍ الإرسال...":"إرسال الطلب"}</button>
     </form>}
+  </Page>;
+
+  if(section==="about") return <Page title="من نحن" lead="الصفوة للتجارة مورّد للأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ويقع مقر عملها في نزوى، محافظة الداخلية.">
+    <div className="space-y-10">
+      <section className="grid gap-6 md:grid-cols-2">
+        <div className="card-hard p-6 md:p-8">
+          <p className="font-mono text-xs uppercase tracking-wider text-safety">نبذة عن الشركة</p>
+          <h2 className="mt-3 font-display text-3xl font-bold">توريد صناعي مبني على متطلبات العمل</h2>
+          <p className="mt-4 leading-8 text-smoke">
+            تقدم الصفوة للتجارة قناة للاستفسار عن الأدوات الكهربائية واليدوية ومعدات السلامة والمحركات والمضخات والمولدات وقطع الغيار ومعدات المواقع. وتخدم صفحات الكتالوج غرض التعرف على المنتجات المدرجة وبدء طلب عرض السعر.
+          </p>
+          <p className="mt-4 leading-8 text-smoke">
+            كما يتيح الموقع الاستفسار عن تأجير المعدات والإصلاح والصيانة الوقائية والخدمة الميدانية وقطع الغيار. يتم تحديد نطاق كل طلب بعد مراجعة نوع المعدة ورقم الطراز والمواصفات والموقع.
+          </p>
+        </div>
+        <div className="bg-coal p-6 text-white md:p-8">
+          <p className="font-mono text-xs uppercase tracking-wider text-caution">معلومات العمل</p>
+          <dl className="mt-5 space-y-4">
+            <div className="border-b border-white/15 pb-3"><dt className="text-xs text-mist">النشاط</dt><dd className="mt-1 font-semibold">الأدوات والمعدات والآلات الصناعية</dd></div>
+            <div className="border-b border-white/15 pb-3"><dt className="text-xs text-mist">المقر</dt><dd className="mt-1 font-semibold">نزوى، محافظة الداخلية، سلطنة عُمان</dd></div>
+            <div className="border-b border-white/15 pb-3"><dt className="text-xs text-mist">آلية التسعير</dt><dd className="mt-1 font-semibold">عرض سعر حسب المنتج والمواصفات والكمية</dd></div>
+            <div><dt className="text-xs text-mist">التوفر</dt><dd className="mt-1 font-semibold">يتم تأكيده عند الاستفسار</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-display text-3xl font-bold">مجالات التوريد</h2>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["الأدوات الكهربائية واليدوية","أدوات الحفر والقطع والجلخ والتثبيت وأعمال الورش والمواقع."],
+            ["المحركات والمضخات والمولدات","استفسارات المعدات المتعلقة بالطاقة ونقل المياه والتطبيقات الصناعية."],
+            ["معدات السلامة","معدات الوقاية الشخصية ومستلزمات السلامة المهنية المدرجة في الكتالوج."],
+            ["الآلات ومعدات المواقع","معدات صناعية ومعدات مواقع ومشاريع حسب الطلب."],
+            ["قطع الغيار والمواد الاستهلاكية","مطابقة القطع حسب العلامة التجارية والطراز ورقم القطعة."],
+            ["التوريد حسب الطلب","يمكن إرسال استفسار عن منتج غير ظاهر في الكتالوج لمراجعة إمكانية توفيره."],
+          ].map(([title,detail],index)=><article key={title} className="card-hard p-5">
+            <p className="font-mono text-xs text-safety">0{index+1}</p>
+            <h3 className="mt-3 font-display text-xl font-bold">{title}</h3>
+            <p className="mt-2 text-sm leading-7 text-smoke">{detail}</p>
+          </article>)}
+        </div>
+      </section>
+
+      <section className="bg-paper-2 p-6 md:p-8">
+        <h2 className="font-display text-3xl font-bold">طلبات الدعم والخدمات</h2>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {[
+            ["تأجير المعدات","أرسل نوع المعدة ومدة التأجير وموقع المشروع لتأكيد التفاصيل والسعر.","/ar/rental/"],
+            ["الإصلاح والصيانة","أرسل نوع المعدة والعلامة التجارية والطراز ووصف العطل أو متطلبات الصيانة.","/ar/services/"],
+            ["توريد قطع الغيار","أرسل رقم القطعة أو لوحة بيانات المعدة وصوراً واضحة للمساعدة في المطابقة.","/ar/services/spare-parts/"],
+            ["طلبات عروض الأسعار","أرسل الكمية والمواصفات والموقع المطلوب لتقييم الطلب وإعداد عرض السعر.","/ar/request-quote/"],
+          ].map(([title,detail,href])=><div key={title} className="border border-ink/10 bg-card p-5">
+            <h3 className="font-display text-xl font-bold">{title}</h3>
+            <p className="mt-2 text-sm leading-7 text-smoke">{detail}</p>
+            <Link className="mt-4 inline-block font-semibold text-safety" to={href}>التفاصيل ←</Link>
+          </div>)}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-display text-3xl font-bold">كيف تطلب عرض سعر؟</h2>
+        <div className="mt-5 grid gap-4 md:grid-cols-4">
+          {[
+            ["01","تحديد الاحتياج","نوع المعدة والاستخدام والكمية والموقع."],
+            ["02","تحديد المواصفات","العلامة التجارية ورقم الطراز أو القطعة والقدرة أو السعة المطلوبة."],
+            ["03","مراجعة العرض","تأكيد السعر والتكوين والتوفر ومدة التوريد أو شروط الخدمة."],
+            ["04","اعتماد الطلب","تتم المتابعة بعد الاتفاق على المنتج ونطاق العمل والشروط."],
+          ].map(([number,title,detail])=><article key={number} className="card-hard p-5">
+            <p className="font-mono text-sm text-safety">{number}</p>
+            <h3 className="mt-4 font-display text-xl font-bold">{title}</h3>
+            <p className="mt-2 text-sm leading-7 text-smoke">{detail}</p>
+          </article>)}
+        </div>
+        <p className="mt-5 border-r-2 border-safety bg-card px-4 py-3 text-sm leading-7 text-smoke">
+          تنبيه: ظهور المنتج في الكتالوج لا يعني بالضرورة توافره في المخزون. يتم تأكيد السعر والمواصفات والتوفر قبل إتمام الطلب. كما أن إدراج علامة تجارية لا يعني تلقائياً أن الصفوة موزع حصري أو وكيل معتمد لها.
+        </p>
+      </section>
+
+      <section className="bg-coal p-6 text-white md:p-8">
+        <h2 className="font-display text-3xl font-bold">تواصل مع الصفوة للتجارة</h2>
+        <p className="mt-3 max-w-3xl leading-8 text-mist">مقر العمل في نزوى، محافظة الداخلية، سلطنة عُمان. يمكن إرسال استفسارات المنتجات والتأجير والخدمات من مختلف مناطق السلطنة، ويتم تأكيد نطاق التغطية والخدمة حسب موقع الطلب.</p>
+        <p className="mt-4 font-semibold">الهاتف وواتساب: {business.phone}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link className="bg-safety px-5 py-3 font-semibold text-white" to="/ar/request-quote/">اطلب عرض سعر</Link>
+          <a className="border border-white/30 px-5 py-3 font-semibold text-white" href={waHref() } target="_blank" rel="noopener noreferrer">واتساب</a>
+          <Link className="border border-white/30 px-5 py-3 font-semibold text-white" to="/ar/contact/">معلومات التواصل</Link>
+        </div>
+      </section>
+    </div>
   </Page>;
 
   if(section==="contact") return <Page title="تواصل معنا" lead="يسعد فريق الصفوة للتجارة بمساعدتك في استفسارات المنتجات والتأجير والإصلاح والصيانة.">
