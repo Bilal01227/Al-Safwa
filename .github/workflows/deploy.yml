@@ -159,6 +159,7 @@ jobs:
             grep -Fq '<url>' dist/sitemap-products-ar.xml
           else
             ! grep -Fq 'sitemap-products-ar.xml' dist/sitemap.xml
+            test ! -e dist/sitemap-products-ar.xml
           fi
           test -f dist/llms.txt
           test -f dist/llms-full.txt
@@ -277,6 +278,7 @@ jobs:
             curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
               https://alsafwaoman.com/sitemap-products-ar.xml -o "$ar_sitemap_part"
             grep -q '<url>' "$ar_sitemap_part"
+            ! grep -Fq '<loc>https://alsafwaoman.com/ar/products/cat-diesel-generator-650/</loc>' "$ar_sitemap_part"
             rm -f "$ar_sitemap_part"
           fi
           rm -f "$sitemap"
@@ -293,13 +295,6 @@ jobs:
             https://alsafwaoman.com/sitemap-products-en.xml -o "$en_products"
           grep -Fq '<loc>https://alsafwaoman.com/products/cat-diesel-generator-650/</loc>' "$en_products"
           rm -f "$en_products"
-          if [ -f dist/sitemap-products-ar.xml ]; then
-            ar_products="$(mktemp)"
-            curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
-              https://alsafwaoman.com/sitemap-products-ar.xml -o "$ar_products"
-            ! grep -Fq '<loc>https://alsafwaoman.com/ar/products/cat-diesel-generator-650/</loc>' "$ar_products"
-            rm -f "$ar_products"
-          fi
           for discovery_file in llms.txt llms-full.txt; do
             discovery="$(mktemp)"
             curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
