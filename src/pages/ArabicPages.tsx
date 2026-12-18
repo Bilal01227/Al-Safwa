@@ -261,7 +261,37 @@ export default function ArabicPages() {
         ? "تواصل مع الصفوة للتجارة في نزوى، محافظة الداخلية، سلطنة عُمان عبر الهاتف أو واتساب لاستفسارات المنتجات والتأجير والإصلاح وطلب عروض الأسعار."
         : isBrandDetail && brand ? (brand.metaDescriptionAr || brand.descriptionAr || `منتجات ${brand.name} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.`) : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
     const path = location.pathname.replace(/\/$/,"") || "/ar";
-    const jsonLd = isProductDetail && product ? [
+    const jsonLd = section === "about" ? [
+      {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        "@id": "https://alsafwaoman.com/ar/about/#about",
+        name: "من نحن | الصفوة للتجارة",
+        description: "الصفوة للتجارة مورّد للأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ويقع مقر عملها في نزوى.",
+        url: "https://alsafwaoman.com/ar/about/",
+        inLanguage: "ar-OM",
+        mainEntity: {
+          "@type": "Organization",
+          name: business.name,
+          url: "https://alsafwaoman.com/",
+          telephone: business.phone,
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: business.addressLine1,
+            addressRegion: "Al Dakhiliyah Governorate",
+            addressCountry: "OM",
+          },
+        },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: "https://alsafwaoman.com/ar/" },
+          { "@type": "ListItem", position: 2, name: "من نحن", item: "https://alsafwaoman.com/ar/about/" },
+        ],
+      },
+    ] : isProductDetail && product ? [
       {
         "@context": "https://schema.org",
         "@type": "Product",
