@@ -5,6 +5,7 @@ const dist = path.resolve("dist");
 const site = "https://alsafwaoman.com";
 const pages = new Map([
   ["/", ["Power Tools & Industrial Equipment in Nizwa, Oman | Al Safwa Trading", "Power tools, industrial equipment, safety gear, motors and pumps in Nizwa, Oman. Al Safwa Trading provides equipment rental, repair and maintenance across Oman."]],
+  ["/about", ["About Al Safwa Trading — Industrial Supply in Oman", "Learn about Al Safwa Trading, an Oman-based supplier of industrial tools, equipment and machinery operating from Nizwa, Sinaya. Explore product, rental, repair and maintenance enquiries."]],
   ["/products", ["Power Tools & Industrial Equipment Catalogue in Nizwa, Oman — Al Safwa Trading", "Browse industrial power tools, safety equipment, motors, pumps and spare parts in Nizwa, Oman. Al Safwa Trading supplies contractors across the Sultanate."]],
   ["/brands", ["Industrial & Power Tool Brands in Oman — Al Safwa Trading", "Explore power tool and industrial equipment brands listed by Al Safwa Trading in Nizwa, Oman. Contact the shop to confirm model availability and request a quotation."]],
   ["/rental", ["Equipment Rental in Nizwa & Oman — Al Safwa Trading", "Ask about power tool, generator and site equipment rental from Al Safwa Trading in Nizwa, Oman, for projects across the Sultanate."]],
@@ -662,6 +663,7 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       ' — <span dir="auto">' + htmlEscape(brandName) + '</span></li>';
   }).join("");
   const quickLinks = [
+    '<a href="' + prefix + '/about/">' + (arabic ? "من نحن" : "About Al Safwa") + '</a>',
     '<a href="' + productsUrl + '">' + (arabic ? "تصفح المنتجات" : "Browse products") + '</a>',
     '<a href="' + brandsUrl + '">' + (arabic ? "العلامات التجارية" : "Brands") + '</a>',
     '<a href="' + servicesUrl + '">' + (arabic ? "الخدمات" : "Services") + '</a>',
@@ -682,6 +684,25 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       (arabic ? "تواصل معنا لوصف المعدة ونطاق العمل وموقع الخدمة." :
         "Contact us with the equipment details, scope of work and service location.") +
       '</p><p><a href="' + contactUrl + '">' + (arabic ? "اتصل بنا" : "Contact us") + '</a></p></section>';
+  } else if (section === "about") {
+    sections =
+      '<section><h2>' + (arabic ? "نبذة عن الشركة" : "Business overview") + '</h2><p>' +
+      (arabic
+        ? "الصفوة للتجارة مورّد للأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ويقع مقر عملها في نزوى، محافظة الداخلية. يشمل الكتالوج الأدوات الكهربائية واليدوية ومعدات السلامة والمحركات والمضخات والمولدات وقطع الغيار ومعدات المواقع."
+        : "Al Safwa Trading is an Oman-based supplier of industrial tools, equipment and machinery operating from Nizwa, Al Dakhiliyah Governorate. Its public catalogue covers power tools, hand tools, safety equipment, motors, pumps, generators, spare parts and related site equipment.") +
+      '</p><p>' +
+      (arabic
+        ? "تتوفر قنوات للاستفسار عن توريد المنتجات وتأجير المعدات والإصلاح والصيانة وقطع الغيار. يتم تأكيد المواصفات والتكوين والسعر والتوفر ومدة التوريد لكل طلب؛ ولا يعني إدراج المنتج توافره الفوري."
+        : "The business provides enquiry routes for product supply, equipment rental, repair, maintenance and spare parts. Specifications, configuration, price, availability and lead time are confirmed per request; a catalogue listing is not a live-stock guarantee.") +
+      '</p></section>' +
+      '<section><h2>' + (arabic ? "طريقة طلب عرض السعر" : "How to request a quotation") + '</h2><p>' +
+      (arabic
+        ? "أرسل نوع المعدة واستخدامها والعلامة التجارية ورقم الطراز أو القطعة والكمية والموقع. تساعد بيانات لوحة الاسم أو الصور الواضحة على مطابقة المتطلبات قبل إصدار عرض السعر."
+        : "Share the equipment type and application, brand, model or part number, quantity and destination. Nameplate details or clear photographs help identify the requirement before a quotation is prepared.") +
+      '</p><p><a href="' + prefix + '/request-quote/">' + (arabic ? "طلب عرض سعر" : "Request a quotation") + '</a></p></section>' +
+      '<section><h2>' + (arabic ? "موقع العمل" : "Operating location") + '</h2><p>' +
+      htmlEscape("Nizwa, Sinaya, Al Dakhiliyah Governorate, Sultanate of Oman") +
+      '</p><p><a href="https://wa.me/96890167345">' + (arabic ? "التواصل عبر واتساب" : "Contact by WhatsApp") + '</a></p></section>';
   } else if (section === "home" || !section) {
     sections =
       '<section><h2>' + (arabic ? "الفئات الرئيسية" : "Main categories") + '</h2><ul>' + categoryLinks.slice(0, 14000) + '</ul></section>' +
@@ -715,7 +736,8 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
   }
 
   const isHome = route === "/" || route === "/ar" || route === "/ar/";
-  const parentLabel = section === "products" ? (arabic ? "المنتجات" : "Products")
+  const parentLabel = section === "about" ? (arabic ? "من نحن" : "About Al Safwa")
+    : section === "products" ? (arabic ? "المنتجات" : "Products")
     : section === "brands" ? (arabic ? "العلامات التجارية" : "Brands")
     : section === "services" ? (arabic ? "الخدمات" : "Services")
     : (arabic ? "الرئيسية" : "Home");
@@ -775,6 +797,7 @@ for (const slug of products) {
 
 const arabicStaticPages = new Map([
   ["/ar/products", ["كتالوج الأدوات والمعدات الصناعية في نزوى | الصفوة للتجارة", "تصفح الأدوات الكهربائية ومعدات السلامة والمحركات والمضخات وقطع الغيار في نزوى، سلطنة عُمان. تواصل معنا لطلب عرض سعر."]],
+  ["/ar/about", ["من نحن | الصفوة للتجارة في عُمان", "تعرّف على الصفوة للتجارة، مورّد الأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ومقره في نزوى. تعرّف على مجالات التوريد وطلبات التأجير والإصلاح والصيانة وآلية طلب عرض السعر."]],
   ["/ar/brands", ["العلامات التجارية للأدوات الصناعية في عُمان | الصفوة للتجارة", "تصفح العلامات التجارية للأدوات والمعدات الصناعية المدرجة لدى الصفوة للتجارة في نزوى، سلطنة عُمان."]],
   ["/ar/rental", ["تأجير المعدات في نزوى وعُمان | الصفوة للتجارة", "استفسر عن تأجير الأدوات والمولدات ومعدات المواقع من الصفوة للتجارة في نزوى، سلطنة عُمان، لمشاريعك في مختلف المحافظات."]],
   ["/ar/services", ["إصلاح المعدات والصيانة في نزوى | الصفوة للتجارة", "خدمات إصلاح المعدات والأدوات الكهربائية والصيانة الوقائية وقطع الغيار والدعم الميداني في نزوى، سلطنة عُمان."]],
@@ -1006,6 +1029,7 @@ const llmsOverview = [
   "- Location: Nizwa, Sinaya, RGVW+9WM, Al Dakhiliyah, Oman",
   "- Phone and WhatsApp: +968 9016 7345",
   "- Website: https://alsafwaoman.com/",
+  "- Company profile: https://alsafwaoman.com/about/",
   "- Enquiries: product quotations, equipment rental, repair, maintenance and spare-parts requests.",
   "",
   "## Main services",
