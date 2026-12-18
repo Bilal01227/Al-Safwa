@@ -39,6 +39,10 @@ jobs:
           node --check scripts/prepare-pages.mjs
           node --check scripts/prepare-error-pages.mjs
           node --check scripts/validate-seo-artifacts.mjs
+          test -s dist/about/index.html
+          test -s dist/ar/about/index.html
+          grep -Fq "About Al Safwa Trading" dist/about/index.html
+          grep -Fq "من نحن" dist/ar/about/index.html
           test -f dist/llms-full.txt
           test -f dist/sitemap-products-en.xml
           test -f dist/sitemap-products-ar.xml

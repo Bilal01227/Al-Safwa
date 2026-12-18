@@ -29,6 +29,7 @@ The public brand catalogue includes Bosch, Makita, DeWalt, Stanley, Dongcheng, I
 
 ## Main pages
 - [Home](https://alsafwaoman.com/): Business overview, product divisions, featured brands and products, rental and service information.
+- [About Al Safwa Trading](https://alsafwaoman.com/about/): Company profile, product supply scope, rental and technical-support enquiry routes, quotation approach and Nizwa operating location.
 - [Product catalogue](https://alsafwaoman.com/products/): Browse industrial tools, equipment, brands and product models.
 - [Brands](https://alsafwaoman.com/brands/): Public brand directory.
 - [Makita](https://alsafwaoman.com/brands/makita/): Makita product and quotation information.

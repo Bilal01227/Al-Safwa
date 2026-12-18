@@ -34,6 +34,7 @@ const navItems = [
   { to: "/", label: "Home" },
   { to: "/products/", label: "Products" },
   { to: "/brands/", label: "Brands" },
+  { to: "/about/", label: "About" },
   { to: "/rental/", label: "Rental" },
   { to: "/services/", label: "Services" },
   { to: "/repair/", label: "Repair" },
@@ -46,7 +47,7 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
   const location = useLocation();
   const navigate = useNavigate();
   const prefix = locale === "ar" ? "/ar" : "";
-  const arabicNav: Record<string, string> = { Home: "الرئيسية", Products: "المنتجات", Brands: "العلامات التجارية", Rental: "التأجير", Services: "الخدمات", Repair: "الإصلاح", Contact: "اتصل بنا" };
+  const arabicNav: Record<string, string> = { Home: "الرئيسية", Products: "المنتجات", Brands: "العلامات التجارية", About: "من نحن", Rental: "التأجير", Services: "الخدمات", Repair: "الإصلاح", Contact: "اتصل بنا" };
   const localizedNavItems = navItems.map((item) => ({ ...item, to: prefix + item.to, label: locale === "ar" ? arabicNav[item.label] : item.label }));
   const languageTarget = locale === "ar" ? (location.pathname.replace(/^\/ar(?=\/|$)/, "") || "/") : ("/ar" + (location.pathname === "/" ? "/" : location.pathname));
 
@@ -96,14 +97,14 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
             <LogoMark size={38} />
           </Link>
 
-          <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-4 xl:gap-5 lg:flex" aria-label="Primary">
             {localizedNavItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === "/"}
                 className={({ isActive }) =>
-                  `navlink font-display text-[16px] uppercase tracking-[0.07em] transition-colors ${
+                  `navlink font-display text-[15px] uppercase tracking-[0.05em] transition-colors ${
                     isActive ? "active text-safety" : "text-mist hover:text-paper"
                   }`
                 }
@@ -222,6 +223,11 @@ function Footer({ locale = "en" }: { locale?: "en" | "ar" }) {
             </CTAButton>
           </div>
 
+          <div className="mt-6 border-t border-white/10 pt-4">
+            <Link to={`${prefix}/about/`} className="font-mono text-[11px] uppercase tracking-[0.14em] text-caution transition-colors hover:text-paper">
+              {arabic ? "من نحن" : "About Al Safwa"} <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
 
         <FooterCol title={arabic ? "الأقسام" : "Divisions"}>

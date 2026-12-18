@@ -105,6 +105,10 @@ jobs:
           ! grep -Fq '"@type":"Offer"' "dist/$TEXMO_ROUTE/index.html"
           ! grep -Fq '"aggregateRating"' "dist/$TEXMO_ROUTE/index.html"
           ! grep -Fq '"review"' "dist/$TEXMO_ROUTE/index.html"
+          test -f dist/about/index.html
+          test -f dist/ar/about/index.html
+          grep -Fq "About Al Safwa Trading" dist/about/index.html
+          grep -Fq "من نحن" dist/ar/about/index.html
           test -f dist/brands/index.html
           test -f dist/rental/index.html
           test -f dist/services/index.html
@@ -178,6 +182,7 @@ jobs:
           for path in \
             / \
             /products/ \
+            /about/ \
             /brands/ \
             /rental/ \
             /services/ \
@@ -190,6 +195,7 @@ jobs:
             /ar/catalogue-qr/ \
             /ar/industrial-tools-nizwa/ \
             /ar/products/ \
+            /ar/about/ \
             /ar/brands/ \
             /ar/rental/ \
             /ar/services/ \
