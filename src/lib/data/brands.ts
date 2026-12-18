@@ -15,6 +15,8 @@ export const brands: Brand[] = [
   { slug: "american-safety", name: "American Safety", monogram: "AS", logoPath: "/images/americansafety_logo.jpg", divisions: ["Safety Equipment"], about: "Brand of personal protective equipment for industrial and construction environments." },
   { slug: "prakash", name: "Prakash", monogram: "PR", logoPath: "/images/prakashpump_logo.jpg", divisions: ["Safety Equipment"], about: "Manufacturer of safety footwear and protective workwear." },
   { slug: "texmo-motors", name: "Texmo Motors", monogram: "TX", logoPath: "/images/Texmo.png", divisions: ["Motors & Pumps"], about: "Indian manufacturer of electric motors and water pumps for industrial and agricultural use." },
+  { slug: "kirloskar", name: "Kirloskar", monogram: "KI", logoPath: "https://kirloskar.com/img/KIRLOSKAR%20SAFE%20SPACE%20LOGO-01.jpg", divisions: ["Industrial Equipment"], about: "Indian industrial engineering brand associated with pumps, engines, compressors and related equipment." },
+  { slug: "deutz", name: "DEUTZ", monogram: "DE", logoPath: "https://upload.wikimedia.org/wikipedia/commons/0/08/Deutz_Logo_2026.svg", divisions: ["Industrial Equipment"], about: "German manufacturer of drive systems and engines for industrial applications." },
   { slug: "multi-fit", name: "Multi-fit", monogram: "MF", logoPath: "/images/multifit.jpg", divisions: ["Spare Parts"], about: "Multi-fit consumables and replacement parts supplied by Al Safwa Trading." },
 ];
 
