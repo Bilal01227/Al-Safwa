@@ -1,4 +1,4 @@
-import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
+import { readdir, readFile, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const dist = path.resolve("dist");
@@ -1008,14 +1008,26 @@ async function writeUrlset(filename, routes) {
 }
 const urls = indexableRoutes.map(sitemapUrl);
 if (urls.length > 50000) throw new Error("Sitemap exceeds the 50,000 URL limit.");
-await Promise.all([
+
+const sitemapIndexFiles = ["sitemap-products-en.xml", "sitemap-pages.xml"];
+const sitemapWrites = [
   writeUrlset("sitemap-products-en.xml", productEnRoutes),
-  writeUrlset("sitemap-products-ar.xml", productArRoutes),
   writeUrlset("sitemap-pages.xml", pageRoutes),
-]);
+];
+
+// Do not publish or advertise an empty sitemap. Arabic product URLs are added
+// only after their complete translation and indexability requirements pass.
+if (productArRoutes.length > 0) {
+  sitemapIndexFiles.splice(1, 0, "sitemap-products-ar.xml");
+  sitemapWrites.push(writeUrlset("sitemap-products-ar.xml", productArRoutes));
+} else {
+  await rm(path.join(dist, "sitemap-products-ar.xml"), { force: true });
+}
+await Promise.all(sitemapWrites);
+
 const sitemapIndex = '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  ["sitemap-products-en.xml", "sitemap-products-ar.xml", "sitemap-pages.xml"]
+  sitemapIndexFiles
     .map((file) => '  <sitemap><loc>' + site + "/" + file + '</loc></sitemap>')
     .join("\n") + "\n</sitemapindex>\n";
 await writeFile(path.join(dist, "sitemap.xml"), sitemapIndex, "utf8");
@@ -1048,7 +1060,7 @@ const llmsOverview = [
   "",
   "## Catalogue",
   "- English product pages: https://alsafwaoman.com/sitemap-products-en.xml",
-  "- Arabic product pages: https://alsafwaoman.com/sitemap-products-ar.xml",
+  ...(productArRoutes.length ? ["- Arabic product pages: https://alsafwaoman.com/sitemap-products-ar.xml"] : []),
   "- Other pages: https://alsafwaoman.com/sitemap-pages.xml",
   "- Full product directory: https://alsafwaoman.com/llms-full.txt",
   "",
@@ -1077,9 +1089,11 @@ const llmsFull = [
     return "- " + cleanText(record.name) + model + " — " + brand + " — https://alsafwaoman.com/products/" + record.slug + "/";
   }),
   "",
-  "## Arabic product pages",
-  ...productRecords.filter(hasArabicProductTranslation).map((record) => "- " + cleanText(record.name_ar) + " — https://alsafwaoman.com/ar/products/" + record.slug + "/"),
-  "",
+  ...(productArRoutes.length ? [
+    "## Arabic product pages",
+    ...productRecords.filter(hasArabicProductTranslation).map((record) => "- " + cleanText(record.name_ar) + " — https://alsafwaoman.com/ar/products/" + record.slug + "/"),
+    "",
+  ] : []),
 ].join("\n");
 await Promise.all([
   writeFile(path.join(dist, "llms.txt"), llmsOverview, "utf8"),

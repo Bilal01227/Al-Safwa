@@ -5,11 +5,11 @@ const dist = path.resolve("dist");
 const origin = "https://alsafwaoman.com";
 const rootDocument = await readFile(path.join(dist, "index.html"), "utf8");
 const sitemapIndex = await readFile(path.join(dist, "sitemap.xml"), "utf8");
-const expectedSitemaps = [
+const requiredSitemaps = [
   "sitemap-products-en.xml",
-  "sitemap-products-ar.xml",
   "sitemap-pages.xml",
 ];
+const allowedSitemaps = new Set([...requiredSitemaps, "sitemap-products-ar.xml"]);
 
 if (!/<sitemapindex\b/i.test(sitemapIndex)) {
   throw new Error("sitemap.xml must be a sitemap index.");
@@ -18,8 +18,11 @@ const sitemapFiles = Array.from(
   sitemapIndex.matchAll(/<loc>https:\/\/alsafwaoman\.com\/([^<]+)<\/loc>/g),
   (match) => match[1],
 );
-for (const filename of expectedSitemaps) {
+for (const filename of requiredSitemaps) {
   if (!sitemapFiles.includes(filename)) throw new Error("Sitemap index is missing " + filename);
+}
+for (const filename of sitemapFiles) {
+  if (!allowedSitemaps.has(filename)) throw new Error("Sitemap index contains an unexpected file: " + filename);
   await stat(path.join(dist, filename));
 }
 
@@ -59,10 +62,11 @@ if (robotsTxt.includes("Disallow: /*?*")) {
 
 const sitemapByFile = new Map();
 const allUrls = [];
-for (const filename of expectedSitemaps) {
+for (const filename of sitemapFiles) {
   const xml = await readFile(path.join(dist, filename), "utf8");
   if (!/<urlset\b/i.test(xml)) throw new Error(filename + " is not a URL set.");
   const urls = Array.from(xml.matchAll(/<loc>(https:\/\/alsafwaoman\.com[^<]*)<\/loc>/g), (match) => match[1]);
+  if (!urls.length) throw new Error("Sitemap index must not reference an empty URL set: " + filename);
   sitemapByFile.set(filename, urls);
   allUrls.push(...urls);
 }
@@ -148,7 +152,7 @@ for (const url of allUrls) {
 }
 
 const productEnUrls = sitemapByFile.get("sitemap-products-en.xml");
-const productArUrls = sitemapByFile.get("sitemap-products-ar.xml");
+const productArUrls = sitemapByFile.get("sitemap-products-ar.xml") || [];
 if (!productEnUrls.length) throw new Error("English product sitemap is empty.");
 const productArSet = new Set(productArUrls);
 const productSlugs = productEnUrls.map((url) => new URL(url).pathname.split("/").filter(Boolean).at(-1));
@@ -189,7 +193,7 @@ for (const slug of productSlugs) {
 
 const requiredIndexablePages = [
   "/", "/products/", "/brands/", "/rental/", "/services/", "/repair/",
-  "/request-quote/", "/contact/", "/catalogue-qr/", "/industrial-tools-nizwa/",
+  "/request-quote/", "/contact/", "/about/", "/catalogue-qr/", "/industrial-tools-nizwa/",
   "/brands/generac/", "/brands/ingco/", "/categories/generators/",
 ];
 const pagesSitemap = new Set(sitemapByFile.get("sitemap-pages.xml"));
