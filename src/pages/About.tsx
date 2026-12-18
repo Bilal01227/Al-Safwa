@@ -212,8 +212,8 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
-              <CTAButton to="/about/" variant="outlineDark">
-                Company profile <ArrowRight size={16} />
+              <CTAButton to="/brands/" variant="outlineDark">
+                Browse listed brands <ArrowRight size={16} />
               </CTAButton>
               <CTAButton to="/request-quote/" variant="dark">
                 Request a quotation <ArrowUpRight size={16} />
@@ -261,7 +261,7 @@ export default function AboutPage() {
             index="02"
             title="Supply areas"
             lead="Product categories available for enquiry through the Al Safwa Trading catalogue. Specific products, configurations and availability are confirmed individually."
-            right={<CTAButton to="/categories/" variant="outlineLight">View product divisions <ArrowRight size={16} /></CTAButton>}
+            right={<CTAButton to="/products/" variant="outlineLight">Browse catalogue <ArrowRight size={16} /></CTAButton>}
           />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {supplyAreas.map((area, index) => {
