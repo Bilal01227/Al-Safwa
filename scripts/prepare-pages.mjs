@@ -495,22 +495,23 @@ function renderStaticProductContent(record, route) {
   const categoryArabic = arabicCategoryName(categoryName);
   const categorySlug = cleanText(category?.slug);
   const categoryGuide = cleanText(category?.blurb || category?.description || "");
+  const categoryGuideArabic = cleanText(category?.blurb_ar || category?.description_ar || "");
   const sourceCompany = cleanText(record.source_company || "");
   const sourceUrl = cleanText(record.source_url || "");
   const hasPublicManufacturerReference = /^https?:\/\//i.test(sourceUrl);
   const manufacturerReferenceHtml = hasPublicManufacturerReference
     ? (arabic
-      ? '<section class="manufacturer-reference"><h2>مرجع الشركة المصنعة</h2><p>' +
+      ? '<section class="manufacturer-reference"><h2>مرجع الشركة المصنعة أو المصدر</h2><p>' +
         htmlEscape(sourceCompany || brandName) + ' — <a href="' + htmlEscape(sourceUrl) +
-        '" target="_blank" rel="noopener noreferrer">عرض بيانات المنتج المنشورة</a></p></section>'
-      : '<section class="manufacturer-reference"><h2>Manufacturer reference</h2><p>' +
+        '" target="_blank" rel="noopener noreferrer">فتح مرجع المصدر</a></p></section>'
+      : '<section class="manufacturer-reference"><h2>Manufacturer / source reference</h2><p>' +
         htmlEscape(sourceCompany || brandName) + ' — <a href="' + htmlEscape(sourceUrl) +
-        '" target="_blank" rel="noopener noreferrer">View manufacturer product information</a></p></section>')
+        '" target="_blank" rel="noopener noreferrer">Open source reference</a></p></section>')
     : "";
-  const categoryGuideHtml = categorySlug && categoryGuide
+  const categoryGuideHtml = categorySlug && (arabic ? categoryGuideArabic : categoryGuide)
     ? (arabic
       ? '<section class="category-selection-guide"><h2>دليل الفئة</h2><p>' +
-        htmlEscape(categoryGuide) + '</p><p><a href="/ar/categories/' +
+        htmlEscape(categoryGuideArabic) + '</p><p><a href="/ar/categories/' +
         encodeURIComponent(categorySlug) + '/">تصفح فئة ' + htmlEscape(categoryArabic) + '</a></p></section>'
       : '<section class="category-selection-guide"><h2>' + htmlEscape(categoryName) +
         ' selection guide</h2><p>' + htmlEscape(categoryGuide) +
@@ -533,6 +534,10 @@ function renderStaticProductContent(record, route) {
       /is listed in the al safwa trading catalogue/.test(text) ||
       /product specifications should be confirmed against the exact manufacturer model/.test(text) ||
       /contact us in oman for product details and a quotation/.test(text) ||
+      /contact us to confirm (?:the exact specification and availability|model specifications, availability and quotation)/.test(text) ||
+      /contact al safwa trading to request a quotation/.test(text) ||
+      /specifications, accessories and supply conditions may vary by variant and market/.test(text) ||
+      /no unconfirmed stock or price is promised/.test(text) ||
       /is listed by al safwa trading\. contact us/.test(text) ||
       /this[a-z0-9-]+catalogue listing is grouped under/.test(text) ||
       /products classified as .+ in the al safwa product catalogue/.test(text);
@@ -567,6 +572,7 @@ function renderStaticProductContent(record, route) {
   const renderedEnglishSummary =
     (cleanText(record.quick_summary_en) && !isGenericImportedDescription(record.quick_summary_en) ? cleanText(record.quick_summary_en) : "") ||
     nonGenericShortDescription ||
+    (nonGenericFullDescription ? nonGenericFullDescription.slice(0, 220).replace(/[\\s.,;:!?-]+$/, "") : "") ||
     generatedSummary;
   const localizedDescription = arabic
     ? cleanText(record.description_ar) || ("تعرض هذه الصفحة بيانات الكتالوج المتاحة لمنتج " + localizedName +
