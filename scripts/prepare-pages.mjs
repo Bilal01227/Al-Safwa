@@ -1236,8 +1236,8 @@ const llmsFull = [
     return "- " + cleanText(record.name) + model + " — " + brand +
       (category?.name ? " — " + category.name : "") +
       " — https://alsafwaoman.com/products/" + record.slug + "/" +
-      (description ? "\\n  Overview: " + description : "") +
-      (details ? "\\n  Recorded technical data: " + details : "") + source;
+      (description ? "\n  Overview: " + description : "") +
+      (details ? "\n  Recorded technical data: " + details : "") + source;
   }),
   "",
   ...(productArRoutes.length ? [
