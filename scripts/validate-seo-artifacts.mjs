@@ -217,6 +217,16 @@ async function auditProductDirectory(relativeDirectory, prefix) {
         !html.includes('"@type":"BreadcrumbList"')) {
       throw new Error("Product route is missing its static content or schema: " + url);
     }
+    for (const boilerplate of [
+      "Product listing for equipment supply in Oman",
+      "Product specifications should be confirmed against the exact manufacturer model",
+      "Contact us in Oman for product details and a quotation",
+      "This listing uses the model identification",
+    ]) {
+      if (html.includes(boilerplate)) {
+        throw new Error("Imported catalogue boilerplate is still visible on a product page: " + url);
+      }
+    }
     const marker = html.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
     const noindex = isNoindex(html);
     if (!marker || marker[2] !== pathname || marker[1] !== (noindex ? "noindex" : "indexable")) {
@@ -232,6 +242,35 @@ async function auditProductDirectory(relativeDirectory, prefix) {
 }
 const englishProductDirectories = await auditProductDirectory("products", "");
 const arabicProductDirectories = await auditProductDirectory("ar/products", "/ar");
+
+// Audit every generated English category and brand route, not only a few fixtures.
+async function auditCollectionDirectory(relativeDirectory, routeType) {
+  const directory = path.join(dist, relativeDirectory);
+  const entries = await readdir(directory, { withFileTypes: true });
+  const slugs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  for (const slug of slugs) {
+    const pathname = "/" + routeType + "/" + slug + "/";
+    const url = origin + pathname;
+    const html = await readRoute(pathname);
+    const marker = html.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
+    if (!marker || marker[2] !== pathname || marker[1] !== (isNoindex(html) ? "noindex" : "indexable")) {
+      throw new Error("Collection route static indexability marker does not match its robots directive: " + url);
+    }
+    if (!html.includes('id="static-route-content"') ||
+        !html.includes('"@type":"CollectionPage"') ||
+        !html.includes('"@type":"BreadcrumbList"')) {
+      throw new Error("Collection page is missing its static HTML or structured data: " + url);
+    }
+    if (isNoindex(html)) {
+      if (routeInSitemap(url)) throw new Error("Noindex collection must not appear in a sitemap: " + url);
+    } else if (!isIndexFollow(html) || !routeInSitemap(url)) {
+      throw new Error("Active collection must be indexable and listed in sitemap: " + url);
+    }
+  }
+  return slugs;
+}
+const englishCategoryDirectories = await auditCollectionDirectory("categories", "categories");
+const englishBrandDirectories = await auditCollectionDirectory("brands", "brands");
 
 // Regression fixtures: enriched product pages remain indexable, including
 // catalogue records that previously received generic imported descriptions.
