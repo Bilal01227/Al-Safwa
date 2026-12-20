@@ -222,6 +222,7 @@ jobs:
             /brands/generac/ \
             /brands/ingco/ \
             /categories/generators/ \
+            /categories/screwdrivers/ \
             /ar/categories/generators/ \
             /products/ideal-is0632-spanner-set/ \
             /products/imperial-imp-ear-corded-earplugs/ \
@@ -247,7 +248,7 @@ jobs:
             grep -qi '<title>' "$output"
             grep -Fq "rel=\"canonical\" href=\"https://alsafwaoman.com$path" "$output"
             case "$path" in
-              /ar/products/?*|/ar/brands/?*|/ar/categories/?*)
+              /ar/products/?*|/ar/brands/?*|/ar/categories/?*|/products/cat-diesel-generator-650/|/products/ideal-is0632-spanner-set/|/products/imperial-imp-ear-corded-earplugs/|/categories/screwdrivers/)
                 grep -Fq 'name="robots" content="noindex, follow"' "$output"
                 ;;
               /products/*|/brands/*|/categories/*)
