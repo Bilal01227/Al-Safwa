@@ -1092,7 +1092,11 @@ for (const [route, details] of pages) {
     const safeJson = JSON.stringify(structuredData).replaceAll("</", "<\\/");
     html = html.replace("</head>", '<script id="route-jsonld" type="application/ld+json">' + safeJson + "</script></head>");
   }
-  html = html.replace("</head>", alternateLinks + "</head>");
+  const routePathForMetadata = route === "/" ? "/" : route + "/";
+  const indexabilityMarker = '<meta name="al-safwa-indexability" content="' +
+    (routeIndexable ? "indexable" : "noindex") +
+    '" data-route="' + routePathForMetadata + '" />';
+  html = html.replace("</head>", indexabilityMarker + alternateLinks + "</head>");
   html = normalizeInternalAnchorHrefs(html);
   await writeFile(output, html, "utf8");
 }
