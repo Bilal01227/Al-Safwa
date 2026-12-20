@@ -89,7 +89,19 @@ jobs:
           FG_WILSON_P18_ROUTE="products/fg-wilson-generator-p18-6"
           INGCO_ED550382_ROUTE="products/ingco-ed550382-electric-drill"
           INGCO_ID6808_ROUTE="products/ingco-id6808-impact-drill"
-          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE" "$PERKINS_2206_ROUTE" "$ANGLE_GRINDER_ROUTE" "$PERKINS_1206_ROUTE" "$BAUDOUIN_ROUTE" "$CAT_DE150_ROUTE" "$GS_12V32_ROUTE" "$GS_18V50_ROUTE" "$GS_9L26_ROUTE" "$GS_32_ROUTE" "$BOSCH_GBL_ROUTE" "$PERKINS_404D_ROUTE" "$GENERAC_SD1250_ROUTE" "$MITSUBISHI_MGS2000HV_ROUTE" "$CAT_650_ROUTE" "$FG_WILSON_P18_ROUTE" "$INGCO_ED550382_ROUTE" "$INGCO_ID6808_ROUTE"; do
+          CP3349_ROUTE="products/chicago-pneumatic-angle-grinders-cp3349-salavetcp3349-salavel"
+          DEWALT_D28715_ROUTE="products/dewalt-d28715-gb-2200w-355mm-high-performance-chopsaw"
+          STANLEY_SFMCS500B_ROUTE="products/stanley-sfmcs500b-xj"
+          STANLEY_SFMCS500D1K_ROUTE="products/stanley-sfmcs500d1k-gb"
+          MAKITA_UB005G_ROUTE="products/makita-ub005g-40v-xgt-cordless-blower-vacuum"
+          MAKITA_VC003GL_ROUTE="products/makita-80v-40v-40v-max-vc003gl"
+          MAKITA_VC004GL_ROUTE="products/makita-40v-max-vc004gl"
+          MAKITA_TW001G_ROUTE="products/makita-a-tw001g"
+          CUMMINS_B45_ROUTE="products/cummins-b45-marine-genset"
+          CUMMINS_C200D5_ROUTE="products/cummins-c200d5"
+          FG_WILSON_P75_ROUTE="products/fg-wilson-p7-5-1s"
+          FG_WILSON_P150_ROUTE="products/fg-wilson-p150-5"
+          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE" "$PERKINS_2206_ROUTE" "$ANGLE_GRINDER_ROUTE" "$PERKINS_1206_ROUTE" "$BAUDOUIN_ROUTE" "$CAT_DE150_ROUTE" "$GS_12V32_ROUTE" "$GS_18V50_ROUTE" "$GS_9L26_ROUTE" "$GS_32_ROUTE" "$BOSCH_GBL_ROUTE" "$PERKINS_404D_ROUTE" "$GENERAC_SD1250_ROUTE" "$MITSUBISHI_MGS2000HV_ROUTE" "$CAT_650_ROUTE" "$FG_WILSON_P18_ROUTE" "$INGCO_ED550382_ROUTE" "$INGCO_ID6808_ROUTE" "$CP3349_ROUTE" "$DEWALT_D28715_ROUTE" "$STANLEY_SFMCS500B_ROUTE" "$STANLEY_SFMCS500D1K_ROUTE" "$MAKITA_UB005G_ROUTE" "$MAKITA_VC003GL_ROUTE" "$MAKITA_VC004GL_ROUTE" "$MAKITA_TW001G_ROUTE" "$CUMMINS_B45_ROUTE" "$CUMMINS_C200D5_ROUTE" "$FG_WILSON_P75_ROUTE" "$FG_WILSON_P150_ROUTE"; do
             test -s "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-en.xml"
@@ -234,6 +246,13 @@ jobs:
             /brands/ingco/ \
             /categories/generators/ \
             /categories/screwdrivers/ \
+            /categories/ope/ \
+            /categories/sewage-pumps/ \
+            /categories/rotary-hammers/ \
+            /categories/sanders/ \
+            /categories/angle-grinders/ \
+            /categories/air-compressors/ \
+            /categories/safety-shoes/ \
             /ar/categories/generators/ \
             /products/ideal-is0632-spanner-set/ \
             /products/imperial-imp-ear-corded-earplugs/ \
@@ -330,6 +349,18 @@ jobs:
           grep -Fq 'Sitemap: https://alsafwaoman.com/sitemap.xml' "$robots"
           rm -f "$robots"
           for path in \
+            /products/chicago-pneumatic-angle-grinders-cp3349-salavetcp3349-salavel/ \
+            /products/dewalt-d28715-gb-2200w-355mm-high-performance-chopsaw/ \
+            /products/stanley-sfmcs500b-xj/ \
+            /products/stanley-sfmcs500d1k-gb/ \
+            /products/makita-ub005g-40v-xgt-cordless-blower-vacuum/ \
+            /products/makita-80v-40v-40v-max-vc003gl/ \
+            /products/makita-40v-max-vc004gl/ \
+            /products/makita-a-tw001g/ \
+            /products/cummins-b45-marine-genset/ \
+            /products/cummins-c200d5/ \
+            /products/fg-wilson-p7-5-1s/ \
+            /products/fg-wilson-p150-5/ \
             /products/makita-4100nh-marble-cutter/ \
             /products/texmo-motors-tspp-2-0-swimming-pool-pump-tspp-2-0/; do
             output="$(mktemp)"
