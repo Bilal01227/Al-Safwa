@@ -255,7 +255,7 @@ for (const slug of [
   if (!isIndexFollow(html) || !routeInSitemap(url)) {
     throw new Error("Active catalogue product must stay indexable and listed in sitemap: " + url);
   }
-  if (!html.includes("Manufacturer reference") && !html.includes("Category selection guide")) {
+  if (!html.includes("manufacturer-reference") && !html.includes("category-selection-guide")) {
     throw new Error("Product page is missing its manufacturer/category enrichment block: " + url);
   }
 }
