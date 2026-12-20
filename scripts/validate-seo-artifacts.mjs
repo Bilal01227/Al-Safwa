@@ -300,6 +300,22 @@ for (const slug of [
   "cummins-c200d5",
   "fg-wilson-p7-5-1s",
   "fg-wilson-p150-5",
+  "stanley-sdh600",
+  "stanley-sbh20s2k",
+  "dewalt-dwd024-b5-701w-13mm-percussion-drill",
+  "mitsubishi-generator-mgs2800b",
+  "mitsubishi-generator-mgs2700b",
+  "mitsubishi-generator-mgs2500b",
+  "mitsubishi-generator-mgs2000b",
+  "mitsubishi-generator-mgs1400b",
+  "mitsubishi-generator-mgs1200b",
+  "mitsubishi-generator-mgs0900b",
+  "mitsubishi-generator-mgs0700b",
+  "mitsubishi-generator-mgs0650b",
+  "mitsubishi-generator-mgs0600b",
+  "mitsubishi-generator-mgs0500b",
+  "mitsubishi-generator-mgs0450b",
+  "mitsubishi-generator-mgs0700r",
 ]) {
   const url = origin + "/products/" + slug + "/";
   const html = await readRoute("/products/" + slug + "/");
