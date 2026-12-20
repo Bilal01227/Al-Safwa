@@ -265,9 +265,14 @@ function collectionIndexable(record, isBrand) {
     ? product.brand_id === record.id
     : product.category_id === record.id || product.subcategory_id === record.id
   ).length;
-  return productCount >= 5 &&
-    description.length >= 55 &&
-    distinctContentWordCount(description) >= 6;
+  const hasUsefulCollectionCopy =
+    productCount >= 5 &&
+    description.length >= 45 &&
+    distinctContentWordCount(description) >= 5;
+  // Large, established brand/category catalogues remain useful landing pages
+  // because their crawlable product listings provide substantial unique content.
+  const hasSubstantialProductListing = productCount >= 30;
+  return hasUsefulCollectionCopy || hasSubstantialProductListing;
 }
 function isRouteIndexable(route) {
   const arabicProduct = route.match(/^\/ar\/products\/([A-Za-z0-9-]+)$/);
