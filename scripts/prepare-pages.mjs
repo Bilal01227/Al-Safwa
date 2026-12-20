@@ -424,6 +424,7 @@ const genericImportedDescriptionPatterns = [
   /no unconfirmed stock or price is promised/i,
   /this[a-z0-9-]+catalogue listing is grouped under/i,
   /products classified as .+ in the al safwa product catalogue/i,
+  /this listing uses the model identification/i,
   /listed by al safwa trading\. contact us/i,
 ];
 function isGenericImportedDescription(value) {
