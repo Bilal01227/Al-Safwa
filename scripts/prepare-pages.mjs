@@ -918,8 +918,8 @@ for (const record of productRecords) {
   const name = String(record.name || humanize(record.slug));
   const model = String(record.model_number || "").trim();
   const productTitle = model ? name + " (" + model + ")" : name;
-  const productSummary = String(record.short_description || record.full_description || name)
-    .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 185).replace(/[\s.,;:!?-]+$/, "");
+  const productSummary = productCatalogueSummary(record)
+    .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220).replace(/[\s.,;:!?-]+$/, "");
   const description = (productSummary + ". Listed by Al Safwa Trading in Nizwa, Oman. Contact us for a quotation; price and availability are confirmed per enquiry.").slice(0, 300);
   const route = "/products/" + record.slug;
   // Do not emit Product rich-result markup until this catalogue has a real,
