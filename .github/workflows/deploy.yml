@@ -248,7 +248,7 @@ jobs:
             grep -qi '<title>' "$output"
             grep -Fq "rel=\"canonical\" href=\"https://alsafwaoman.com$path" "$output"
             case "$path" in
-              /ar/products/?*|/ar/brands/?*|/ar/categories/?*|/products/cat-diesel-generator-650/|/products/ideal-is0632-spanner-set/|/products/imperial-imp-ear-corded-earplugs/|/categories/screwdrivers/)
+              /ar/products/?*|/ar/brands/?*|/ar/categories/?*|/brands/dongcheng/|/products/cat-diesel-generator-650/|/products/ideal-is0632-spanner-set/|/products/imperial-imp-ear-corded-earplugs/|/categories/screwdrivers/)
                 grep -Fq 'name="robots" content="noindex, follow"' "$output"
                 ;;
               /products/*|/brands/*|/categories/*)
@@ -294,7 +294,7 @@ jobs:
           en_products="$(mktemp)"
           curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
             https://alsafwaoman.com/sitemap-products-en.xml -o "$en_products"
-          grep -Fq '<loc>https://alsafwaoman.com/products/cat-diesel-generator-650/</loc>' "$en_products"
+          ! grep -Fq '<loc>https://alsafwaoman.com/products/cat-diesel-generator-650/</loc>' "$en_products"
           rm -f "$en_products"
           for discovery_file in llms.txt llms-full.txt; do
             discovery="$(mktemp)"
