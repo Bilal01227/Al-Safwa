@@ -100,6 +100,10 @@ for (const url of allUrls) {
   if (!/<title>[^<]+<\/title>/i.test(html)) throw new Error("Missing title: " + url);
   if (!/<meta\s+name="description"\s+content="[^"]+"/i.test(html)) throw new Error("Missing description: " + url);
   if (isNoindex(html) || !isIndexFollow(html)) throw new Error("Indexable sitemap URL must have index, follow: " + url);
+  const marker = html.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
+  if (!marker || marker[1] !== "indexable" || marker[2] !== parsed.pathname) {
+    throw new Error("Sitemap route is missing its matching static indexability marker: " + url);
+  }
   for (const anchor of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)"/gi)) {
     const target = new URL(anchor[1], origin);
     if (target.pathname !== "/" && !target.pathname.endsWith("/")) {
@@ -213,7 +217,12 @@ async function auditProductDirectory(relativeDirectory, prefix) {
         !html.includes('"@type":"BreadcrumbList"')) {
       throw new Error("Product route is missing its static content or schema: " + url);
     }
-    if (isNoindex(html)) {
+    const marker = html.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
+    const noindex = isNoindex(html);
+    if (!marker || marker[2] !== pathname || marker[1] !== (noindex ? "noindex" : "indexable")) {
+      throw new Error("Product route static indexability marker does not match its robots directive: " + url);
+    }
+    if (noindex) {
       if (routeInSitemap(url)) throw new Error("Noindex product must not appear in a sitemap: " + url);
     } else if (!isIndexFollow(html) || !routeInSitemap(url)) {
       throw new Error("Indexable product must be index, follow and listed in a sitemap: " + url);
@@ -229,6 +238,9 @@ const arabicProductDirectories = await auditProductDirectory("ar/products", "/ar
 for (const slug of [
   "fg-wilson-generator-p18-6",
   "generac-industrial-generator-sd1250",
+  "cat-diesel-generator-650",
+  "ideal-is0632-spanner-set",
+  "imperial-imp-ear-corded-earplugs",
   "mitsubishi-generator-mgs2000hv",
   "perkins-404d-22t",
   "18v50-gs-60hz",
@@ -256,8 +268,10 @@ for (const slug of [
 }
 const screwdriversUrl = origin + "/categories/screwdrivers/";
 const screwdriversHtml = await readRoute("/categories/screwdrivers/");
-if (!isNoindex(screwdriversHtml) || routeInSitemap(screwdriversUrl)) {
-  throw new Error("Thin Screwdrivers collection must stay out of the indexable sitemap.");
+const screwdriversMarker = screwdriversHtml.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
+if (!isNoindex(screwdriversHtml) || routeInSitemap(screwdriversUrl) ||
+    !screwdriversMarker || screwdriversMarker[1] !== "noindex" || screwdriversMarker[2] !== "/categories/screwdrivers/") {
+  throw new Error("Thin Screwdrivers collection must stay noindex and out of the indexable sitemap.");
 }
 for (const slug of ["generators", "power-tools"]) {
   const url = origin + "/categories/" + slug + "/";
