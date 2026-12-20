@@ -261,7 +261,7 @@ if (!isNoindex(screwdriversHtml) || routeInSitemap(screwdriversUrl)) {
 }
 for (const slug of ["generators", "power-tools"]) {
   const url = origin + "/categories/" + slug + "/";
-  if (!pagesSitemap.has(url)) {
+  if (!routeInSitemap(url)) {
     throw new Error("Substantial category landing page missing from the sitemap: " + url);
   }
 }
