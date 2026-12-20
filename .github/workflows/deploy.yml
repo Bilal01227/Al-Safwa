@@ -101,7 +101,23 @@ jobs:
           CUMMINS_C200D5_ROUTE="products/cummins-c200d5"
           FG_WILSON_P75_ROUTE="products/fg-wilson-p7-5-1s"
           FG_WILSON_P150_ROUTE="products/fg-wilson-p150-5"
-          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE" "$PERKINS_2206_ROUTE" "$ANGLE_GRINDER_ROUTE" "$PERKINS_1206_ROUTE" "$BAUDOUIN_ROUTE" "$CAT_DE150_ROUTE" "$GS_12V32_ROUTE" "$GS_18V50_ROUTE" "$GS_9L26_ROUTE" "$GS_32_ROUTE" "$BOSCH_GBL_ROUTE" "$PERKINS_404D_ROUTE" "$GENERAC_SD1250_ROUTE" "$MITSUBISHI_MGS2000HV_ROUTE" "$CAT_650_ROUTE" "$FG_WILSON_P18_ROUTE" "$INGCO_ED550382_ROUTE" "$INGCO_ID6808_ROUTE" "$CP3349_ROUTE" "$DEWALT_D28715_ROUTE" "$STANLEY_SFMCS500B_ROUTE" "$STANLEY_SFMCS500D1K_ROUTE" "$MAKITA_UB005G_ROUTE" "$MAKITA_VC003GL_ROUTE" "$MAKITA_VC004GL_ROUTE" "$MAKITA_TW001G_ROUTE" "$CUMMINS_B45_ROUTE" "$CUMMINS_C200D5_ROUTE" "$FG_WILSON_P75_ROUTE" "$FG_WILSON_P150_ROUTE"; do
+          STANLEY_SDH600_ROUTE="products/stanley-sdh600"
+          STANLEY_SBH20S2K_ROUTE="products/stanley-sbh20s2k"
+          DEWALT_DWD024B5_ROUTE="products/dewalt-dwd024-b5-701w-13mm-percussion-drill"
+          MGS2800B_ROUTE="products/mitsubishi-generator-mgs2800b"
+          MGS2700B_ROUTE="products/mitsubishi-generator-mgs2700b"
+          MGS2500B_ROUTE="products/mitsubishi-generator-mgs2500b"
+          MGS2000B_ROUTE="products/mitsubishi-generator-mgs2000b"
+          MGS1400B_ROUTE="products/mitsubishi-generator-mgs1400b"
+          MGS1200B_ROUTE="products/mitsubishi-generator-mgs1200b"
+          MGS0900B_ROUTE="products/mitsubishi-generator-mgs0900b"
+          MGS0700B_ROUTE="products/mitsubishi-generator-mgs0700b"
+          MGS0650B_ROUTE="products/mitsubishi-generator-mgs0650b"
+          MGS0600B_ROUTE="products/mitsubishi-generator-mgs0600b"
+          MGS0500B_ROUTE="products/mitsubishi-generator-mgs0500b"
+          MGS0450B_ROUTE="products/mitsubishi-generator-mgs0450b"
+          MGS0700R_ROUTE="products/mitsubishi-generator-mgs0700r"
+          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE" "$PERKINS_2206_ROUTE" "$ANGLE_GRINDER_ROUTE" "$PERKINS_1206_ROUTE" "$BAUDOUIN_ROUTE" "$CAT_DE150_ROUTE" "$GS_12V32_ROUTE" "$GS_18V50_ROUTE" "$GS_9L26_ROUTE" "$GS_32_ROUTE" "$BOSCH_GBL_ROUTE" "$PERKINS_404D_ROUTE" "$GENERAC_SD1250_ROUTE" "$MITSUBISHI_MGS2000HV_ROUTE" "$CAT_650_ROUTE" "$FG_WILSON_P18_ROUTE" "$INGCO_ED550382_ROUTE" "$INGCO_ID6808_ROUTE" "$CP3349_ROUTE" "$DEWALT_D28715_ROUTE" "$STANLEY_SFMCS500B_ROUTE" "$STANLEY_SFMCS500D1K_ROUTE" "$MAKITA_UB005G_ROUTE" "$MAKITA_VC003GL_ROUTE" "$MAKITA_VC004GL_ROUTE" "$MAKITA_TW001G_ROUTE" "$CUMMINS_B45_ROUTE" "$CUMMINS_C200D5_ROUTE" "$FG_WILSON_P75_ROUTE" "$FG_WILSON_P150_ROUTE" "$STANLEY_SDH600_ROUTE" "$STANLEY_SBH20S2K_ROUTE" "$DEWALT_DWD024B5_ROUTE" "$MGS2800B_ROUTE" "$MGS2700B_ROUTE" "$MGS2500B_ROUTE" "$MGS2000B_ROUTE" "$MGS1400B_ROUTE" "$MGS1200B_ROUTE" "$MGS0900B_ROUTE" "$MGS0700B_ROUTE" "$MGS0650B_ROUTE" "$MGS0600B_ROUTE" "$MGS0500B_ROUTE" "$MGS0450B_ROUTE" "$MGS0700R_ROUTE"; do
             test -s "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-en.xml"
@@ -361,6 +377,22 @@ jobs:
             /products/cummins-c200d5/ \
             /products/fg-wilson-p7-5-1s/ \
             /products/fg-wilson-p150-5/ \
+            /products/stanley-sdh600/ \
+            /products/stanley-sbh20s2k/ \
+            /products/dewalt-dwd024-b5-701w-13mm-percussion-drill/ \
+            /products/mitsubishi-generator-mgs2800b/ \
+            /products/mitsubishi-generator-mgs2700b/ \
+            /products/mitsubishi-generator-mgs2500b/ \
+            /products/mitsubishi-generator-mgs2000b/ \
+            /products/mitsubishi-generator-mgs1400b/ \
+            /products/mitsubishi-generator-mgs1200b/ \
+            /products/mitsubishi-generator-mgs0900b/ \
+            /products/mitsubishi-generator-mgs0700b/ \
+            /products/mitsubishi-generator-mgs0650b/ \
+            /products/mitsubishi-generator-mgs0600b/ \
+            /products/mitsubishi-generator-mgs0500b/ \
+            /products/mitsubishi-generator-mgs0450b/ \
+            /products/mitsubishi-generator-mgs0700r/ \
             /products/makita-4100nh-marble-cutter/ \
             /products/texmo-motors-tspp-2-0-swimming-pool-pump-tspp-2-0/; do
             output="$(mktemp)"
