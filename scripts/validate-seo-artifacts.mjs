@@ -339,7 +339,7 @@ for (const pathname of [
       !marker || marker[1] !== "indexable" || marker[2] !== pathname) {
     throw new Error("Active product category/brand must be indexable and in sitemap: " + url);
   }
-  if (!html.includes("Listed products") && !html.includes("Listed products")) {
+  if (!html.includes("Listed products")) {
     throw new Error("Collection page is missing its product listing section: " + url);
   }
 }
