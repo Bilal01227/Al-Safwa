@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, readdir } from "node:fs/promises";
 import path from "node:path";
 
 const dist = path.resolve("dist");
@@ -132,8 +132,11 @@ for (const url of allUrls) {
     if (html.includes("Real product photo not assigned yet") || html.includes("Image unavailable")) {
       throw new Error("Image placeholder text leaked into HTML: " + url);
     }
-    if (!isArabicProduct && (!html.includes('"@type":"FAQPage"') || !html.includes('class="product-faq"'))) {
-      throw new Error("Visible English product FAQ or FAQPage schema missing: " + url);
+    if (html.includes('"@type":"FAQPage"') !== html.includes('class="product-faq"')) {
+      throw new Error("Product FAQ markup and FAQPage schema do not match: " + url);
+    }
+    if (html.includes("How can I confirm this model is suitable for my requirement?")) {
+      throw new Error("Repeated generic fallback FAQ must not be copied across product pages: " + url);
     }
   }
 
@@ -144,9 +147,8 @@ for (const url of allUrls) {
         !html.includes('"@type":"BreadcrumbList"')) {
       throw new Error("Brand/category static body or schema is missing: " + url);
     }
-    if (!parsed.pathname.startsWith("/ar/") &&
-        (!html.includes('"@type":"FAQPage"') || !html.includes("Frequently Asked Questions"))) {
-      throw new Error("English brand/category FAQ missing: " + url);
+    if (html.includes('"@type":"FAQPage"') !== html.includes('class="product-faq"')) {
+      throw new Error("Collection FAQ markup and FAQPage schema do not match: " + url);
     }
   }
 }
@@ -189,6 +191,83 @@ for (const slug of productSlugs) {
       throw new Error("Translated Arabic product heading is missing or not distinct: " + slug);
     }
   }
+}
+
+// Audit every generated product route, including deliberately noindexed
+// catalogue records. Each product must have a self-canonical, and sitemap
+// membership must agree with the rendered robots directive.
+async function auditProductDirectory(relativeDirectory, prefix) {
+  const directory = path.join(dist, relativeDirectory);
+  const entries = await readdir(directory, { withFileTypes: true });
+  const slugs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  for (const slug of slugs) {
+    const pathname = prefix + "/products/" + slug + "/";
+    const url = origin + pathname;
+    const html = await readRoute(pathname);
+    const canonicals = canonicalOf(html);
+    if (canonicals.length !== 1 || canonicals[0] !== url) {
+      throw new Error("Product route must keep exactly one self-canonical: " + url);
+    }
+    if (!html.includes('id="static-product-content"') ||
+        !html.includes('"@type":"Product"') ||
+        !html.includes('"@type":"BreadcrumbList"')) {
+      throw new Error("Product route is missing its static content or schema: " + url);
+    }
+    if (isNoindex(html)) {
+      if (routeInSitemap(url)) throw new Error("Noindex product must not appear in a sitemap: " + url);
+    } else if (!isIndexFollow(html) || !routeInSitemap(url)) {
+      throw new Error("Indexable product must be index, follow and listed in a sitemap: " + url);
+    }
+  }
+  return slugs;
+}
+const englishProductDirectories = await auditProductDirectory("products", "");
+const arabicProductDirectories = await auditProductDirectory("ar/products", "/ar");
+
+// Stable quality-boundary fixtures: weak catalogue boilerplate is excluded;
+// products with distinct manufacturer details/specifications remain eligible.
+for (const slug of [
+  "fg-wilson-generator-p18-6",
+  "generac-industrial-generator-sd1250",
+  "mitsubishi-generator-mgs2000hv",
+  "perkins-404d-22t",
+  "18v50-gs-60hz",
+  "32-gs-60hz",
+  "9l26-gs-60hz",
+  "bosch-gbl-800-e",
+]) {
+  const url = origin + "/products/" + slug + "/";
+  const html = await readRoute("/products/" + slug + "/");
+  if (!isNoindex(html) || routeInSitemap(url)) {
+    throw new Error("Known low-substance product should remain noindex until enriched: " + url);
+  }
+}
+for (const slug of [
+  "12v32-gs-60hz",
+  "ingco-gpt361-1",
+  "ingco-dbh1211804",
+  "id-cdc250-electric-core-drill-machine-g-240v-26551",
+]) {
+  const url = origin + "/products/" + slug + "/";
+  const html = await readRoute("/products/" + slug + "/");
+  if (!isIndexFollow(html) || !routeInSitemap(url)) {
+    throw new Error("Substantive product must remain indexable and in the sitemap: " + url);
+  }
+}
+const screwdriversUrl = origin + "/categories/screwdrivers/";
+const screwdriversHtml = await readRoute("/categories/screwdrivers/");
+if (!isNoindex(screwdriversHtml) || routeInSitemap(screwdriversUrl)) {
+  throw new Error("Thin Screwdrivers collection must stay out of the indexable sitemap.");
+}
+for (const slug of ["generators", "power-tools"]) {
+  const url = origin + "/categories/" + slug + "/";
+  if (!pagesSitemap.has(url)) {
+    throw new Error("Substantial category landing page missing from the sitemap: " + url);
+  }
+}
+if (englishProductDirectories.length < productEnUrls.length ||
+    arabicProductDirectories.length < 1) {
+  throw new Error("Generated product route inventory is inconsistent with sitemap outputs.");
 }
 
 const requiredIndexablePages = [
