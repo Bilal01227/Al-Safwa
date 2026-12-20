@@ -288,6 +288,18 @@ for (const slug of [
   "bosch-gbl-800-e",
   "ingco-ed550382-electric-drill",
   "ingco-id6808-impact-drill",
+  "chicago-pneumatic-angle-grinders-cp3349-salavetcp3349-salavel",
+  "dewalt-d28715-gb-2200w-355mm-high-performance-chopsaw",
+  "stanley-sfmcs500b-xj",
+  "stanley-sfmcs500d1k-gb",
+  "makita-ub005g-40v-xgt-cordless-blower-vacuum",
+  "makita-80v-40v-40v-max-vc003gl",
+  "makita-40v-max-vc004gl",
+  "makita-a-tw001g",
+  "cummins-b45-marine-genset",
+  "cummins-c200d5",
+  "fg-wilson-p7-5-1s",
+  "fg-wilson-p150-5",
 ]) {
   const url = origin + "/products/" + slug + "/";
   const html = await readRoute("/products/" + slug + "/");
