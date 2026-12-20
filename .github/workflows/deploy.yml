@@ -78,7 +78,18 @@ jobs:
           BAUDOUIN_ROUTE="products/baudouin-4w105es"
           CAT_DE150_ROUTE="products/cat-diesel-generator-de150e0"
           GS_12V32_ROUTE="products/12v32-gs-60hz"
-          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE" "$PERKINS_2206_ROUTE" "$ANGLE_GRINDER_ROUTE" "$PERKINS_1206_ROUTE" "$BAUDOUIN_ROUTE" "$CAT_DE150_ROUTE" "$GS_12V32_ROUTE"; do
+          GS_18V50_ROUTE="products/18v50-gs-60hz"
+          GS_9L26_ROUTE="products/9l26-gs-60hz"
+          GS_32_ROUTE="products/32-gs-60hz"
+          BOSCH_GBL_ROUTE="products/bosch-gbl-800-e"
+          PERKINS_404D_ROUTE="products/perkins-404d-22t"
+          GENERAC_SD1250_ROUTE="products/generac-industrial-generator-sd1250"
+          MITSUBISHI_MGS2000HV_ROUTE="products/mitsubishi-generator-mgs2000hv"
+          CAT_650_ROUTE="products/cat-diesel-generator-650"
+          FG_WILSON_P18_ROUTE="products/fg-wilson-generator-p18-6"
+          INGCO_ED550382_ROUTE="products/ingco-ed550382-electric-drill"
+          INGCO_ID6808_ROUTE="products/ingco-id6808-impact-drill"
+          for PRODUCT_ROUTE in "$TEXMO_ROUTE" "$MAKITA_ROUTE" "$DEWALT_ROUTE" "$PERKINS_2206_ROUTE" "$ANGLE_GRINDER_ROUTE" "$PERKINS_1206_ROUTE" "$BAUDOUIN_ROUTE" "$CAT_DE150_ROUTE" "$GS_12V32_ROUTE" "$GS_18V50_ROUTE" "$GS_9L26_ROUTE" "$GS_32_ROUTE" "$BOSCH_GBL_ROUTE" "$PERKINS_404D_ROUTE" "$GENERAC_SD1250_ROUTE" "$MITSUBISHI_MGS2000HV_ROUTE" "$CAT_650_ROUTE" "$FG_WILSON_P18_ROUTE" "$INGCO_ED550382_ROUTE" "$INGCO_ID6808_ROUTE"; do
             test -s "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-en.xml"
@@ -248,7 +259,7 @@ jobs:
             grep -qi '<title>' "$output"
             grep -Fq "rel=\"canonical\" href=\"https://alsafwaoman.com$path" "$output"
             case "$path" in
-              /ar/products/?*|/ar/brands/?*|/ar/categories/?*|/brands/dongcheng/|/products/cat-diesel-generator-650/|/products/ideal-is0632-spanner-set/|/products/imperial-imp-ear-corded-earplugs/|/categories/screwdrivers/)
+              /ar/products/?*|/ar/brands/?*|/ar/categories/?*)
                 grep -Fq 'name="robots" content="noindex, follow"' "$output"
                 ;;
               /products/*|/brands/*|/categories/*)
@@ -294,7 +305,7 @@ jobs:
           en_products="$(mktemp)"
           curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
             https://alsafwaoman.com/sitemap-products-en.xml -o "$en_products"
-          ! grep -Fq '<loc>https://alsafwaoman.com/products/cat-diesel-generator-650/</loc>' "$en_products"
+          grep -Fq '<loc>https://alsafwaoman.com/products/cat-diesel-generator-650/</loc>' "$en_products"
           rm -f "$en_products"
           for discovery_file in llms.txt llms-full.txt; do
             discovery="$(mktemp)"
