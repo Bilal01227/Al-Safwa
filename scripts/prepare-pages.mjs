@@ -171,14 +171,137 @@ function hasArabicCollectionTranslation(record, isBrand) {
     Array.isArray(record.faq_ar) && record.faq_ar.length >= 3
   );
 }
+const genericCatalogueCopyPatterns = [
+  /product listing for equipment supply in oman\.?/gi,
+  /is listed in the al safwa trading catalogue[^.]*\.?/gi,
+  /listed in the al safwa trading catalogue[^.]*\.?/gi,
+  /product specifications should be confirmed against the exact manufacturer model[^.]*\.?/gi,
+  /contact al safwa trading to request a quotation[^.]*\.?/gi,
+  /contact al safwa trading in oman for exact specifications[^.]*\.?/gi,
+  /contact al safwa trading in nizwa, oman[^.]*\.?/gi,
+  /contact us to confirm (?:the exact specification and availability|model specifications, availability and quotation)[^.]*\.?/gi,
+  /contact us for exact specifications, quotation and availability[^.]*\.?/gi,
+  /specifications, accessories and supply conditions may vary by variant and market[^.]*\.?/gi,
+  /no unconfirmed stock or price is promised\.?/gi,
+  /this listing uses the model identification[^.]*\.?/gi,
+  /al safwa trading can assist with sourcing and availability in oman\.?/gi,
+  /listed by al safwa trading in nizwa, oman\.?/gi,
+  /contact us for a quotation[^.]*\.?/gi,
+  /prices? and availability are confirmed per enquiry\.?/gi,
+  /listed by al safwa trading\.?/gi,
+  /is listed by al safwa trading\.?/gi,
+  /contact us in oman for product details and a quotation\.?/gi,
+  /listed in the official [^.]* product guide\.?/gi,
+  /this[a-z0-9-]+catalogue listing is grouped under[a-z0-9 &-]+for customers comparing equipment and sourcing requirements\.?/gi,
+  /the model reference shown on this page should be matched[^.]*\.?/gi,
+  /electrical ratings, dimensions, performance, included accessories, compatibility, installation requirements, warranty and current availability must be confirmed for the exact supplied variant\.?/gi,
+];
+const genericSeoWords = new Set([
+  "the", "and", "for", "with", "from", "this", "that", "are", "can", "may",
+  "your", "you", "our", "their", "its", "into", "when", "then", "than",
+  "listed", "listing", "product", "products", "equipment", "oman", "contact",
+  "specification", "specifications", "quotation", "availability", "supply",
+  "configuration", "manufacturer", "catalogue", "current", "exact", "confirm",
+  "model", "models", "price", "prices", "details", "details", "al", "safwa",
+  "trading", "nizwa", "request", "enquiry", "enquiries", "business", "range",
+  "official", "source", "reference", "published", "information", "support",
+  "listed", "customer", "customers", "market", "variant", "variants",
+]);
+function removeGenericCatalogueCopy(value) {
+  let result = cleanText(value).replace(/https?:\/\/\S+/gi, " ");
+  for (const pattern of genericCatalogueCopyPatterns) result = result.replace(pattern, " ");
+  return result.replace(/\s+/g, " ").trim();
+}
+function distinctContentWordCount(value) {
+  const tokens = value.toLowerCase().match(/[a-z0-9]+(?:[.+/-][a-z0-9]+)*/g) || [];
+  return new Set(tokens.filter((token) => token.length >= 3 && !genericSeoWords.has(token))).size;
+}
+function meaningfulProductSpecificationCount(record) {
+  const excludedLabels = new Set([
+    "source", "manufacturer", "brand", "model", "model number", "sku",
+    "product type", "product family", "manufacturer category", "catalogue sku",
+    "source product handle", "note",
+  ]);
+  return specificationEntries(record.specifications).filter(([label, value]) => {
+    const key = cleanText(label).toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+    const detail = removeGenericCatalogueCopy(value);
+    return !excludedLabels.has(key) &&
+      !key.includes("source") &&
+      !key.includes("verification") &&
+      !key.includes("catalogue") &&
+      detail.length >= 4 &&
+      distinctContentWordCount(detail) >= 1;
+  }).length;
+}
+function productIndexability(record) {
+  const rawContent = [
+    record.short_description,
+    record.full_description,
+    record.quick_summary_en,
+  ].map(cleanText).filter(Boolean).join(" ");
+  const distinctContent = removeGenericCatalogueCopy(rawContent);
+  const distinctWords = distinctContentWordCount(distinctContent);
+  const usefulSpecifications = meaningfulProductSpecificationCount(record);
+  const hasSubstantiveDescription =
+    distinctContent.length >= 350 && distinctWords >= 26;
+  const hasDescriptionAndSpecifications =
+    distinctContent.length >= 130 && distinctWords >= 14 && usefulSpecifications >= 2;
+  const hasDenseTechnicalData =
+    distinctContent.length >= 100 && usefulSpecifications >= 4;
+  const indexable = hasSubstantiveDescription ||
+    hasDescriptionAndSpecifications ||
+    hasDenseTechnicalData;
+  return {
+    indexable,
+    reason: indexable
+      ? "Distinct product description and/or technical specifications"
+      : "Insufficient distinct product-specific information; enrich the description or technical specifications",
+    distinctCharacters: distinctContent.length,
+    distinctWords,
+    usefulSpecifications,
+  };
+}
+const productIndexabilityBySlug = new Map(
+  productRecords.map((record) => [record.slug, productIndexability(record)])
+);
+function collectionIndexable(record, isBrand) {
+  const description = removeGenericCatalogueCopy(
+    record.quick_summary_en || record.blurb || record.description || ""
+  );
+  const productCount = productRecords.filter((product) => isBrand
+    ? product.brand_id === record.id
+    : product.category_id === record.id || product.subcategory_id === record.id
+  ).length;
+  const hasUsefulCollectionCopy =
+    productCount >= 5 &&
+    description.length >= 45 &&
+    distinctContentWordCount(description) >= 5;
+  // Large, established brand/category catalogues remain useful landing pages
+  // because their crawlable product listings provide substantial unique content.
+  const hasSubstantialProductListing = productCount >= 30;
+  return hasUsefulCollectionCopy || hasSubstantialProductListing;
+}
 function isRouteIndexable(route) {
-  const product = route.match(/^\/ar\/products\/([A-Za-z0-9-]+)$/);
-  if (product) return hasArabicProductTranslation(productBySlug.get(product[1]) || {});
-  const collection = route.match(/^\/ar\/(brands|categories)\/([A-Za-z0-9-]+)$/);
+  const arabicProduct = route.match(/^\/ar\/products\/([A-Za-z0-9-]+)$/);
+  if (arabicProduct) {
+    const record = productBySlug.get(arabicProduct[1]);
+    return Boolean(record &&
+      productIndexabilityBySlug.get(arabicProduct[1])?.indexable &&
+      hasArabicProductTranslation(record));
+  }
+  const englishProduct = route.match(/^\/products\/([A-Za-z0-9-]+)$/);
+  if (englishProduct) {
+    return productIndexabilityBySlug.get(englishProduct[1])?.indexable === true;
+  }
+  const collection = route.match(/^\/(ar\/)?(brands|categories)\/([A-Za-z0-9-]+)$/);
   if (collection) {
-    const isBrand = collection[1] === "brands";
-    const record = isBrand ? brandBySlug.get(collection[2].toLowerCase()) : categoryBySlug.get(collection[2].toLowerCase());
-    return Boolean(record && hasArabicCollectionTranslation(record, isBrand));
+    const arabic = Boolean(collection[1]);
+    const isBrand = collection[2] === "brands";
+    const record = isBrand
+      ? brandBySlug.get(collection[3].toLowerCase())
+      : categoryBySlug.get(collection[3].toLowerCase());
+    if (!record || !collectionIndexable(record, isBrand)) return false;
+    return !arabic || hasArabicCollectionTranslation(record, isBrand);
   }
   return true;
 }
@@ -425,7 +548,9 @@ function productFaqs(record, arabic) {
       answer: "No. This page is a catalogue reference. Contact Al Safwa Trading in Nizwa, Oman to confirm current availability, configuration and quotation details."
     }
   ];
-  const rows = arabic ? record.faq_ar : (Array.isArray(record.faq_en) && record.faq_en.length ? record.faq_en : englishFallback);
+  const rows = arabic
+    ? (Array.isArray(record.faq_ar) ? record.faq_ar : [])
+    : (Array.isArray(record.faq_en) ? record.faq_en : []);
   if (!Array.isArray(rows) || !rows.length) return { html: "", schema: null };
   const html = '<section class="product-faq"><h2>' + (arabic ? "الأسئلة الشائعة" : "Frequently Asked Questions") + '</h2>' +
     rows.map((item) => '<details><summary>' + htmlEscape(item.question) + '</summary><p>' + htmlEscape(item.answer) + '</p></details>').join("") +
@@ -974,7 +1099,11 @@ for (const [route, details] of pages) {
     const safeJson = JSON.stringify(structuredData).replaceAll("</", "<\\/");
     html = html.replace("</head>", '<script id="route-jsonld" type="application/ld+json">' + safeJson + "</script></head>");
   }
-  html = html.replace("</head>", alternateLinks + "</head>");
+  const routePathForMetadata = route === "/" ? "/" : route + "/";
+  const indexabilityMarker = '<meta name="al-safwa-indexability" content="' +
+    (routeIndexable ? "indexable" : "noindex") +
+    '" data-route="' + routePathForMetadata + '" />';
+  html = html.replace("</head>", indexabilityMarker + alternateLinks + "</head>");
   html = normalizeInternalAnchorHrefs(html);
   await writeFile(output, html, "utf8");
 }
