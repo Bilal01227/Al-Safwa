@@ -1228,7 +1228,7 @@ const llmsFull = [
     const model = record.model_number ? " — Model " + record.model_number : "";
     const category = productCategory(record);
     const description = productCatalogueSummary(record);
-    const source = /^https?:\\/\\//i.test(cleanText(record.source_url))
+    const source = /^https?:\/\//i.test(cleanText(record.source_url))
       ? " — Reference: " + cleanText(record.source_url)
       : "";
     const details = productRecordedTechnicalFacts(record).slice(0, 6)
