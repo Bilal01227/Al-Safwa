@@ -41,6 +41,8 @@ jobs:
           npm run typecheck
 
 
+      # Product descriptions, specifications and category guides are fetched from Supabase at build time.
+      # Re-run this workflow after any direct catalogue data updates so the static HTML and sitemaps stay in sync.
       - name: Build production app
         env:
           VITE_SUPABASE_URL: https://wdxjlfxepiqvklxlxwkw.supabase.co
