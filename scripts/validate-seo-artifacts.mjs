@@ -217,6 +217,16 @@ async function auditProductDirectory(relativeDirectory, prefix) {
         !html.includes('"@type":"BreadcrumbList"')) {
       throw new Error("Product route is missing its static content or schema: " + url);
     }
+    for (const boilerplate of [
+      "Product listing for equipment supply in Oman",
+      "Product specifications should be confirmed against the exact manufacturer model",
+      "Contact us in Oman for product details and a quotation",
+      "This listing uses the model identification",
+    ]) {
+      if (html.includes(boilerplate)) {
+        throw new Error("Imported catalogue boilerplate is still visible on a product page: " + url);
+      }
+    }
     const marker = html.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
     const noindex = isNoindex(html);
     if (!marker || marker[2] !== pathname || marker[1] !== (noindex ? "noindex" : "indexable")) {
@@ -233,8 +243,37 @@ async function auditProductDirectory(relativeDirectory, prefix) {
 const englishProductDirectories = await auditProductDirectory("products", "");
 const arabicProductDirectories = await auditProductDirectory("ar/products", "/ar");
 
-// Stable quality-boundary fixtures: weak catalogue boilerplate is excluded;
-// products with distinct manufacturer details/specifications remain eligible.
+// Audit every generated English category and brand route, not only a few fixtures.
+async function auditCollectionDirectory(relativeDirectory, routeType) {
+  const directory = path.join(dist, relativeDirectory);
+  const entries = await readdir(directory, { withFileTypes: true });
+  const slugs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  for (const slug of slugs) {
+    const pathname = "/" + routeType + "/" + slug + "/";
+    const url = origin + pathname;
+    const html = await readRoute(pathname);
+    const marker = html.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
+    if (!marker || marker[2] !== pathname || marker[1] !== (isNoindex(html) ? "noindex" : "indexable")) {
+      throw new Error("Collection route static indexability marker does not match its robots directive: " + url);
+    }
+    if (!html.includes('id="static-route-content"') ||
+        !html.includes('"@type":"CollectionPage"') ||
+        !html.includes('"@type":"BreadcrumbList"')) {
+      throw new Error("Collection page is missing its static HTML or structured data: " + url);
+    }
+    if (isNoindex(html)) {
+      if (routeInSitemap(url)) throw new Error("Noindex collection must not appear in a sitemap: " + url);
+    } else if (!isIndexFollow(html) || !routeInSitemap(url)) {
+      throw new Error("Active collection must be indexable and listed in sitemap: " + url);
+    }
+  }
+  return slugs;
+}
+const englishCategoryDirectories = await auditCollectionDirectory("categories", "categories");
+const englishBrandDirectories = await auditCollectionDirectory("brands", "brands");
+
+// Regression fixtures: enriched product pages remain indexable, including
+// catalogue records that previously received generic imported descriptions.
 for (const slug of [
   "fg-wilson-generator-p18-6",
   "generac-industrial-generator-sd1250",
@@ -247,11 +286,44 @@ for (const slug of [
   "32-gs-60hz",
   "9l26-gs-60hz",
   "bosch-gbl-800-e",
+  "ingco-ed550382-electric-drill",
+  "ingco-id6808-impact-drill",
+  "chicago-pneumatic-angle-grinders-cp3349-salavetcp3349-salavel",
+  "dewalt-d28715-gb-2200w-355mm-high-performance-chopsaw",
+  "stanley-sfmcs500b-xj",
+  "stanley-sfmcs500d1k-gb",
+  "makita-ub005g-40v-xgt-cordless-blower-vacuum",
+  "makita-80v-40v-40v-max-vc003gl",
+  "makita-40v-max-vc004gl",
+  "makita-a-tw001g",
+  "cummins-b45-marine-genset",
+  "cummins-c200d5",
+  "fg-wilson-p7-5-1s",
+  "fg-wilson-p150-5",
+  "stanley-sdh600",
+  "stanley-sbh20s2k",
+  "dewalt-dwd024-b5-701w-13mm-percussion-drill",
+  "mitsubishi-generator-mgs2800b",
+  "mitsubishi-generator-mgs2700b",
+  "mitsubishi-generator-mgs2500b",
+  "mitsubishi-generator-mgs2000b",
+  "mitsubishi-generator-mgs1400b",
+  "mitsubishi-generator-mgs1200b",
+  "mitsubishi-generator-mgs0900b",
+  "mitsubishi-generator-mgs0700b",
+  "mitsubishi-generator-mgs0650b",
+  "mitsubishi-generator-mgs0600b",
+  "mitsubishi-generator-mgs0500b",
+  "mitsubishi-generator-mgs0450b",
+  "mitsubishi-generator-mgs0700r",
 ]) {
   const url = origin + "/products/" + slug + "/";
   const html = await readRoute("/products/" + slug + "/");
-  if (!isNoindex(html) || routeInSitemap(url)) {
-    throw new Error("Known low-substance product should remain noindex until enriched: " + url);
+  if (!isIndexFollow(html) || !routeInSitemap(url)) {
+    throw new Error("Active catalogue product must stay indexable and listed in sitemap: " + url);
+  }
+  if (!html.includes("manufacturer-reference") && !html.includes("category-selection-guide")) {
+    throw new Error("Product page is missing its manufacturer/category enrichment block: " + url);
   }
 }
 for (const slug of [
@@ -269,19 +341,23 @@ for (const slug of [
     throw new Error("Substantive product must remain indexable and in the sitemap: " + url);
   }
 }
-const dongchengUrl = origin + "/brands/dongcheng/";
-const dongchengHtml = await readRoute("/brands/dongcheng/");
-const dongchengMarker = dongchengHtml.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
-if (!isNoindex(dongchengHtml) || routeInSitemap(dongchengUrl) ||
-    !dongchengMarker || dongchengMarker[1] !== "noindex" || dongchengMarker[2] !== "/brands/dongcheng/") {
-  throw new Error("Thin Dongcheng collection must stay noindex and out of the indexable sitemap.");
-}
-const screwdriversUrl = origin + "/categories/screwdrivers/";
-const screwdriversHtml = await readRoute("/categories/screwdrivers/");
-const screwdriversMarker = screwdriversHtml.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
-if (!isNoindex(screwdriversHtml) || routeInSitemap(screwdriversUrl) ||
-    !screwdriversMarker || screwdriversMarker[1] !== "noindex" || screwdriversMarker[2] !== "/categories/screwdrivers/") {
-  throw new Error("Thin Screwdrivers collection must stay noindex and out of the indexable sitemap.");
+for (const pathname of [
+  "/brands/dongcheng/",
+  "/categories/screwdrivers/",
+  "/categories/generators/",
+  "/categories/power-tools/",
+  "/categories/industrial-equipment/",
+]) {
+  const url = origin + pathname;
+  const html = await readRoute(pathname);
+  const marker = html.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
+  if (!isIndexFollow(html) || !routeInSitemap(url) ||
+      !marker || marker[1] !== "indexable" || marker[2] !== pathname) {
+    throw new Error("Active product category/brand must be indexable and in sitemap: " + url);
+  }
+  if (!html.includes("Listed products")) {
+    throw new Error("Collection page is missing its product listing section: " + url);
+  }
 }
 for (const slug of ["generators", "power-tools"]) {
   const url = origin + "/categories/" + slug + "/";
