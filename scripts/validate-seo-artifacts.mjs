@@ -269,6 +269,13 @@ for (const slug of [
     throw new Error("Substantive product must remain indexable and in the sitemap: " + url);
   }
 }
+const dongchengUrl = origin + "/brands/dongcheng/";
+const dongchengHtml = await readRoute("/brands/dongcheng/");
+const dongchengMarker = dongchengHtml.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
+if (!isNoindex(dongchengHtml) || routeInSitemap(dongchengUrl) ||
+    !dongchengMarker || dongchengMarker[1] !== "noindex" || dongchengMarker[2] !== "/brands/dongcheng/") {
+  throw new Error("Thin Dongcheng collection must stay noindex and out of the indexable sitemap.");
+}
 const screwdriversUrl = origin + "/categories/screwdrivers/";
 const screwdriversHtml = await readRoute("/categories/screwdrivers/");
 const screwdriversMarker = screwdriversHtml.match(/<meta name="al-safwa-indexability" content="(indexable|noindex)" data-route="([^"]+)" \/>/);
