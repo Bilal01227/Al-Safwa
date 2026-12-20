@@ -526,14 +526,56 @@ function renderStaticProductContent(record, route) {
   const url = site + route + "/";
   const specsHtml = productSpecifications(record, arabic);
   const localizedName = arabic ? arabicProductName(record) : (model && !rawName.toLowerCase().includes(model.toLowerCase()) ? rawName + " (" + model + ")" : rawName);
+  const isGenericImportedDescription = (value) => {
+    const text = cleanText(value).toLowerCase();
+    return !text ||
+      /product listing for equipment supply in oman/.test(text) ||
+      /is listed in the al safwa trading catalogue/.test(text) ||
+      /product specifications should be confirmed against the exact manufacturer model/.test(text) ||
+      /contact us in oman for product details and a quotation/.test(text) ||
+      /is listed by al safwa trading\. contact us/.test(text) ||
+      /this[a-z0-9-]+catalogue listing is grouped under/.test(text) ||
+      /products classified as .+ in the al safwa product catalogue/.test(text);
+  };
+  const technicalSource = arabic && record.specifications_ar ? record.specifications_ar : record.specifications;
+  const technicalFacts = specificationEntries(technicalSource).filter(([label, value]) => {
+    const key = cleanText(label).toLowerCase().replace(/[_-]+/g, " ").trim();
+    return !/(^| )(source|manufacturer reference|brand|manufacturer|model|model number|sku|note|verification)( |$)/.test(key) &&
+      !key.includes("catalogue") && cleanText(value).length > 1;
+  }).slice(0, 8);
+  const technicalFactsSentence = technicalFacts.length
+    ? (arabic ? "البيانات المسجلة لهذا الطراز تشمل: " : "The catalogue records the following model details: ") +
+      technicalFacts.map(([label, value]) => cleanText(label) + ": " + cleanText(value)).join("; ") + "."
+    : "";
+  const generatedEnglishDescription =
+    brandName + " " + localizedName +
+    (model ? " (model " + model + ")" : "") +
+    " is listed in Al Safwa Trading's " + categoryName + " catalogue for equipment sourcing in Oman. " +
+    (technicalFactsSentence && !arabic ? technicalFactsSentence + " " : "") +
+    (categoryGuide ? categoryGuide + " " : "") +
+    "Use the exact model and equipment nameplate to confirm the regional variant, operating requirements, compatible accessories and manufacturer documentation before ordering. Price and availability are confirmed for each enquiry.";
+  const storedFullDescriptionIsGeneric = isGenericImportedDescription(fullDescription);
+  const storedShortDescriptionIsGeneric = isGenericImportedDescription(shortDescription);
+  const nonGenericFullDescription = storedFullDescriptionIsGeneric ? "" : fullDescription;
+  const nonGenericShortDescription = storedShortDescriptionIsGeneric ? "" : shortDescription;
+  const generatedSummary = brandName + " " + localizedName +
+    (model ? " (" + model + ")" : "") +
+    " — " + categoryName + ". " +
+    (technicalFacts.slice(0, 3).map(([label, value]) => cleanText(label) + ": " + cleanText(value)).join("; ") ||
+      (categoryGuide || "Confirm the exact model configuration and manufacturer information before ordering."));
+  const renderedEnglishDescription = nonGenericFullDescription || generatedEnglishDescription;
+  const renderedEnglishSummary =
+    (cleanText(record.quick_summary_en) && !isGenericImportedDescription(record.quick_summary_en) ? cleanText(record.quick_summary_en) : "") ||
+    nonGenericShortDescription ||
+    generatedSummary;
   const localizedDescription = arabic
     ? cleanText(record.description_ar) || ("تعرض هذه الصفحة بيانات الكتالوج المتاحة لمنتج " + localizedName +
       (model ? "، رقم الطراز " + model : "") + ". يرجى مطابقة المواصفات مع لوحة بيانات الجهاز ودليل الشركة المصنعة قبل الشراء.")
-    : fullDescription;
+    : renderedEnglishDescription;
   const summary = arabic
     ? cleanText(record.quick_summary_ar) || ("إدراج كتالوج لمنتج " + localizedName +
       (model ? "، رقم الطراز " + model : "") + " لدى الصفوة للتجارة في نزوى، عُمان. تحقق من التكوين والمواصفات قبل طلب عرض السعر.")
-    : cleanText(record.quick_summary_en || shortDescription || fullDescription || rawName);
+    : renderedEnglishSummary;
   const faq = productFaqs(record, arabic);
   const translated = !arabic || hasArabicProductTranslation(record);
   const imageHtml = '<figure><img src="' + htmlEscape(imageUrl || fallbackImage) +
@@ -561,7 +603,7 @@ function renderStaticProductContent(record, route) {
       '<p>Brand: ' + htmlEscape(brandName) + ' · Category: ' + htmlEscape(categoryName) +
       (model ? ' · Model: ' + htmlEscape(model) : '') + '</p>' +
       imageHtml +
-      (fullDescription ? '<section><h2>Product details</h2><p>' + htmlEscape(fullDescription.slice(0, 6000)) + '</p></section>' : "") +
+      '<section class="product-details"><h2>Product details</h2><p>' + htmlEscape(renderedEnglishDescription.slice(0, 6000)) + '</p></section>' +
       (specsHtml ? '<section><h2>Specifications</h2>' + specsHtml + '</section>' : "") +
       categoryGuideHtml +
       manufacturerReferenceHtml +
