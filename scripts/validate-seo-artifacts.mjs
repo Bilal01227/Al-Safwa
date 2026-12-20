@@ -259,6 +259,9 @@ for (const slug of [
   "ingco-gpt361-1",
   "ingco-dbh1211804",
   "id-cdc250-electric-core-drill-machine-g-240v-26551",
+  "makita-4100nh-marble-cutter",
+  "texmo-motors-tspp-2-0-swimming-pool-pump-tspp-2-0",
+  "cat-diesel-generator-de150e0",
 ]) {
   const url = origin + "/products/" + slug + "/";
   const html = await readRoute("/products/" + slug + "/");
