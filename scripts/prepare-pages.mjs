@@ -188,6 +188,13 @@ const genericCatalogueCopyPatterns = [
   /listed by al safwa trading in nizwa, oman\.?/gi,
   /contact us for a quotation[^.]*\.?/gi,
   /prices? and availability are confirmed per enquiry\.?/gi,
+  /listed by al safwa trading\.?/gi,
+  /is listed by al safwa trading\.?/gi,
+  /contact us in oman for product details and a quotation\.?/gi,
+  /listed in the official [^.]* product guide\.?/gi,
+  /this[a-z0-9-]+catalogue listing is grouped under[a-z0-9 &-]+for customers comparing equipment and sourcing requirements\.?/gi,
+  /the model reference shown on this page should be matched[^.]*\.?/gi,
+  /electrical ratings, dimensions, performance, included accessories, compatibility, installation requirements, warranty and current availability must be confirmed for the exact supplied variant\.?/gi,
 ];
 const genericSeoWords = new Set([
   "the", "and", "for", "with", "from", "this", "that", "are", "can", "may",
