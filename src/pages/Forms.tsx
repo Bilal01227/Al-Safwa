@@ -250,10 +250,10 @@ export function RepairPage() {
   const title = isMaintenance ? "Request Maintenance" : "Request Repair";
 
   usePageMeta({
-    title: siteTitle(title),
+    title: siteTitle(isMaintenance ? "Maintenance Enquiries in Nizwa, Oman" : "Equipment Repair in Nizwa, Oman"),
     description: isMaintenance
-      ? `Request preventive or machinery maintenance from ${business.name} in Oman.`
-      : `Request equipment and power tool repair from ${business.name} in Oman — diagnosis quoted before work begins.`,
+      ? `Send a maintenance enquiry for tools, motors, pumps and generators to ${business.name} in Nizwa, Oman. Asset scope, location and visit availability are confirmed before booking.`
+      : `Request power tool and industrial equipment repair from ${business.name} in Nizwa, Oman. Send the exact model, fault and location; assessment route and repair cost are confirmed before work begins.`,
     path: "/repair",
   });
 
@@ -306,8 +306,8 @@ export function RepairPage() {
         title={title}
         lead={
           isMaintenance
-            ? "Planned maintenance for tools, motors, pumps and machinery — scheduled around your operation."
-            : "Fault diagnosis and repair with a clear quotation before any work starts. Field service available across Oman."
+            ? "Send a maintenance enquiry for tools, motors, pumps and generators in Nizwa or elsewhere in Oman. Include the asset list, service history and preferred timing; scope and visit availability are confirmed before booking."
+            : "Request repair for power tools, motors, pumps, generators and listed industrial equipment. Al Safwa Trading is based in Nizwa, Oman; include the exact model, fault and site location so the team can confirm the assessment route and quotation before work starts."
         }
         ghost={isMaintenance ? "MNT" : "REP"}
       />
@@ -316,7 +316,7 @@ export function RepairPage() {
           <SuccessPanel
             id={done.id}
             heading="Request logged"
-            message={`${business.name} will review the ${isMaintenance ? "maintenance" : "repair"} request and respond with the next step — inspection, quote or a workshop slot. Attach photos on WhatsApp for a faster diagnosis.`}
+            message={`${business.name} will review the equipment, fault and location, then confirm the suitable assessment route and quotation before work starts. Send clear equipment photos through WhatsApp if they help identify the issue.`}
             waMessage={waRepairMessage()}
           />
         ) : (
@@ -326,7 +326,7 @@ export function RepairPage() {
               {isMaintenance ? "Maintenance details" : "Repair details"}
             </h2>
             <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.16em] text-smoke">
-              Workshop & field service — {business.name}, {business.country}
+              Nizwa-based repair enquiries — Oman locations confirmed case by case
             </p>
             <div className="mt-7 grid gap-5 sm:grid-cols-2">
               <Field label="Customer name" required error={errors.name}>

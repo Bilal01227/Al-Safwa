@@ -50,9 +50,9 @@ const pages = new Map([
   ["/about", ["About Al Safwa Trading — Industrial Supply in Oman", "Learn about Al Safwa Trading, an Oman-based supplier of industrial tools, equipment and machinery operating from Nizwa, Sinaya. Explore product, rental, repair and maintenance enquiries."]],
   ["/products", ["Power Tools & Industrial Equipment Catalogue in Nizwa, Oman — Al Safwa Trading", "Browse industrial power tools, safety equipment, motors, pumps and spare parts in Nizwa, Oman. Al Safwa Trading supplies contractors across the Sultanate."]],
   ["/brands", ["Industrial & Power Tool Brands in Oman — Al Safwa Trading", "Explore power tool and industrial equipment brands listed by Al Safwa Trading in Nizwa, Oman. Contact the shop to confirm model availability and request a quotation."]],
-  ["/rental", ["Equipment Rental in Nizwa & Oman — Al Safwa Trading", "Ask about power tool, generator and site equipment rental from Al Safwa Trading in Nizwa, Oman, for projects across the Sultanate."]],
-  ["/services", ["Industrial Equipment Repair & Maintenance in Nizwa — Al Safwa Trading", "Arrange equipment repair, power tool repair, preventive maintenance, field service and spare parts support in Nizwa, Oman."]],
-  ["/repair", ["Power Tool & Equipment Repair in Nizwa, Oman — Al Safwa Trading", "Request equipment diagnosis and repair from Al Safwa Trading in Nizwa, Oman. Send the model and fault details for a service quotation."]],
+  ["/rental", ["Equipment Rental Enquiries in Nizwa, Oman — Al Safwa Trading", "Request an equipment rental quotation from Al Safwa Trading in Nizwa, Oman. Enquire about listed tools, generators, pumps, compressors and site equipment; exact models, sourcing, availability, delivery and rental terms are confirmed per request."]],
+  ["/services", ["Industrial Equipment Repair & Maintenance in Nizwa, Oman — Al Safwa Trading", "Explore Nizwa-based repair, power-tool servicing, maintenance and spare-parts enquiries from Al Safwa Trading. Site visits elsewhere in Oman are subject to scope, location and availability confirmation."]],
+  ["/repair", ["Equipment Repair Enquiries in Nizwa, Oman — Al Safwa Trading", "Request power-tool and industrial-equipment repair from Al Safwa Trading in Nizwa, Oman. Send the exact model, fault and site location; the assessment route and quotation are confirmed before work begins."]],
   ["/request-quote", ["Request an Industrial Equipment Quote in Oman — Al Safwa Trading", "Request pricing for industrial tools, machinery, rental and spare parts from Al Safwa Trading in Nizwa, Oman. Prices are confirmed per enquiry."]],
   ["/contact", ["Contact Al Safwa Trading — Nizwa, Sinaya, Oman", "Contact Al Safwa Trading in Nizwa, Al Dakhiliyah, Oman by phone or WhatsApp, or open the verified Google Maps shop location for product, rental and repair enquiries."]],
   ["/catalogue-qr", ["Product Catalogue QR Code — Al Safwa Trading Nizwa, Oman", "Download or print the Al Safwa Trading product catalogue QR code in Nizwa, Oman. Share the live tools and equipment catalogue with customers and request a quotation."]],
@@ -249,8 +249,8 @@ for (const record of brandRecords) {
   const route = "/brands/" + String(record.slug).toLowerCase();
   const brandName = String(record.name || humanize(record.slug));
   pages.set(route, [
-    brandName + " Products in Oman — Al Safwa Trading",
-    String(record.description || brandName + " products listed by Al Safwa Trading in Nizwa, Oman. Contact us to confirm models, quotation and availability."),
+    brandName + " Tools & Equipment in Oman | Al Safwa Trading",
+    "Browse " + brandName + " tools and equipment listed by Al Safwa Trading in Nizwa, Oman. Send the exact model, quantity and delivery location for a quotation; current availability and delivery timing are confirmed per enquiry.",
   ]);
 }
 for (const record of categoryRecords) {
@@ -985,13 +985,13 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       htmlEscape(businessAddress) + '</p></section>';
   } else if (section === "rental") {
     sections = '<section><h2>' + (arabic ? "استفسار عن التأجير" : "Rental enquiries") + '</h2><p>' +
-      (arabic ? "أرسل نوع المعدة والطراز والمدة وموقع المشروع لطلب عرض سعر." :
-        "Send the equipment type, model, rental period and site location to request a quotation.") +
+      (arabic ? "أرسل نوع المعدة والطراز ومدة التأجير وموقع المشروع في نزوى أو عُمان. يتم تأكيد التوريد والتوفر والنقل والتكلفة قبل إصدار العرض." :
+        "Send the equipment type, exact model or capacity, rental dates, duration and site location in Nizwa or elsewhere in Oman. Sourcing, availability, transport and rental terms are confirmed before a quotation is issued.") +
       '</p><p><a href="' + prefix + '/request-quote/">' + (arabic ? "طلب عرض سعر" : "Request a quote") + '</a></p></section>';
   } else if (section === "repair") {
     sections = '<section><h2>' + (arabic ? "طلب الإصلاح" : "Repair request") + '</h2><p>' +
-      (arabic ? "اذكر نوع المعدة والعلامة التجارية ورقم الطراز ووصف العطل. يمكن إرسال صور العطل عبر واتساب." :
-        "Include the equipment type, brand, model number and fault description. Fault photos can be sent through WhatsApp.") +
+      (arabic ? "اذكر نوع المعدة والعلامة التجارية ورقم الطراز ووصف العطل وموقعها في نزوى أو عُمان. يتم تأكيد طريقة الفحص والتوفر قبل الحجز." :
+        "Include the equipment type, brand, exact model, fault description and location in Nizwa or elsewhere in Oman. The team confirms the assessment route and availability before a visit or workshop slot is booked.") +
       '</p><p><a href="' + businessWhatsAppHref + '">' + (arabic ? "إرسال صور عبر واتساب" : "Send photos through WhatsApp") + '</a></p></section>';
   } else if (section === "request-quote") {
     sections = '<section><h2>' + (arabic ? "معلومات طلب السعر" : "Quotation information") + '</h2><p>' +
