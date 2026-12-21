@@ -17,7 +17,7 @@ export function ServicesPage() {
   usePageMeta({
     title: siteTitle("Repair & Maintenance Services"),
     description:
-      "Equipment repair, power tool repair, preventive maintenance, machinery maintenance, field service and spare parts in Oman — from Al Safwa Trading.",
+      "Nizwa-based equipment repair, power tool repair, maintenance and spare-parts enquiries from Al Safwa Trading. Service scope and site-visit availability elsewhere in Oman are confirmed per request.",
     path: "/services",
   });
 
@@ -26,7 +26,7 @@ export function ServicesPage() {
       <PageHeader
         crumb="Services"
         title="Repair & Maintenance Services"
-        lead="Equipment that works is equipment that earns. Six service lines keep your tools, plant and machinery in service across Oman."
+        lead="Explore repair, maintenance, field-service and spare-parts enquiries from Al Safwa Trading in Nizwa, Oman. Each request is reviewed against the exact equipment, location and work scope before a quotation or visit is confirmed."
         ghost="SVC"
       />
       <section className="grid-light bg-paper py-16 md:py-20">
