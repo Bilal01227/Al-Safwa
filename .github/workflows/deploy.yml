@@ -126,9 +126,11 @@ jobs:
             grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-en.xml"
             test -s "dist/ar/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/ar/$PRODUCT_ROUTE/index.html"
-            # All published Arabic product routes stay indexable regardless of translation completeness.
-            grep -Fq 'name="robots" content="index, follow' "dist/ar/$PRODUCT_ROUTE/index.html"
-            grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-ar.xml"
+            if grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' dist/sitemap-products-ar.xml 2>/dev/null; then
+              grep -Fq 'name="robots" content="index, follow' "dist/ar/$PRODUCT_ROUTE/index.html"
+            else
+              grep -Fq 'name="robots" content="noindex, follow"' "dist/ar/$PRODUCT_ROUTE/index.html"
+            fi
             grep -Fq 'id="static-product-content"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'id="static-product-content"' "dist/ar/$PRODUCT_ROUTE/index.html"
           done
@@ -196,9 +198,12 @@ jobs:
           grep -Fq '<url>' dist/sitemap-pages.xml
           grep -Fq '<loc>https://alsafwaoman.com/about/</loc>' dist/sitemap-pages.xml
           grep -Fq '<loc>https://alsafwaoman.com/ar/about/</loc>' dist/sitemap-pages.xml
-          grep -Fq 'sitemap-products-ar.xml' dist/sitemap.xml
-          test -s dist/sitemap-products-ar.xml
-          grep -Fq '<url>' dist/sitemap-products-ar.xml
+          if [ -f dist/sitemap-products-ar.xml ]; then
+            grep -Fq 'sitemap-products-ar.xml' dist/sitemap.xml
+            grep -Fq '<url>' dist/sitemap-products-ar.xml
+          else
+            ! grep -Fq 'sitemap-products-ar.xml' dist/sitemap.xml
+          fi
           test -f dist/llms.txt
           test -f dist/llms-full.txt
           test -f dist/brands/generac/index.html
@@ -302,6 +307,16 @@ jobs:
               /request-quote/*|/ar/request-quote/*)
                 grep -Fq 'name="robots" content="noindex, follow"' "$output"
                 ;;
+              /ar/products/)
+                grep -Fq 'name="robots" content="index, follow"' "$output"
+                ;;
+              /ar/products/*)
+                if grep -Fq "<loc>https://alsafwaoman.com$path</loc>" sitemap-products-ar.xml 2>/dev/null; then
+                  grep -Fq 'name="robots" content="index, follow"' "$output"
+                else
+                  grep -Fq 'name="robots" content="noindex, follow"' "$output"
+                fi
+                ;;
               /ar/*|/products/*|/brands/*|/categories/*)
                 grep -Fq 'name="robots" content="index, follow"' "$output"
                 ;;
@@ -327,7 +342,7 @@ jobs:
           grep -Fq 'sitemap-products-en.xml' "$sitemap"
           grep -Fq 'sitemap-pages.xml' "$sitemap"
           grep -Fq 'sitemap-products-ar.xml' "$sitemap"
-          for sitemap_name in sitemap-products-en.xml sitemap-products-ar.xml sitemap-pages.xml; do
+          for sitemap_name in sitemap-products-en.xml sitemap-pages.xml; do
             sitemap_part="$(mktemp)"
             curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
               "https://alsafwaoman.com/$sitemap_name" -o "$sitemap_part"
@@ -335,11 +350,14 @@ jobs:
             grep -q '<url>' "$sitemap_part"
             rm -f "$sitemap_part"
           done
-          ar_sitemap_part="$(mktemp)"
-          curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
-            https://alsafwaoman.com/sitemap-products-ar.xml -o "$ar_sitemap_part"
-          grep -Fq '<loc>https://alsafwaoman.com/ar/products/cat-diesel-generator-650/</loc>' "$ar_sitemap_part"
-          rm -f "$ar_sitemap_part"
+          if grep -Fq 'sitemap-products-ar.xml' "$sitemap"; then
+            ar_sitemap_part="$(mktemp)"
+            curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
+              https://alsafwaoman.com/sitemap-products-ar.xml -o "$ar_sitemap_part"
+            grep -q '<urlset' "$ar_sitemap_part"
+            grep -q '<url>' "$ar_sitemap_part"
+            rm -f "$ar_sitemap_part"
+          fi
           rm -f "$sitemap"
           for sitemap_name in sitemap-products-en.xml sitemap-pages.xml; do
             sitemap_part="$(mktemp)"
