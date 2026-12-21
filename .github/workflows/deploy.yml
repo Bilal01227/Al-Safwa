@@ -61,7 +61,7 @@ jobs:
 
       - name: Verify production artifact
         run: |
-          set -eu
+          set -eux
           test -f dist/index.html
           test -f dist/404.html
           test -f dist/403.html
