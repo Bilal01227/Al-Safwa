@@ -239,7 +239,7 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Verify live routes, sitemap and product URLs after deployment
         run: |
-          set -eu
+          set -euxo pipefail
           for path in \
             / \
             /products/ \
@@ -298,6 +298,7 @@ jobs:
             /ar/products/cat-diesel-generator-de150e0/ \
             /products/12v32-gs-60hz/ \
             /ar/products/12v32-gs-60hz/; do
+            echo "Checking live route: $path"
             output="$(mktemp)"
             status="$(curl --show-error --silent --location --output "$output" --write-out '%{http_code}' \
               --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
