@@ -29,8 +29,8 @@ export function BrandsPage() {
   }, []);
 
   usePageMeta({
-    title: siteTitle("Brands We Supply"),
-    description: "Brands supplied by Al Safwa Trading in Oman — managed from the live catalogue.",
+    title: siteTitle("Industrial Brands in Oman"),
+    description: "Browse industrial and power-tool brands with products listed by Al Safwa Trading in Nizwa, Oman. Send the exact model, quantity and delivery location for a quotation; availability is confirmed per enquiry.",
     path: "/brands",
   });
 
@@ -39,7 +39,7 @@ export function BrandsPage() {
       <PageHeader
         crumb="Brands"
         title="Brands We Supply"
-        lead="Brands across power tools, safety equipment and motors & pumps. Logos and active brands are loaded from the live catalogue."
+        lead="Explore brands with products listed in our Nizwa catalogue. Send the exact model, quantity and delivery destination for an Oman quotation; current availability and delivery timing are confirmed per enquiry."
         ghost="BR"
       />
       <section className="grid-light bg-paper py-16 md:py-20">
@@ -163,8 +163,8 @@ export function BrandDetailPage() {
     description: brand
       ? brand.slug === "makita"
         ? `Browse listed Makita power tools and models from ${business.name} in Nizwa, Sinaya, Oman. Send the model number and quantity for a quotation; pricing and availability are confirmed per enquiry.`
-        : `${brand.name} products supplied by ${business.name} in Oman — contact us for price by quotation or WhatsApp.`
-      : `${fallbackBrandName} products listed by ${business.name} in Oman. Contact us to confirm models, availability and quotation.`,
+        : `${brand.name} products and models listed by ${business.name} in Nizwa, Oman. Send the exact model, quantity and delivery location for a quotation; current availability and delivery timing are confirmed per enquiry.`
+      : `${fallbackBrandName} products listed by ${business.name} in Nizwa, Oman. Send the exact model and quantity to confirm quotation and availability.`,
     path: `/brands/${brandSlug ?? ""}`,
     jsonLd: brandJsonLd,
     indexable: Boolean(brandSlug && brand),
