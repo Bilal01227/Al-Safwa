@@ -4,12 +4,26 @@ import path from "node:path";
 const dist = path.resolve("dist");
 const origin = "https://alsafwaoman.com";
 const rootDocument = await readFile(path.join(dist, "index.html"), "utf8");
+const businessConfigSource = await readFile(path.join(process.cwd(), "src/lib/business.ts"), "utf8");
+for (const forbidden of ["alsafwa-trading.example", "pending final verification"]) {
+  if (businessConfigSource.toLowerCase().includes(forbidden)) {
+    throw new Error("src/lib/business.ts contains forbidden placeholder: " + forbidden);
+  }
+}
+const businessConfigLower = businessConfigSource.toLowerCase();
+if (businessConfigLower.includes("aggregaterating") ||
+    businessConfigLower.includes("review:") ||
+    businessConfigLower.includes("reviews:") ||
+    businessConfigLower.includes('"@type": "review"')) {
+  throw new Error("src/lib/business.ts must not contain fake review/rating structured data.");
+}
 const sitemapIndex = await readFile(path.join(dist, "sitemap.xml"), "utf8");
 const requiredSitemaps = [
   "sitemap-products-en.xml",
+  "sitemap-products-ar.xml",
   "sitemap-pages.xml",
 ];
-const allowedSitemaps = new Set([...requiredSitemaps, "sitemap-products-ar.xml"]);
+const allowedSitemaps = new Set(requiredSitemaps);
 
 if (!/<sitemapindex\b/i.test(sitemapIndex)) {
   throw new Error("sitemap.xml must be a sitemap index.");
@@ -30,7 +44,9 @@ const queryGuard = [
   'id="parameterized-url-robots-guard"',
   "new URLSearchParams(window.location.search)",
   "noindex, follow",
-  "window.location.origin + window.location.pathname + window.location.search",
+  "const cleanPath = window.location.pathname.toLowerCase()",
+  "canonical.href = window.location.origin + (cleanPath === \"/\"",
+
   'link[rel="canonical"]',
   'link[rel="alternate"][hreflang]',
 ];
@@ -124,8 +140,34 @@ for (const url of allUrls) {
   const isArabicProduct = parts.length === 3 && parts[0] === "ar" && parts[1] === "products";
   if (isProduct || isArabicProduct) {
     if (!html.includes('id="static-product-content"')) throw new Error("Product HTML is not pre-rendered: " + url);
-    if (!html.includes('"@type":"Product"') || !html.includes('"@type":"BreadcrumbList"')) {
-      throw new Error("Product or BreadcrumbList schema is missing: " + url);
+    const routeJsonLdPayload = html.split('<script id="route-jsonld" type="application/ld+json">')[1]?.split("</script>")[0];
+    if (!routeJsonLdPayload) throw new Error("Product route JSON-LD is missing: " + url);
+    if (!html.includes('"@type":"BreadcrumbList"')) {
+      throw new Error("Product route BreadcrumbList is missing: " + url);
+    }
+    let routeJsonLd;
+    try { routeJsonLd = JSON.parse(routeJsonLdPayload); } catch (error) {
+      throw new Error("Invalid product JSON-LD: " + url + " — " + String(error));
+    }
+    const schemaNodes = Array.isArray(routeJsonLd) ? routeJsonLd : [routeJsonLd];
+    const productNode = schemaNodes.find((node) => node && node["@type"] === "Product");
+    const webPageNode = schemaNodes.find((node) => node && node["@type"] === "WebPage");
+    if (productNode) {
+      const offer = productNode.offers;
+      const price = Number(offer?.price);
+      if (offer?.["@type"] !== "Offer" || offer.priceCurrency !== "OMR" ||
+          !Number.isFinite(price) || price <= 0 ||
+          !["https://schema.org/InStock", "https://schema.org/OutOfStock"].includes(offer.availability) ||
+          !html.includes("OMR " + String(price))) {
+        throw new Error("Product schema must have a valid, visibly rendered OMR Offer: " + url);
+      }
+    } else if (!webPageNode) {
+      throw new Error("Quote-only product must use WebPage schema rather than Product without an Offer: " + url);
+    }
+    if (schemaNodes.some((node) => node && (node.aggregateRating || node.review || node["@type"] === "AggregateRating" || node["@type"] === "Review")) ||
+        html.toLowerCase().includes('itemtype="https://schema.org/product') ||
+        html.toLowerCase().includes("itemtype='https://schema.org/product")) {
+      throw new Error("Unverified review/rating or Product microdata is forbidden: " + url);
     }
     if (!html.includes('class="quick-technical-summary"')) {
       throw new Error("Product quick technical summary is missing: " + url);
@@ -144,7 +186,12 @@ for (const url of allUrls) {
     }
   }
 
-  const collection = parsed.pathname.match(/^\/(ar\/)?(brands|categories)\/([A-Za-z0-9-]+)\/$/);
+  const routeParts = parsed.pathname.split("/").filter(Boolean);
+  const collection = routeParts.length === 2 && ["brands", "categories"].includes(routeParts[0])
+    ? [null, routeParts[0], routeParts[1]]
+    : routeParts.length === 3 && routeParts[0] === "ar" && ["brands", "categories"].includes(routeParts[1])
+      ? ["ar", routeParts[1], routeParts[2]]
+      : null;
   if (collection) {
     if (!html.includes('id="static-route-content"') ||
         !html.includes('"@type":"CollectionPage"') ||
@@ -158,42 +205,26 @@ for (const url of allUrls) {
 }
 
 const productEnUrls = sitemapByFile.get("sitemap-products-en.xml");
-const productArUrls = sitemapByFile.get("sitemap-products-ar.xml") || [];
-if (!productEnUrls.length) throw new Error("English product sitemap is empty.");
+const productArUrls = sitemapByFile.get("sitemap-products-ar.xml");
+if (!productEnUrls.length || !productArUrls.length) throw new Error("English and Arabic product sitemaps must both be populated.");
 const productArSet = new Set(productArUrls);
 const productSlugs = productEnUrls.map((url) => new URL(url).pathname.split("/").filter(Boolean).at(-1));
-
+if (productArUrls.length !== productEnUrls.length) throw new Error("English and Arabic product sitemap counts must match.");
 for (const slug of productSlugs) {
   const enUrl = origin + "/products/" + slug + "/";
   const arUrl = origin + "/ar/products/" + slug + "/";
   const enHtml = await readRoute("/products/" + slug + "/");
   const arHtml = await readRoute("/ar/products/" + slug + "/");
-  if (canonicalOf(enHtml).length !== 1 || canonicalOf(enHtml)[0] !== enUrl || !isIndexFollow(enHtml)) {
-    throw new Error("English product must be index, follow with a self-canonical: " + slug);
+  if (!isIndexFollow(enHtml) || canonicalOf(enHtml).length !== 1 || canonicalOf(enHtml)[0] !== enUrl || !routeInSitemap(enUrl)) {
+    throw new Error("English product must be index, follow with self-canonical and sitemap entry: " + slug);
   }
-  if (canonicalOf(arHtml).length !== 1 || canonicalOf(arHtml)[0] !== arUrl) {
-    throw new Error("Arabic product must have a self-referencing canonical: " + slug);
+  if (!isIndexFollow(arHtml) || canonicalOf(arHtml).length !== 1 || canonicalOf(arHtml)[0] !== arUrl || !productArSet.has(arUrl)) {
+    throw new Error("Arabic product must be index, follow with self-canonical and sitemap entry: " + slug);
   }
-  const arIsNoindex = isNoindex(arHtml);
-  if (arIsNoindex) {
-    if (productArSet.has(arUrl)) throw new Error("Untranslated Arabic product must not appear in sitemap: " + slug);
-    if (/hreflang="ar"[^>]*href="[^"]*\/ar\/products\//.test(enHtml)) {
-      throw new Error("English product hreflang points to an untranslated noindex Arabic page: " + slug);
-    }
-  } else {
-    if (!productArSet.has(arUrl) || !isIndexFollow(arHtml)) {
-      throw new Error("Translated Arabic product must be index, follow and included in its sitemap: " + slug);
-    }
-    const enId = enHtml.match(/"@id":"([^"]+#product)"/)?.[1];
-    const arId = arHtml.match(/"@id":"([^"]+#product)"/)?.[1];
-    if (!enId || enId !== arId || enId !== enUrl + "#product") {
-      throw new Error("EN/AR product pages do not share the same product entity id: " + slug);
-    }
-    const enHeading = enHtml.match(/<main id="static-product-content"[^>]*>[\s\S]*?<h1>([^<]+)<\/h1>/)?.[1] || "";
-    const arHeading = arHtml.match(/<main id="static-product-content"[^>]*>[\s\S]*?<h1>([^<]+)<\/h1>/)?.[1] || "";
-    if (!enHeading || !arHeading || enHeading === arHeading || !/[\u0600-\u06FF]/.test(arHeading)) {
-      throw new Error("Translated Arabic product heading is missing or not distinct: " + slug);
-    }
+  const enHref = enHtml.match(/hreflang="ar"[^>]*href="([^"]+)"/)?.[1];
+  const arHref = arHtml.match(/hreflang="en"[^>]*href="([^"]+)"/)?.[1];
+  if (enHref !== arUrl || arHref !== enUrl) {
+    throw new Error("Product EN/AR hreflang links must be reciprocal: " + slug);
   }
 }
 
@@ -213,8 +244,8 @@ async function auditProductDirectory(relativeDirectory, prefix) {
       throw new Error("Product route must keep exactly one self-canonical: " + url);
     }
     if (!html.includes('id="static-product-content"') ||
-        !html.includes('"@type":"Product"') ||
-        !html.includes('"@type":"BreadcrumbList"')) {
+        !html.includes('"@type":"BreadcrumbList"') ||
+        (!html.includes('"@type":"Product"') && !html.includes('"@type":"WebPage"'))) {
       throw new Error("Product route is missing its static content or schema: " + url);
     }
     for (const boilerplate of [
@@ -371,8 +402,9 @@ if (englishProductDirectories.length < productEnUrls.length ||
 }
 
 const requiredIndexablePages = [
-  "/", "/products/", "/brands/", "/rental/", "/services/", "/repair/",
-  "/request-quote/", "/contact/", "/about/", "/catalogue-qr/", "/industrial-tools-nizwa/",
+  "/", "/products/", "/brands/", "/categories/", "/ar/categories/",
+  "/rental/", "/services/", "/repair/", "/contact/", "/about/",
+  "/catalogue-qr/", "/industrial-tools-nizwa/",
   "/brands/generac/", "/brands/ingco/", "/categories/generators/",
 ];
 const pagesSitemap = new Set(sitemapByFile.get("sitemap-pages.xml"));
@@ -383,35 +415,51 @@ for (const pathname of requiredIndexablePages) {
   if (!isIndexFollow(html) || isNoindex(html)) {
     throw new Error("Canonical English/core page must be index, follow: " + url);
   }
-}
-
-// Arabic collection pages are generated even before localization, but are
-// excluded from indexable sitemaps until the full Arabic fields are available.
-for (const englishUrl of sitemapByFile.get("sitemap-pages.xml")) {
-  const pathname = new URL(englishUrl).pathname;
-  const match = pathname.match(/^\/(brands|categories)\/([A-Za-z0-9-]+)\/$/);
-  if (!match) continue;
-  const arabicPath = "/ar/" + match[1] + "/" + match[2] + "/";
-  const arabicUrl = origin + arabicPath;
-  const arabicHtml = await readRoute(arabicPath);
-  if (canonicalOf(arabicHtml).length !== 1 || canonicalOf(arabicHtml)[0] !== arabicUrl) {
-    throw new Error("Arabic brand/category must keep its own canonical: " + arabicUrl);
-  }
-  if (isNoindex(arabicHtml) && routeInSitemap(arabicUrl)) {
-    throw new Error("Untranslated Arabic brand/category page must not appear in sitemap: " + arabicUrl);
-  }
-  if (!isNoindex(arabicHtml)) {
-    if (!routeInSitemap(arabicUrl)) throw new Error("Indexable Arabic brand/category page missing from sitemap: " + arabicUrl);
-    const englishHtml = await readRoute(pathname);
-    const kind = match[1];
-    const sharedId = origin + "/" + kind + "/" + match[2] + "/#" + (kind === "brands" ? "brand" : "category");
-    const englishId = englishHtml.match(/"@id":"([^"]+#(?:brand|category))"/)?.[1];
-    const arabicId = arabicHtml.match(/"@id":"([^"]+#(?:brand|category))"/)?.[1];
-    if (englishId !== sharedId || arabicId !== sharedId) {
-      throw new Error("English and Arabic collection page entity IDs do not match: " + arabicUrl);
+  if (pathname === "/categories/" || pathname === "/ar/categories/") {
+    if (!html.includes('id="static-route-content"') ||
+        !html.includes("All product categories") && !html.includes("جميع فئات المنتجات")) {
+      throw new Error("Category hub must have a real pre-rendered category listing: " + url);
     }
   }
 }
+
+// Published Arabic brand/category children are indexable regardless of translation-field completeness.
+for (const englishUrl of sitemapByFile.get("sitemap-pages.xml")) {
+  const pathname = new URL(englishUrl).pathname;
+  const routeParts = pathname.split("/").filter(Boolean);
+  if (routeParts.length !== 2 || !["brands", "categories"].includes(routeParts[0])) continue;
+  const match = [null, routeParts[0], routeParts[1]];
+  if (!match) continue;
+  const englishHtml = await readRoute(pathname);
+  const arabicPath = "/ar/" + match[1] + "/" + match[2] + "/";
+  const arabicUrl = origin + arabicPath;
+  const arabicHtml = await readRoute(arabicPath);
+  if (!isIndexFollow(arabicHtml) || canonicalOf(arabicHtml).length !== 1 ||
+      canonicalOf(arabicHtml)[0] !== arabicUrl || !routeInSitemap(arabicUrl)) {
+    throw new Error("Arabic brand/category page must be indexable, self-canonical and listed: " + arabicUrl);
+  }
+  const enId = englishHtml.match(/"@id":"([^"]+#(?:brand|category))"/)?.[1];
+  const arId = arabicHtml.match(/"@id":"([^"]+#(?:brand|category))"/)?.[1];
+  if (!enId || enId !== arId) throw new Error("EN/AR collection entity IDs do not match: " + arabicUrl);
+}
+
+const titleReport = JSON.parse(await readFile(path.join(dist, "seo-title-length-report.json"), "utf8"));
+const titleRows = Array.isArray(titleReport.rows) ? titleReport.rows : [];
+const englishTitleRows = titleRows.filter((row) => !row.route.startsWith("/ar/"));
+const arabicTitleRows = titleRows.filter((row) => row.route.startsWith("/ar/"));
+const englishOver70 = englishTitleRows.filter((row) => row.length > 70);
+const arabicOver70 = arabicTitleRows.filter((row) => row.length > 70);
+if (titleRows.length !== productEnUrls.length + productArUrls.length) {
+  throw new Error("SEO title audit route count differs from the built EN/AR product sitemap counts.");
+}
+if (englishOver70.length || arabicOver70.length) {
+  throw new Error("Product title length audit failed: EN " + englishOver70.length +
+    " over 70; AR " + arabicOver70.length + " over 70.");
+}
+console.log("PRODUCT TITLE LENGTH AUDIT");
+console.log("English product titles: " + englishTitleRows.length + " | >70 chars: " + englishOver70.length);
+console.log("Arabic product titles: " + arabicTitleRows.length + " | >70 chars: " + arabicOver70.length);
+console.log("Maximum product title length: " + titleReport.maxLength);
 
 const generacUrl = origin + "/brands/generac/";
 const ingcoUrl = origin + "/brands/ingco/";
@@ -424,6 +472,32 @@ for (const filename of ["llms.txt", "llms-full.txt"]) {
     throw new Error(filename + " is missing the business directory.");
   }
 }
+const workerSource = await readFile(path.join(dist, "_worker.js"), "utf8");
+const allowStart = workerSource.indexOf("const SITEMAP_XML_PATHS = new Set([");
+const allowEnd = workerSource.indexOf("]);", allowStart);
+if (allowStart < 0 || allowEnd < 0 ||
+    !workerSource.includes("SITEMAP_XML_PATHS.has(pathname)") ||
+    !workerSource.includes('headers.set("X-Robots-Tag", "noindex")') ||
+    workerSource.includes("HTMLRewriter") || workerSource.includes(".on(")) {
+  throw new Error("Worker must be pass-through for HTML and apply X-Robots-Tag only to exact sitemap paths.");
+}
+const workerPaths = workerSource.slice(allowStart, allowEnd).split("\n")
+  .map((line) => line.trim())
+  .filter((line) => line.startsWith('"'))
+  .map((line) => line.slice(1, line.indexOf('"', 1)));
+const expectedWorkerPaths = ["/sitemap.xml", "/sitemap-products-en.xml", "/sitemap-products-ar.xml", "/sitemap-pages.xml"];
+if (workerPaths.length !== expectedWorkerPaths.length ||
+    expectedWorkerPaths.some((pathname) => !workerPaths.includes(pathname))) {
+  throw new Error("Worker allowlist must contain exactly sitemap.xml and its three generated split XML files.");
+}
+for (const contentPath of [
+  "/products/", "/ar/products/", "/categories/", "/ar/categories/", "/brands/", "/ar/brands/",
+]) {
+  if (workerPaths.includes(contentPath)) {
+    throw new Error("Worker X-Robots-Tag must never apply to content path: " + contentPath);
+  }
+}
+
 const llmsFull = await readFile(path.join(dist, "llms-full.txt"), "utf8");
 if (!llmsFull.includes("/products/cat-diesel-generator-650/")) {
   throw new Error("llms-full.txt is missing the CAT Diesel Generator Set 650 listing.");

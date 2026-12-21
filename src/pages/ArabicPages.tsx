@@ -160,11 +160,28 @@ function Page({title,lead,children}:{title:string;lead:string;children:ReactNode
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 md:py-14">{children}</div>
   </div>;
 }
-function PriceLabel(){return <span className="inline-flex border border-safety/30 px-2 py-1 font-mono text-[10px] font-semibold text-safety">تواصل معنا لمعرفة السعر</span>;}
+function verifiedArabicOffer(product?: Product) {
+  if (!product || !product.verified || typeof product.price !== "number") return null;
+  const price = product.price;
+  const availability = product.availability.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  const schemaAvailability = availability === "in_stock" || availability === "low_stock"
+    ? "https://schema.org/InStock"
+    : availability === "out_of_stock" ? "https://schema.org/OutOfStock" : undefined;
+  if (!Number.isFinite(price) || price <= 0 || product.currency.toUpperCase() !== "OMR" ||
+      (product.priceType !== "fixed" && product.priceType !== "starting_from") || !schemaAvailability) return null;
+  return { price, schemaAvailability, priceType: product.priceType };
+}
+function PriceLabel({ product }: { product?: Product }) {
+  const offer = verifiedArabicOffer(product);
+  const label = offer
+    ? "السعر: " + (offer.priceType === "starting_from" ? "ابتداءً من " : "") + "OMR " + offer.price
+    : product?.availability === "contact_for_availability" ? "تواصل للتحقق من التوفر" : "تواصل معنا لمعرفة السعر";
+  return <span className="inline-flex border border-safety/30 px-2 py-1 font-mono text-[10px] font-semibold text-safety">{label}</span>;
+}
 function ProductTile({p}:{p:Product}) {
   return <article className="card-hard overflow-hidden">
-    <Link to={`/ar/products/${p.slug}/`} className="block bg-paper-2"><img src={p.imageUrl} alt={arabicProductName(p)} loading="lazy" className="aspect-[4/3] w-full object-contain" /></Link>
-    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{p.brand}</p><h2 className="font-display text-xl font-semibold uppercase"><Link to={`/ar/products/${p.slug}/`}>{arabicProductName(p)}</Link></h2><p className="text-sm leading-7 text-smoke">{arabicProductDescription(p)}</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" to={`/ar/request-quote/?product=${encodeURIComponent(p.productName)}`}>اطلب عرض سعر</Link><a className="grid w-11 place-items-center border border-wa text-wa" href={waHref(waProductMessage(p))} target="_blank" rel="noopener noreferrer" aria-label="استفسار عبر واتساب">واتساب</a></div></div>
+    <Link to={`/ar/products/${p.slug.toLowerCase()}/`} className="block bg-paper-2"><img src={p.imageUrl} alt={arabicProductName(p)} loading="lazy" className="aspect-[4/3] w-full object-contain" /></Link>
+    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{p.brand}</p><h2 className="font-display text-xl font-semibold uppercase"><Link to={`/ar/products/${p.slug.toLowerCase()}/`}>{arabicProductName(p)}</Link></h2><p className="text-sm leading-7 text-smoke">{arabicProductDescription(p)}</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" to={`/ar/request-quote/?product=${encodeURIComponent(p.productName)}`}>اطلب عرض سعر</Link><a className="grid w-11 place-items-center border border-wa text-wa" href={waHref(waProductMessage(p))} target="_blank" rel="noopener noreferrer" aria-label="استفسار عبر واتساب">واتساب</a></div></div>
   </article>;
 }
 function RentalTile({r}:{r:RentalItem}) {
@@ -396,29 +413,15 @@ export default function ArabicPages() {
     };
   },[section,isProductDetail,product,isBrandDetail,brand,isCategoryDetail,activeCategory,isServiceDetail,slug,service,isRepair,isQuote,isRental,location.pathname]);
   const nonIndexableQueryPage = params.toString().length > 0;
-  const productMatchesSlug = product?.slug === slug;
-  const productArabicTranslationReady = Boolean(product?.nameAr && product.descriptionAr &&
-    product.metaTitleAr && product.metaDescriptionAr && product.quickSummaryAr &&
-    (product.faqAr?.length ?? 0) >= 3);
-  const brandArabicTranslationReady = Boolean(brand?.nameAr && brand.descriptionAr &&
-    brand.metaTitleAr && brand.metaDescriptionAr && brand.quickSummaryAr &&
-    (brand.faqAr?.length ?? 0) >= 3);
-  const categoryArabicTranslationReady = Boolean(activeCategory?.nameAr && activeCategory.descriptionAr &&
-    activeCategory.seoTitleAr && activeCategory.seoDescriptionAr && activeCategory.quickSummaryAr &&
-    (activeCategory.faqAr?.length ?? 0) >= 3);
-  const productMetaReady = !isProductDetail || productMatchesSlug || (!loading && product === undefined && !productLookupError);
+  const isStaticCatalogueRoute = isProductDetail || isBrandDetail || isCategoryDetail;
   usePageMeta({
-    title:pageMeta.title + " | الصفوة للتجارة في عُمان",
-    description:pageMeta.description,
-    path:pageMeta.path,
-    jsonLd:pageMeta.jsonLd,
-    indexable:isProductDetail ? productMatchesSlug && productArabicTranslationReady :
-      isBrandDetail ? brandArabicTranslationReady :
-      isCategoryDetail ? categoryArabicTranslationReady : !nonIndexableQueryPage,
-    // Keep the build-time product metadata intact until the matching live record is loaded.
-    enabled:productMetaReady &&
-      (!isBrandDetail || (!loading && brand !== null)) &&
-      (!isCategoryDetail || (!loading && Boolean(activeCategory))),
+    title: pageMeta.title + " | الصفوة للتجارة في عُمان",
+    description: pageMeta.description,
+    path: pageMeta.path,
+    jsonLd: pageMeta.jsonLd,
+    indexable: !nonIndexableQueryPage,
+    // Keep the static generator authoritative for product/brand/category HTML metadata and JSON-LD.
+    enabled: !isStaticCatalogueRoute,
   });
 
   const visibleProducts = products.filter((p)=> (!search || `${p.productName} ${p.brand} ${p.modelNumber}`.toLowerCase().includes(search.toLowerCase())) && (!category || p.category===category) && (!brandFilter || p.brand===brandFilter));
@@ -472,7 +475,7 @@ export default function ArabicPages() {
             <p className="mt-3 leading-7 text-smoke">{item.answer}</p>
           </details>)}</div>
         </section> : null}
-        <div className="mt-5"><PriceLabel/></div>
+        <div className="mt-5"><PriceLabel product={product}/></div>
         <Link to={`/ar/request-quote/?product=${encodeURIComponent(product.productName)}`} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
       </div>
     </div>}
@@ -498,7 +501,7 @@ export default function ArabicPages() {
     </Page>;
   }
 
-  if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><div className="grid h-14 w-20 shrink-0 place-items-center"><BrandLogo slug={b.slug} name={b.nameAr || b.name} monogram={b.monogram} logoPath={b.logoPath} className="max-h-full max-w-full object-contain"/></div><span className="font-display text-xl font-semibold">{b.nameAr || b.name}</span></Link>)}</div></Page>;
+  if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug.toLowerCase()}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><div className="grid h-14 w-20 shrink-0 place-items-center"><BrandLogo slug={b.slug} name={b.nameAr || b.name} monogram={b.monogram} logoPath={b.logoPath} className="max-h-full max-w-full object-contain"/></div><span className="font-display text-xl font-semibold">{b.nameAr || b.name}</span></Link>)}</div></Page>;
   if(isBrandDetail) return <Page title={brand?.nameAr || brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? (brand.descriptionAr || brand.about || brandAbout) : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7">
     <div className="border-r-2 border-safety bg-paper-2 px-4 py-3">
       <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-safety">ملخص فني سريع</p>

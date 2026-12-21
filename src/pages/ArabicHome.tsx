@@ -108,7 +108,7 @@ export default function ArabicHome() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {categories.filter((c) => c.slug !== "rental-equipment").map((c) => (
-                <Link key={c.slug} to={`/products/?cat=${c.slug}`} className="card-hard group overflow-hidden">
+                <Link key={c.slug} to={`/ar/categories/${c.slug.toLowerCase()}/`} className="card-hard group overflow-hidden">
                   <img src={c.imageUrl} alt={categoryArabic[c.slug] || c.name} loading="lazy" className="h-36 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   <div className="p-4">
                     <h3 className="font-display text-xl font-bold">{categoryArabic[c.slug] || c.name}</h3>
@@ -126,7 +126,7 @@ export default function ArabicHome() {
             <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">علامات تجارية للمعدات والأدوات</h2>
             <p className="mt-3 max-w-2xl leading-8 text-mist">تعرّف على العلامات التجارية المدرجة في كتالوج الصفوة للتجارة.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              {brands.map((brand) => <Link key={brand.slug} to={`/brands/${brand.slug}/`} className="border border-white/20 px-4 py-3 text-sm text-paper transition hover:border-safety hover:text-safety">{brand.name}</Link>)}
+              {brands.map((brand) => <Link key={brand.slug} to={`/ar/brands/${brand.slug.toLowerCase()}/`} className="border border-white/20 px-4 py-3 text-sm text-paper transition hover:border-safety hover:text-safety">{brand.name}</Link>)}
             </div>
             <Link to="/ar/brands/" className="mt-8 inline-flex border border-white/30 px-4 py-2 text-sm hover:border-safety">عرض جميع العلامات التجارية</Link>
           </div>

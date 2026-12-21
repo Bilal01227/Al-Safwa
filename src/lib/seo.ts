@@ -18,7 +18,7 @@ export function revealStaticProductPrerender(): void {
 const normalizePath = (value: string): string => {
   const clean = (value || "/").split(/[?#]/, 1)[0] || "/";
   const rooted = clean.startsWith("/") ? clean : "/" + clean;
-  return rooted === "/" ? "/" : rooted.replace(/\/+$/, "") + "/";
+  return rooted === "/" ? "/" : rooted.toLowerCase().replace(/\/+$/, "") + "/";
 };
 const upsertMeta=(selector:string,attrs:Record<string,string>,content:string)=>{let node=document.querySelector<HTMLMetaElement>(selector);if(!node){node=document.createElement("meta");Object.entries(attrs).forEach(([key,value])=>node!.setAttribute(key,value));document.head.appendChild(node);}node.content=content;};
 export function usePageMeta({title,description,path,image,type="website",keywords,jsonLd,indexable=true,enabled=true}:PageMeta):void{
@@ -27,18 +27,23 @@ useEffect(()=>{
 if (!enabled) return;
 const canonicalPath = normalizePath(path);
 const hasQueryString = queryString.length > 0;
-const canonicalUrl = SITE_ORIGIN + canonicalPath + (hasQueryString ? queryString : "");
 const staticIndexability = document.querySelector<HTMLMetaElement>('meta[name="al-safwa-indexability"]');
 const staticIndexabilityRoute = staticIndexability?.getAttribute("data-route") || "";
+const existingCanonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+const staticCanonicalHref = staticIndexabilityRoute === canonicalPath ? existingCanonical?.getAttribute("href") || "" : "";
+const canonicalUrl = staticCanonicalHref.startsWith(SITE_ORIGIN + "/")
+  ? staticCanonicalHref
+  : SITE_ORIGIN + canonicalPath;
+const canonicalPathForLinks = new URL(canonicalUrl).pathname;
 const staticallyNoindexed = staticIndexabilityRoute === canonicalPath && staticIndexability?.content === "noindex";
 const effectiveIndexable = indexable && !hasQueryString && !staticallyNoindexed;
-const isArabic=canonicalPath==="/ar/"||canonicalPath.startsWith("/ar/");
-const englishPath=isArabic?(canonicalPath.replace(/^\/ar(?=\/|$)/,"")||"/"):canonicalPath;
-const arabicPath=isArabic?canonicalPath:(canonicalPath==="/" ? "/ar/" : "/ar"+canonicalPath);
+const isArabic=canonicalPathForLinks==="/ar/"||canonicalPathForLinks.startsWith("/ar/");
+const englishPath=isArabic?(canonicalPathForLinks.replace(/^\/ar(?=\/|$)/,"")||"/"):canonicalPathForLinks;
+const arabicPath=isArabic?canonicalPathForLinks:(canonicalPathForLinks==="/" ? "/ar/" : "/ar"+canonicalPathForLinks);
 const localizedUrl=(value:string)=>SITE_ORIGIN+normalizePath(value);
 document.title=title;
 upsertMeta('meta[name="description"]',{name:"description"},description);
-upsertMeta('meta[name="robots"]',{name:"robots"},effectiveIndexable?"index, follow, max-image-preview:large, max-snippet:-1":"noindex, follow");
+upsertMeta('meta[name="robots"]',{name:"robots"},effectiveIndexable?"index, follow":"noindex, follow");
 upsertMeta('meta[property="og:title"]',{property:"og:title"},title);
 upsertMeta('meta[property="og:description"]',{property:"og:description"},description);
 upsertMeta('meta[property="og:type"]',{property:"og:type"},type==="product"?"product":type);
@@ -54,7 +59,9 @@ upsertMeta('meta[name="twitter:description"]',{name:"twitter:description"},descr
 if(image)upsertMeta('meta[name="twitter:image"]',{name:"twitter:image"},image);
 if(keywords?.length)upsertMeta('meta[name="keywords"]',{name:"keywords"},keywords.join(", "));
 let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}canonical.href=canonicalUrl;
+if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}
+document.querySelectorAll('link[rel="canonical"]').forEach(node=>{if(node!==canonical)node.remove();});
+canonical.href=canonicalUrl;
 const oldLd=document.getElementById("route-jsonld");oldLd?.remove();
 if(jsonLd){const script=document.createElement("script");script.id="route-jsonld";script.type="application/ld+json";script.textContent=JSON.stringify(jsonLd);document.head.appendChild(script);}
 },[title,description,path,image,type,keywords,jsonLd,indexable,enabled,queryString]);}

@@ -13,7 +13,7 @@ function setMeta(html, selector, attributes, content) {
 
 function errorShell(title, description) {
   let html = rootHtml.replace(/<title>[\s\S]*?<\/title>/i, '<title>' + title + '</title>');
-  html = setMeta(html, /<meta[^>]*name="robots"[^>]*>/i, 'name="robots"', "noindex,nofollow");
+  html = setMeta(html, /<meta[^>]*name="robots"[^>]*>/i, 'name="robots"', "noindex, follow");
   html = setMeta(html, /<meta[^>]*name="description"[^>]*>/i, 'name="description"', description);
   html = html.replace(/<link\s+rel="canonical"[^>]*>\s*/i, "");
   html = html.replace(/<meta[^>]*property="og:url"[^>]*>\s*/i, "");
@@ -35,7 +35,7 @@ const forbiddenDocument = `<!doctype html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>403 Access Restricted — Al Safwa Trading</title>
-  <meta name="robots" content="noindex,nofollow" />
+  <meta name="robots" content="noindex, follow" />
   <meta name="description" content="You do not have permission to access this resource. Contact Al Safwa Trading if you believe this is an error." />
   <style>
     :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; background: #f5f3ee; color: #17191d; }

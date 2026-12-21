@@ -38,6 +38,7 @@ jobs:
           node --check scripts/prepare-pages.mjs
           node --check scripts/prepare-error-pages.mjs
           node --check scripts/validate-seo-artifacts.mjs
+          node --check scripts/verify-seo-fix.mjs
           npm run typecheck
 
 
@@ -65,8 +66,8 @@ jobs:
           test -f dist/404.html
           test -f dist/403.html
           test -f dist/403/index.html
-          grep -q "noindex,nofollow" dist/404.html
-          grep -q "noindex,nofollow" dist/403.html
+          grep -Fq 'name="robots" content="noindex, follow"' dist/404.html
+          grep -Fq 'name="robots" content="noindex, follow"' dist/403.html
           ! grep -q 'rel="canonical"' dist/404.html
           test -d dist/assets
           test -f dist/products/index.html
@@ -125,13 +126,9 @@ jobs:
             grep -Fq '<loc>https://alsafwaoman.com/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-en.xml"
             test -s "dist/ar/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/ar/$PRODUCT_ROUTE/index.html"
-            # Only fully translated Arabic product pages are indexable and included in the Arabic sitemap.
-            if grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-ar.xml"; then
-              ! grep -Fq 'name="robots" content="noindex, follow"' "dist/ar/$PRODUCT_ROUTE/index.html"
-              grep -Fq 'name="robots" content="index, follow' "dist/ar/$PRODUCT_ROUTE/index.html"
-            else
-              grep -Fq 'name="robots" content="noindex, follow"' "dist/ar/$PRODUCT_ROUTE/index.html"
-            fi
+            # All published Arabic product routes stay indexable regardless of translation completeness.
+            grep -Fq 'name="robots" content="index, follow"' "dist/ar/$PRODUCT_ROUTE/index.html"
+            grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-ar.xml"
             grep -Fq 'id="static-product-content"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'id="static-product-content"' "dist/ar/$PRODUCT_ROUTE/index.html"
           done
@@ -151,6 +148,12 @@ jobs:
           grep -Fq "About Al Safwa Trading" dist/about/index.html
           grep -Fq "من نحن" dist/ar/about/index.html
           test -f dist/brands/index.html
+          test -s dist/categories/index.html
+          test -s dist/ar/categories/index.html
+          grep -Fq 'All product categories' dist/categories/index.html
+          grep -Fq 'جميع فئات المنتجات' dist/ar/categories/index.html
+          test -s dist/seo-title-length-report.json
+          node scripts/verify-seo-fix.mjs
           test -f dist/rental/index.html
           test -f dist/services/index.html
           test -f dist/repair/index.html
@@ -160,17 +163,15 @@ jobs:
           test -f dist/industrial-tools-nizwa/index.html
           test -f dist/ar/catalogue-qr/index.html
           test -f dist/ar/industrial-tools-nizwa/index.html
-          # Customer contact must remain the original direct-call and WhatsApp line.
+          # Business identity/contact values are injected from src/lib/business.ts at build time.
           grep -Fq '+968 9016 7345' dist/index.html
-          # Verified Google Maps opening hours must remain in the public entity schema.
-          grep -Fq '"openingHoursSpecification"' dist/index.html
-          grep -Fq '"opens": "07:00"' dist/index.html
-          grep -Fq '"opens": "15:30"' dist/index.html
-          grep -Fq '"opens": "13:30"' dist/index.html
-          grep -Fq '"opens": "08:30"' dist/index.html
-          ! grep -Fq '+968 9742 0541' dist/index.html
-          grep -Fq 'RGVW+9WM' dist/index.html
-          grep -Fq 'ChIJJ2Frsf77jj4RyRewZBd2WIY' dist/index.html
+          grep -Fq 'Nizwa, Sinaya' dist/index.html
+          grep -Fq 'Al Dakhiliyah Governorate, Sultanate of Oman' dist/index.html
+          ! grep -Fq '__BUSINESS_' dist/index.html
+          ! grep -Fq 'streetAddress' dist/index.html
+          ! grep -Fq 'openingHoursSpecification' dist/index.html
+          ! grep -Fq 'alsafwa-trading.example' dist/index.html
+          ! grep -Fq 'pending final verification' dist/index.html
           grep -Fq 'Nizwa, Sinaya' dist/contact/index.html
           grep -Fq 'الصناعية، نزوى' dist/ar/index.html
           test -f dist/ar/index.html
@@ -195,13 +196,9 @@ jobs:
           grep -Fq '<url>' dist/sitemap-pages.xml
           grep -Fq '<loc>https://alsafwaoman.com/about/</loc>' dist/sitemap-pages.xml
           grep -Fq '<loc>https://alsafwaoman.com/ar/about/</loc>' dist/sitemap-pages.xml
-          if [ -f dist/sitemap-products-ar.xml ]; then
-            grep -Fq 'sitemap-products-ar.xml' dist/sitemap.xml
-            grep -Fq '<url>' dist/sitemap-products-ar.xml
-          else
-            ! grep -Fq 'sitemap-products-ar.xml' dist/sitemap.xml
-            test ! -e dist/sitemap-products-ar.xml
-          fi
+          grep -Fq 'sitemap-products-ar.xml' dist/sitemap.xml
+          test -s dist/sitemap-products-ar.xml
+          grep -Fq '<url>' dist/sitemap-products-ar.xml
           test -f dist/llms.txt
           test -f dist/llms-full.txt
           test -f dist/brands/generac/index.html
@@ -262,6 +259,8 @@ jobs:
             /ar/products/cat-diesel-generator-650/ \
             /brands/generac/ \
             /brands/ingco/ \
+            /categories/ \
+            /ar/categories/ \
             /categories/generators/ \
             /categories/screwdrivers/ \
             /categories/ope/ \
@@ -296,11 +295,11 @@ jobs:
             grep -qi '<title>' "$output"
             grep -Fq "rel=\"canonical\" href=\"https://alsafwaoman.com$path" "$output"
             case "$path" in
-              /ar/products/?*|/ar/brands/?*|/ar/categories/?*)
+              /request-quote/*|/ar/request-quote/*)
                 grep -Fq 'name="robots" content="noindex, follow"' "$output"
                 ;;
-              /products/*|/brands/*|/categories/*)
-                grep -Fq 'name="robots" content="index, follow' "$output"
+              /ar/*|/products/*|/brands/*|/categories/*)
+                grep -Fq 'name="robots" content="index, follow"' "$output"
                 ;;
             esac
             rm -f "$output"
@@ -314,7 +313,8 @@ jobs:
           test "$query_status" = "200"
           grep -Fq 'id="parameterized-url-robots-guard"' "$query_page"
           grep -Fq 'robots.setAttribute("content", "noindex, follow")' "$query_page"
-          grep -Fq 'canonical.href = window.location.origin + window.location.pathname + window.location.search' "$query_page"
+          grep -Fq 'const cleanPath = window.location.pathname.toLowerCase()' "$query_page"
+          grep -Fq 'canonical.href = window.location.origin + (cleanPath === "/"' "$query_page"
           rm -f "$query_page"
           sitemap="$(mktemp)"
           curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
@@ -322,14 +322,20 @@ jobs:
           grep -q '<sitemapindex' "$sitemap"
           grep -Fq 'sitemap-products-en.xml' "$sitemap"
           grep -Fq 'sitemap-pages.xml' "$sitemap"
-          if grep -Fq 'sitemap-products-ar.xml' "$sitemap"; then
-            ar_sitemap_part="$(mktemp)"
+          grep -Fq 'sitemap-products-ar.xml' "$sitemap"
+          for sitemap_name in sitemap-products-en.xml sitemap-products-ar.xml sitemap-pages.xml; do
+            sitemap_part="$(mktemp)"
             curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
-              https://alsafwaoman.com/sitemap-products-ar.xml -o "$ar_sitemap_part"
-            grep -q '<url>' "$ar_sitemap_part"
-            ! grep -Fq '<loc>https://alsafwaoman.com/ar/products/cat-diesel-generator-650/</loc>' "$ar_sitemap_part"
-            rm -f "$ar_sitemap_part"
-          fi
+              "https://alsafwaoman.com/$sitemap_name" -o "$sitemap_part"
+            grep -q '<urlset' "$sitemap_part"
+            grep -q '<url>' "$sitemap_part"
+            rm -f "$sitemap_part"
+          done
+          ar_sitemap_part="$(mktemp)"
+          curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
+            https://alsafwaoman.com/sitemap-products-ar.xml -o "$ar_sitemap_part"
+          grep -Fq '<loc>https://alsafwaoman.com/ar/products/cat-diesel-generator-650/</loc>' "$ar_sitemap_part"
+          rm -f "$ar_sitemap_part"
           rm -f "$sitemap"
           for sitemap_name in sitemap-products-en.xml sitemap-pages.xml; do
             sitemap_part="$(mktemp)"
