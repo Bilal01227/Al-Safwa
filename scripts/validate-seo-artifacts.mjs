@@ -506,5 +506,5 @@ if (!llmsFull.includes("/products/cat-diesel-generator-650/")) {
 console.log(
   "SEO validation passed: " + allUrls.length + " indexable canonical URLs; " +
   productEnUrls.length + " English product pages; " + productArUrls.length +
-  " fully localized Arabic product pages; " + pagesSitemap.size + " core/brand/category pages."
+  " Arabic product pages; " + pagesSitemap.size + " core/brand/category pages."
 );
