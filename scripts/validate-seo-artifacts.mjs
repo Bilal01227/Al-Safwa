@@ -29,10 +29,9 @@ if (businessConfigLower.includes("aggregaterating") ||
 const sitemapIndex = await readFile(path.join(dist, "sitemap.xml"), "utf8");
 const requiredSitemaps = [
   "sitemap-products-en.xml",
-  "sitemap-products-ar.xml",
   "sitemap-pages.xml",
 ];
-const allowedSitemaps = new Set(requiredSitemaps);
+const allowedSitemaps = new Set([...requiredSitemaps, "sitemap-products-ar.xml"]);
 
 if (!/<sitemapindex\b/i.test(sitemapIndex)) {
   throw new Error("sitemap.xml must be a sitemap index.");
@@ -213,12 +212,11 @@ for (const url of allUrls) {
   }
 }
 
-const productEnUrls = sitemapByFile.get("sitemap-products-en.xml");
-const productArUrls = sitemapByFile.get("sitemap-products-ar.xml");
-if (!productEnUrls.length || !productArUrls.length) throw new Error("English and Arabic product sitemaps must both be populated.");
+const productEnUrls = sitemapByFile.get("sitemap-products-en.xml") || [];
+const productArUrls = sitemapByFile.get("sitemap-products-ar.xml") || [];
+if (!productEnUrls.length) throw new Error("English product sitemap must be populated.");
 const productArSet = new Set(productArUrls);
 const productSlugs = productEnUrls.map((url) => new URL(url).pathname.split("/").filter(Boolean).at(-1));
-if (productArUrls.length !== productEnUrls.length) throw new Error("English and Arabic product sitemap counts must match.");
 for (const slug of productSlugs) {
   const enUrl = origin + "/products/" + slug + "/";
   const arUrl = origin + "/ar/products/" + slug + "/";
@@ -227,13 +225,20 @@ for (const slug of productSlugs) {
   if (!isIndexFollow(enHtml) || canonicalOf(enHtml).length !== 1 || canonicalOf(enHtml)[0] !== enUrl || !routeInSitemap(enUrl)) {
     throw new Error("English product must be index, follow with self-canonical and sitemap entry: " + slug);
   }
-  if (!isIndexFollow(arHtml) || canonicalOf(arHtml).length !== 1 || canonicalOf(arHtml)[0] !== arUrl || !productArSet.has(arUrl)) {
-    throw new Error("Arabic product must be index, follow with self-canonical and sitemap entry: " + slug);
+  if (canonicalOf(arHtml).length !== 1 || canonicalOf(arHtml)[0] !== arUrl) {
+    throw new Error("Arabic product must keep a self-canonical: " + slug);
   }
+  const arIsIndexable = isIndexFollow(arHtml) && !isNoindex(arHtml);
   const enHref = enHtml.match(/hreflang="ar"[^>]*href="([^"]+)"/)?.[1];
   const arHref = arHtml.match(/hreflang="en"[^>]*href="([^"]+)"/)?.[1];
-  if (enHref !== arUrl || arHref !== enUrl) {
-    throw new Error("Product EN/AR hreflang links must be reciprocal: " + slug);
+  if (arIsIndexable) {
+    if (!productArSet.has(arUrl) || enHref !== arUrl || arHref !== enUrl) {
+      throw new Error("Translated Arabic product must be indexed, listed and have reciprocal EN/AR hreflang: " + slug);
+    }
+  } else {
+    if (!isNoindex(arHtml) || productArSet.has(arUrl) || enHref || arHref) {
+      throw new Error("Untranslated Arabic product must be noindex, absent from sitemap and excluded from hreflang: " + slug);
+    }
   }
 }
 
@@ -458,8 +463,8 @@ const englishTitleRows = titleRows.filter((row) => !row.route.startsWith("/ar/")
 const arabicTitleRows = titleRows.filter((row) => row.route.startsWith("/ar/"));
 const englishOver70 = englishTitleRows.filter((row) => row.length > 70);
 const arabicOver70 = arabicTitleRows.filter((row) => row.length > 70);
-if (titleRows.length !== productEnUrls.length + productArUrls.length) {
-  throw new Error("SEO title audit route count differs from the built EN/AR product sitemap counts.");
+if (titleRows.length !== englishProductDirectories.length + arabicProductDirectories.length) {
+  throw new Error("SEO title audit route count differs from the generated EN/AR product route counts.");
 }
 if (englishOver70.length || arabicOver70.length) {
   throw new Error("Product title length audit failed: EN " + englishOver70.length +
