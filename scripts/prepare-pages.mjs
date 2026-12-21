@@ -226,8 +226,14 @@ function collectionProductCount(record, isBrand) {
 function isRouteIndexable(route) {
   const normalized = String(route || "/").toLowerCase().replace(/\/+$/, "") || "/";
   if (/^\/(?:ar\/)?request-quote(?:\/|$)/i.test(normalized)) return false;
-  const product = normalized.match(/^\/(?:ar\/)?products\/([a-z0-9-]+)$/);
-  if (product) return productBySlug.has(product[1].toLowerCase());
+  const product = normalized.match(/^\/(ar\/)?products\/([a-z0-9-]+)$/);
+  if (product) {
+    const record = productBySlug.get(product[2].toLowerCase());
+    if (!record) return false;
+    // Arabic product pages are indexable only when their complete Arabic
+    // translation is present; otherwise keep the generated route noindex.
+    return !product[1] || hasArabicProductTranslation(record);
+  }
   const collection = normalized.match(/^\/(?:ar\/)?(brands|categories)\/([a-z0-9-]+)$/);
   if (collection) {
     const isBrand = collection[1] === "brands";
