@@ -783,7 +783,7 @@ function renderStaticProductContent(record, route) {
       { "@type": "ListItem", position: 3, name: localizedName, item: url },
     ],
   };
-  return { body, jsonLd: [productSchema, breadcrumbSchema], localizedName, indexable: true };
+  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName, indexable: true };
 }
 
 
