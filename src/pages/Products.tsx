@@ -188,7 +188,7 @@ export function ProductsPage() {
                 Try clearing a filter — or ask us directly: we source equipment beyond the published catalogue.
               </p>
               <div className="mt-6 flex justify-center gap-3">
-                <CTAButton variant="dark" className="h-10 px-4 text-[15px]" to="/request-quote">
+                <CTAButton variant="dark" className="h-10 px-4 text-[15px]" to="/request-quote/">
                   Request Requote
                 </CTAButton>
                 <button
@@ -229,7 +229,7 @@ export function ProductsPage() {
                 <CTAButton href={waHref()} variant="wa">
                   <IcWhatsApp /> WhatsApp us
                 </CTAButton>
-                <CTAButton to="/request-quote" variant="safety">
+                <CTAButton to="/request-quote/" variant="safety">
                   Request Requote <IcArrowRight width={16} height={16} />
                 </CTAButton>
               </div>
@@ -390,7 +390,8 @@ export function ProductDetailPage() {
       : undefined,
     indexable: productMatchesSlug,
     // Leave the accurate build-time title/description in place while the live lookup is pending.
-    enabled: productMatchesSlug || product === undefined,
+    // The static generator is authoritative for SEO metadata and product schema.
+    enabled: false,
   });
 
   if (product === null && lookupError) {
@@ -436,7 +437,7 @@ export function ProductDetailPage() {
           This item may not be published yet. Ask us directly — if it exists, we can source it.
         </p>
         <div className="mt-8 flex justify-center gap-3">
-          <CTAButton to="/products" variant="dark">
+          <CTAButton to="/products/" variant="dark">
             Back to catalogue
           </CTAButton>
           <CTAButton href={waHref()} variant="wa">
@@ -451,7 +452,13 @@ export function ProductDetailPage() {
   const displayName = p.productName.toLowerCase().startsWith(p.brand.toLowerCase()) ? p.productName : `${p.brand} ${p.productName}`;
   const specificationEntries = Object.entries(p.specifications || {});
   const quickTechnicalSummary = p.quickSummaryEn || p.shortDescription || p.description || `${p.brand} ${p.productName} is listed by Al Safwa Trading in Oman. Confirm the exact model, configuration and technical ratings before ordering.`;
-  const showPrice = p.verified && p.price !== null;
+  const normalizedAvailability = p.availability.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  const hasVerifiedVisibleOffer = p.verified &&
+    typeof p.price === "number" && Number.isFinite(p.price) && p.price > 0 &&
+    p.currency.toUpperCase() === "OMR" &&
+    (p.priceType === "fixed" || p.priceType === "starting_from") &&
+    ["in_stock", "low_stock", "out_of_stock"].includes(normalizedAvailability);
+  const showPrice = hasVerifiedVisibleOffer;
 
   return (
     <>
@@ -459,7 +466,7 @@ export function ProductDetailPage() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-mist sm:px-6">
           <Link to="/" className="hover:text-safety">Home</Link>
           <span className="text-safety">/</span>
-          <Link to="/products" className="hover:text-safety">Products</Link>
+          <Link to="/products/" className="hover:text-safety">Products</Link>
           <span className="text-safety">/</span>
           <span className="text-paper">{p.modelNumber && p.modelNumber !== "—" ? p.modelNumber : p.productName}</span>
         </div>
@@ -516,7 +523,7 @@ export function ProductDetailPage() {
                     <div>
                       <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-smoke">Price</p>
                       <p className="mt-1 font-display text-2xl font-semibold uppercase">
-                        {showPrice ? `${p.currency} ${p.price}` : "Contact for price"}
+                        {showPrice ? `${p.priceType === "starting_from" ? "From " : ""}OMR ${p.price}` : "Contact for price"}
                       </p>
                     </div>
                   </div>

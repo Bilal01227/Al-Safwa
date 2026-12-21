@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Power Tools &amp; Industrial Equipment in Nizwa, Oman | Al Safwa Trading</title>
+    <title>Power Tools &amp; Industrial Equipment in Nizwa, Oman | __BUSINESS_NAME__</title>
     <meta
       name="description"
-      content="Power tools, industrial equipment, safety gear, motors and pumps in Nizwa, Oman. Al Safwa Trading provides equipment rental, repair and maintenance across Oman."
+      content="Power tools, industrial equipment, safety gear, motors and pumps in Nizwa, Oman. __BUSINESS_NAME__ provides equipment rental, repair and maintenance across Oman."
     />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://alsafwaoman.com/" />
     <!-- Keep faceted and prefilled URLs out of the index before the SPA hydrates. -->
     <script id="parameterized-url-robots-guard">
@@ -24,15 +24,16 @@
           canonical.rel = "canonical";
           document.head.appendChild(canonical);
         }
-        canonical.href = window.location.origin + window.location.pathname + window.location.search;
+        const cleanPath = window.location.pathname.toLowerCase();
+        canonical.href = window.location.origin + (cleanPath === "/" ? "/" : cleanPath.replace(/\/+$/, "") + "/");
       })();
     </script>
     <meta name="theme-color" content="#10141a" />
 
     <!-- Open Graph / social sharing -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Al Safwa Trading" />
-    <meta property="og:title" content="Power Tools & Industrial Equipment in Nizwa, Oman | Al Safwa Trading" />
+    <meta property="og:site_name" content="__BUSINESS_NAME__" />
+    <meta property="og:title" content="Power Tools & Industrial Equipment in Nizwa, Oman | __BUSINESS_NAME__" />
     <meta
       property="og:description"
       content="Power tools, industrial equipment and safety supplies in Nizwa, Oman, with equipment rental, repair and maintenance support across Oman."
@@ -40,7 +41,7 @@
     <meta property="og:locale" content="en_OM" />
     <meta property="og:image" content="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=82" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Al Safwa Trading — Industrial Tools, Equipment & Machinery in Oman" />
+    <meta name="twitter:title" content="__BUSINESS_NAME__ — Industrial Tools, Equipment & Machinery in Oman" />
     <meta name="twitter:description" content="Power tools and industrial equipment in Nizwa, Oman. Rental, repair and maintenance support across Oman." />
     <meta name="twitter:image" content="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=82" />
 
@@ -76,16 +77,15 @@
           {
             "@type": ["Organization", "HardwareStore"],
             "@id": "https://alsafwaoman.com/#organization",
-            "name": "Al Safwa Trading",
+            "name": "__BUSINESS_NAME__",
             "description": "Industrial tools, equipment and machinery supply, rental, repair and maintenance in Oman.",
             "url": "https://alsafwaoman.com/",
-            "sameAs": ["https://www.google.com/maps/search/?api=1&query=place_id%3AChIJJ2Frsf77jj4RyRewZBd2WIY"],
-            "telephone": "+968 9016 7345",
+            "sameAs": ["__BUSINESS_MAPS_URL__"],
+            "telephone": "__BUSINESS_PHONE__",
             "address": {
               "@type": "PostalAddress",
-              "streetAddress": "RGVW+9WM",
-              "addressLocality": "Nizwa, Sinaya",
-              "addressRegion": "Al Dakhiliyah Governorate",
+              "addressLocality": "__BUSINESS_ADDRESS_LINE_1__",
+              "addressRegion": "__BUSINESS_ADDRESS_LINE_2__",
               "addressCountry": "OM"
             },
             "areaServed": [
@@ -97,38 +97,6 @@
               { "@type": "Place", "name": "Duqm" },
               { "@type": "AdministrativeArea", "name": "Gulf Cooperation Council (GCC)" }
             ],
-            "openingHoursSpecification": [
-              {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Saturday"],
-                "opens": "07:00",
-                "closes": "13:00"
-              },
-              {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Saturday"],
-                "opens": "15:30",
-                "closes": "20:00"
-              },
-              {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": "Thursday",
-                "opens": "07:00",
-                "closes": "13:00"
-              },
-              {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": "Thursday",
-                "opens": "13:30",
-                "closes": "20:00"
-              },
-              {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": "Friday",
-                "opens": "08:30",
-                "closes": "11:00"
-              }
-            ],
             "knowsAbout": [
               "Industrial power tools", "Hand tools", "Safety equipment", "Electric motors",
               "Water pumps", "Industrial spare parts", "Machinery rental", "Equipment repair",
@@ -136,7 +104,7 @@
             ],
             "contactPoint": {
               "@type": "ContactPoint",
-              "telephone": "+968 9016 7345",
+              "telephone": "__BUSINESS_PHONE__",
               "contactType": "sales and customer enquiries",
               "areaServed": "OM",
               "availableLanguage": ["English", "Arabic"]
@@ -146,7 +114,7 @@
             "@type": "WebSite",
             "@id": "https://alsafwaoman.com/#website",
             "url": "https://alsafwaoman.com/",
-            "name": "Al Safwa Trading",
+            "name": "__BUSINESS_NAME__",
             "publisher": { "@id": "https://alsafwaoman.com/#organization" },
             "inLanguage": ["en-OM", "ar-OM"],
             "potentialAction": {

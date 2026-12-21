@@ -147,13 +147,14 @@ export function CTAButton({
 
 /* ── Badges & tags ─────────────────────────────────────────────── */
 export const AvailabilityBadge = ({ text = "Contact for price" }: { text?: string }) => {
+  const arabic = typeof window !== "undefined" && window.location.pathname.toLowerCase().startsWith("/ar/");
   const labels: Record<string, string> = {
-    in_stock: "In stock",
-    low_stock: "Limited stock",
-    out_of_stock: "Out of stock",
-    contact_for_availability: "Request Requote",
-    contact_for_price: "Request Requote",
-    discontinued: "Discontinued",
+    in_stock: arabic ? "متوفر" : "In stock",
+    low_stock: arabic ? "كمية محدودة" : "Limited stock",
+    out_of_stock: arabic ? "غير متوفر حالياً" : "Out of stock",
+    contact_for_availability: arabic ? "تواصل للتحقق من التوفر" : "Contact for availability",
+    contact_for_price: arabic ? "تواصل لطلب السعر" : "Contact for price",
+    discontinued: arabic ? "متوقف" : "Discontinued",
   };
   const label = labels[text] || text.replace(/[_-]+/g, " ");
   return (

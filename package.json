@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --base=/ && node scripts/prepare-pages.mjs && node scripts/prepare-error-pages.mjs && node scripts/validate-seo-artifacts.mjs",
-    "typecheck": "tsc --noEmit"
+    "build": "vite build --base=/ && node scripts/prepare-pages.mjs && node scripts/prepare-error-pages.mjs && node scripts/verify-seo-fix.mjs",
+    "typecheck": "tsc --noEmit",
+    "verify:seo": "node scripts/verify-seo-fix.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",

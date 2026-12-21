@@ -52,7 +52,7 @@ export default function LocalLandingPage({ locale = "en" }: { locale?: "en" | "a
           <div className="mt-14">
             <h2 className="font-display text-3xl font-semibold uppercase">{arabic ? "أقسام المنتجات" : "Product divisions"}</h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {divisions.map((category) => <Link key={category.slug} to={prefix + "/products/?cat=" + category.slug} className="border border-ink/15 bg-card p-5 transition-colors hover:border-safety"><span className="font-mono text-[10px] uppercase tracking-[0.12em] text-safety">{category.name}</span><p className="mt-2 font-display text-xl font-semibold uppercase">{arabic ? "تصفح المنتجات" : "Browse listed products"}</p></Link>)}
+              {divisions.map((category) => <Link key={category.slug} to={prefix + "/categories/" + category.slug.toLowerCase() + "/"} className="border border-ink/15 bg-card p-5 transition-colors hover:border-safety"><span className="font-mono text-[10px] uppercase tracking-[0.12em] text-safety">{category.name}</span><p className="mt-2 font-display text-xl font-semibold uppercase">{arabic ? "تصفح المنتجات" : "Browse listed products"}</p></Link>)}
             </div>
           </div>
           <div className="mt-14 grid gap-8 md:grid-cols-2">

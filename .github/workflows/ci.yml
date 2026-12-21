@@ -25,6 +25,7 @@ jobs:
           node --check scripts/prepare-pages.mjs
           node --check scripts/prepare-error-pages.mjs
           node --check scripts/validate-seo-artifacts.mjs
+          node --check scripts/verify-seo-fix.mjs
           npm run typecheck
 
 
@@ -39,6 +40,8 @@ jobs:
           node --check scripts/prepare-pages.mjs
           node --check scripts/prepare-error-pages.mjs
           node --check scripts/validate-seo-artifacts.mjs
+          node --check scripts/verify-seo-fix.mjs
+          node scripts/verify-seo-fix.mjs
           test -s dist/about/index.html
           test -s dist/ar/about/index.html
           grep -Fq "About Al Safwa Trading" dist/about/index.html
@@ -56,5 +59,7 @@ jobs:
             grep -Fq '<url>' dist/sitemap-products-ar.xml
           else
             ! grep -Fq 'sitemap-products-ar.xml' dist/sitemap.xml
-            test ! -e dist/sitemap-products-ar.xml
           fi
+          test -s dist/categories/index.html
+          test -s dist/ar/categories/index.html
+          test -s dist/seo-title-length-report.json

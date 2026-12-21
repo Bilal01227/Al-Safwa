@@ -99,7 +99,7 @@ export default function Home() {
                 <CTAButton href={waHref(waGeneralMessage())} variant="wa">
                   <IcWhatsApp /> WhatsApp Us
                 </CTAButton>
-                <CTAButton to="/request-quote" variant="safety">
+                <CTAButton to="/request-quote/" variant="safety">
                   Request a Quote <IcArrowRight width={18} height={18} />
                 </CTAButton>
                 <CTAButton to="/products/" variant="outlineLight">
@@ -173,7 +173,7 @@ export default function Home() {
               return (
                 <Reveal key={c.slug} delay={i * 60}>
                   <Link
-                    to={isRental ? "/rental" : `/products/?cat=${c.slug}`}
+                    to={isRental ? "/rental/" : `/categories/${c.slug.toLowerCase()}/`}
                     className="card-hard group block h-full overflow-hidden"
                   >
                     <div className="relative h-40 overflow-hidden bg-paper-2">
@@ -221,7 +221,7 @@ export default function Home() {
                     We source equipment and spare parts beyond the published catalogue.
                   </p>
                 </div>
-                <CTAButton to="/request-quote" variant="safety" className="mt-5 h-10 text-[15px]">
+                <CTAButton to="/request-quote/" variant="safety" className="mt-5 h-10 text-[15px]">
                   Request a Quote <IcArrowRight width={16} height={16} />
                 </CTAButton>
               </div>
@@ -249,14 +249,14 @@ export default function Home() {
         <div className="mx-auto mt-8 grid max-w-7xl grid-cols-2 gap-4 px-4 sm:px-6 md:grid-cols-4">
           {liveBrands.map((b, i) => (
             <Reveal key={b.slug} delay={(i % 4) * 70}>
-              <Link to={`/brands/${b.slug}`} className="card-steel group flex h-full flex-col p-5">
+              <Link to={`/brands/${b.slug.toLowerCase()}/`} className="card-steel group flex h-full flex-col p-5">
                 <div className="flex items-start justify-between">
                   <span className="relative grid h-12 w-12 place-items-center border border-steel-3 font-display text-xl font-semibold text-caution transition-colors group-hover:border-safety group-hover:text-safety">
                     {!b.logoPath && <span className="font-mono text-[8px] uppercase tracking-[0.08em] text-mist">Logo pending</span>}
                     {b.logoPath && <img src={getBrandLogoUrl(b.logoPath)} alt={`${b.name} logo`} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className={`absolute inset-0 h-full w-full ${b.slug === "chicago-pneumatic" ? "bg-ink" : "bg-white"} p-1 object-contain`} />}
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-mist">
-                    {liveDataLoaded ? liveProducts.filter((pr) => pr.brandSlug === b.slug).length || "—" : "—"} items
+                    {liveDataLoaded ? liveProducts.filter((pr) => pr.brandSlug === b.slug).length + " items" : "Browse listings"}
                   </span>
                 </div>
                 <h3 className="mt-4 font-display text-2xl font-semibold uppercase text-paper transition-colors group-hover:text-safety">
@@ -363,7 +363,7 @@ export default function Home() {
                 ].map(([name, sub, cat]) => (
                   <Link
                     key={name}
-                    to={`/rental?cat=${encodeURIComponent(cat)}`}
+                    to={`/rental/?cat=${encodeURIComponent(cat)}`}
                     className="group flex items-center justify-between gap-4 border-b border-white/10 py-4 transition-colors hover:border-safety"
                   >
                     <div>
@@ -381,7 +381,7 @@ export default function Home() {
                 ))}
               </div>
               <div className="mt-8 flex flex-wrap gap-3">
-                <CTAButton to="/rental" variant="safety">
+                <CTAButton to="/rental/" variant="safety">
                   Explore rental fleet <IcArrowRight width={18} height={18} />
                 </CTAButton>
                 <CTAButton to="/request-quote?intent=rental" variant="outlineLight">
@@ -611,7 +611,7 @@ export default function Home() {
                   <CTAButton to="/contact" variant="dark" className="h-10 px-4 text-[15px]">
                     Contact page <IcArrowRight width={16} height={16} />
                   </CTAButton>
-                  <CTAButton to="/request-quote" variant="outlineDark" className="h-10 px-4 text-[15px]">
+                  <CTAButton to="/request-quote/" variant="outlineDark" className="h-10 px-4 text-[15px]">
                     Request quote
                   </CTAButton>
                 </div>
