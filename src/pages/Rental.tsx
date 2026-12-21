@@ -11,9 +11,9 @@ import { IcWhatsApp, IcPhone, IcArrowRight } from "../components/icons";
 
 export default function RentalPage() {
   usePageMeta({
-    title: siteTitle("Equipment & Machinery Rental"),
+    title: siteTitle("Equipment Rental Enquiries in Nizwa, Oman"),
     description:
-      "Machinery, construction equipment, generators, power tools, welding sets and compressors for rent in Oman from Al Safwa Trading. Request a rental quote.",
+      "Request an equipment rental quotation from Al Safwa Trading in Nizwa, Oman. Enquire about listed power tools, generators, pumps, compressors and site equipment. Exact models, sourcing, availability, delivery and rental terms are confirmed per request.",
     path: "/rental",
   });
 
@@ -46,8 +46,8 @@ export default function RentalPage() {
     <>
       <PageHeader
         crumb="Rental"
-        title="Machinery & Equipment Rental"
-        lead="Browse a broad equipment rental enquiry catalogue for construction, industrial and infrastructure projects. Specifications, transport, operators and rental rates are confirmed per project."
+        title="Equipment Rental Enquiries in Nizwa, Oman"
+        lead="Request a rental quotation for listed tools, generators, pumps, compressors and site equipment from Al Safwa Trading in Nizwa. This is an enquiry catalogue, not a live fleet or stock list. Sourcing, availability, rental period, transport and operator requirements are confirmed before quotation."
         ghost="RENT"
       />
 
@@ -149,9 +149,9 @@ export default function RentalPage() {
             <div className="mt-12 flex flex-wrap items-center justify-between gap-6 bg-ink p-6 md:p-8">
               <div>
                 <h2 className="font-display text-3xl font-semibold uppercase text-paper">
-                  Need equipment on site this week?
+                  Planning equipment for an Oman project?
                 </h2>
-                <p className="mt-1 text-mist">Send the equipment type, rental period and site location to request pricing.</p>
+                <p className="mt-1 text-mist">Send the equipment type, Nizwa or Oman site location, required dates and rental duration. The team confirms sourcing, availability and terms before quoting.</p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <CTAButton href={waHref("Hello, I need to rent equipment for a site in Oman. Please provide rental pricing and terms.")} variant="wa">
