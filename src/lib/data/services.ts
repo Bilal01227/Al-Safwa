@@ -93,15 +93,15 @@ export const services: Service[] = [
   {
     slug: "field-service",
     name: "Field Service",
-    tagline: "Technicians at your site, anywhere in Oman.",
+    tagline: "Site visits in Nizwa and Oman by prior confirmation.",
     summary:
-      "Not everything can be moved to a workshop. Our field service reaches your site for on-the-spot inspection, repair and maintenance support across Oman.",
+      "When equipment cannot be moved to a workshop, send the site location and equipment details. Al Safwa Trading reviews each request and confirms whether a field visit can be arranged in Nizwa or elsewhere in Oman before booking.",
     scope: [
-      "On-site inspection and diagnosis",
-      "On-site repair where practical",
-      "Installation & commissioning support",
-      "Breakdown call-outs",
-      "Coverage across Oman",
+      "On-site inspection when confirmed",
+      "On-site repair where practical and agreed",
+      "Installation and commissioning enquiries",
+      "Breakdown call-out enquiries",
+      "Location, timing and availability confirmed per request",
     ],
     process: [
       { title: "Call-out request", detail: "Tell us the location and the equipment involved." },
