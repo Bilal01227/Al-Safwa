@@ -310,14 +310,22 @@ jobs:
                 grep -Fq 'name="robots" content="noindex, follow"' "$output"
                 ;;
               /ar/products/)
-                grep -Fq 'name="robots" content="index, follow"' "$output"
+                if ! grep -Eq 'name="robots" content="index, follow(,[^"]*)?"' "$output"; then
+                  echo "::error::Expected an indexable robots directive for $path"
+                  grep -oiE '<meta name="robots"[^>]*>' "$output" || true
+                  exit 1
+                fi
                 ;;
               /ar/products/*)
                 # Product-level Arabic indexability is checked against the generated sitemap in the build validator.
                 : 
                 ;;
               /ar/*|/products/*|/brands/*|/categories/*)
-                grep -Fq 'name="robots" content="index, follow"' "$output"
+                if ! grep -Eq 'name="robots" content="index, follow(,[^"]*)?"' "$output"; then
+                  echo "::error::Expected an indexable robots directive for $path"
+                  grep -oiE '<meta name="robots"[^>]*>' "$output" || true
+                  exit 1
+                fi
                 ;;
             esac
             rm -f "$output"
