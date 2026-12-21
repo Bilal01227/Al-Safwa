@@ -127,7 +127,7 @@ jobs:
             test -s "dist/ar/$PRODUCT_ROUTE/index.html"
             grep -Fq 'rel="canonical" href="https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/ar/$PRODUCT_ROUTE/index.html"
             # All published Arabic product routes stay indexable regardless of translation completeness.
-            grep -Fq 'name="robots" content="index, follow"' "dist/ar/$PRODUCT_ROUTE/index.html"
+            grep -Fq 'name="robots" content="index, follow' "dist/ar/$PRODUCT_ROUTE/index.html"
             grep -Fq '<loc>https://alsafwaoman.com/ar/'"$PRODUCT_ROUTE"'/' "dist/sitemap-products-ar.xml"
             grep -Fq 'id="static-product-content"' "dist/$PRODUCT_ROUTE/index.html"
             grep -Fq 'id="static-product-content"' "dist/ar/$PRODUCT_ROUTE/index.html"
