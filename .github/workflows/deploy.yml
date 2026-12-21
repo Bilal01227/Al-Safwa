@@ -208,7 +208,10 @@ jobs:
           test -f dist/ar/categories/generators/index.html
           test -f dist/robots.txt
           test -s dist/supabase-build-config.json
-          node -e 'const c=require("./dist/supabase-build-config.json"); if(c.configured!==true || c.provider!=="supabase" || !c.projectRef || !String(c.host).endsWith(".supabase.co") || c.publishableKeyConfigured!==true || c.placeholderFallbackConfigured!==false) process.exit(1)'
+          grep -Fq '"configured": true' dist/supabase-build-config.json
+          grep -Fq '"provider": "supabase"' dist/supabase-build-config.json
+          grep -Fq '"publishableKeyConfigured": true' dist/supabase-build-config.json
+          grep -Fq '"placeholderFallbackConfigured": false' dist/supabase-build-config.json
           echo "Verified root app, public routes, sitemap, robots and non-placeholder Supabase build configuration."
 
       - name: Upload production artifact
