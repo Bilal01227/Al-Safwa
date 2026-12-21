@@ -311,14 +311,14 @@ jobs:
                 grep -Fq 'name="robots" content="noindex, follow"' "$output"
                 ;;
               /ar/products/)
-                grep -Fq 'name="robots" content="index, follow"' "$output"
+                grep -Eq 'name="robots" content="index, follow([,"]|$)' "$output"
                 ;;
               /ar/products/*)
                 # Product-level Arabic indexability is checked against the generated sitemap in the build validator.
                 : 
                 ;;
               /ar/*|/products/*|/brands/*|/categories/*)
-                grep -Fq 'name="robots" content="index, follow"' "$output"
+                grep -Eq 'name="robots" content="index, follow([,"]|$)' "$output"
                 ;;
             esac
             rm -f "$output"
