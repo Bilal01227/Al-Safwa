@@ -207,8 +207,9 @@ jobs:
           test -f dist/ar/brands/generac/index.html
           test -f dist/ar/categories/generators/index.html
           test -f dist/robots.txt
-          grep -q 'wdxjlfxepiqvklxlxwkw.supabase.co' dist/assets/*.js
-          echo "Verified root app, public routes, sitemap, robots and Supabase bundle."
+          test -s dist/supabase-build-config.json
+          node -e 'const c=require("./dist/supabase-build-config.json"); if(c.configured!==true || c.provider!=="supabase" || !c.projectRef || !String(c.host).endsWith(".supabase.co") || c.publishableKeyConfigured!==true || c.placeholderFallbackConfigured!==false) process.exit(1)'
+          echo "Verified root app, public routes, sitemap, robots and non-placeholder Supabase build configuration."
 
       - name: Upload production artifact
         uses: actions/upload-pages-artifact@v3

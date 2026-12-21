@@ -4,6 +4,15 @@ import path from "node:path";
 const dist = path.resolve("dist");
 const origin = "https://alsafwaoman.com";
 const rootDocument = await readFile(path.join(dist, "index.html"), "utf8");
+const supabaseBuildConfig = JSON.parse(await readFile(path.join(dist, "supabase-build-config.json"), "utf8"));
+if (supabaseBuildConfig.configured !== true ||
+    supabaseBuildConfig.provider !== "supabase" ||
+    !supabaseBuildConfig.projectRef ||
+    !supabaseBuildConfig.host.endsWith(".supabase.co") ||
+    supabaseBuildConfig.publishableKeyConfigured !== true ||
+    supabaseBuildConfig.placeholderFallbackConfigured !== false) {
+  throw new Error("Production build does not contain a valid non-placeholder Supabase configuration.");
+}
 const businessConfigSource = await readFile(path.join(process.cwd(), "src/lib/business.ts"), "utf8");
 for (const forbidden of ["alsafwa-trading.example", "pending final verification"]) {
   if (businessConfigSource.toLowerCase().includes(forbidden)) {

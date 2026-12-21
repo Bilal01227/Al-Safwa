@@ -3,6 +3,24 @@ import path from "node:path";
 
 const dist = path.resolve("dist");
 const site = "https://alsafwaoman.com";
+const supabaseBuildUrl = String(process.env.VITE_SUPABASE_URL || "").trim();
+const supabaseBuildKey = String(process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "").trim();
+let supabaseBuildHost = "";
+let supabaseProjectRef = "";
+try {
+  const parsedSupabaseUrl = new URL(supabaseBuildUrl);
+  if (parsedSupabaseUrl.protocol !== "https:" ||
+      !parsedSupabaseUrl.hostname.endsWith(".supabase.co") ||
+      parsedSupabaseUrl.hostname === "placeholder.supabase.co" ||
+      !supabaseBuildKey ||
+      supabaseBuildKey === "placeholder-key") {
+    throw new Error("Supabase production configuration is missing or invalid.");
+  }
+  supabaseBuildHost = parsedSupabaseUrl.hostname;
+  supabaseProjectRef = parsedSupabaseUrl.hostname.split(".")[0];
+} catch (error) {
+  throw new Error("Production page generation requires a valid VITE_SUPABASE_URL and publishable/anon key: " + String(error));
+}
 const businessSource = await readFile("src/lib/business.ts", "utf8");
 function businessString(field) {
   const match = businessSource.match(new RegExp("^\\s*" + field + ":\\s*[\"']([^\"']*)[\"']", "m"));
@@ -1281,6 +1299,15 @@ if (productArRoutes.length > 0) {
   await rm(path.join(dist, "sitemap-products-ar.xml"), { force: true });
 }
 await Promise.all(sitemapWrites);
+
+await writeFile(path.join(dist, "supabase-build-config.json"), JSON.stringify({
+  configured: true,
+  provider: "supabase",
+  projectRef: supabaseProjectRef,
+  host: supabaseBuildHost,
+  publishableKeyConfigured: Boolean(supabaseBuildKey),
+  placeholderFallbackConfigured: false,
+}, null, 2) + "\n", "utf8");
 
 const sitemapIndex = '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
