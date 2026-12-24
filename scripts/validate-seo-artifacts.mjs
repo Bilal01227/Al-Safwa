@@ -484,18 +484,18 @@ const titleReport = JSON.parse(await readFile(path.join(dist, "seo-title-length-
 const titleRows = Array.isArray(titleReport.rows) ? titleReport.rows : [];
 const englishTitleRows = titleRows.filter((row) => !row.route.startsWith("/ar/"));
 const arabicTitleRows = titleRows.filter((row) => row.route.startsWith("/ar/"));
-const englishOver65 = englishTitleRows.filter((row) => row.length > 65);
-const arabicOver65 = arabicTitleRows.filter((row) => row.length > 65);
+const englishOver60 = englishTitleRows.filter((row) => row.length > 60);
+const arabicOver60 = arabicTitleRows.filter((row) => row.length > 60);
 if (titleRows.length !== englishProductDirectories.length + arabicProductDirectories.length) {
   throw new Error("SEO title audit route count differs from the generated EN/AR product route counts.");
 }
-if (englishOver65.length || arabicOver65.length) {
-  throw new Error("Product title length audit failed: EN " + englishOver65.length +
-    " over 65; AR " + arabicOver65.length + " over 65.");
+if (englishOver60.length || arabicOver60.length) {
+  throw new Error("Product title length audit failed: EN " + englishOver60.length +
+    " over 60; AR " + arabicOver60.length + " over 60.");
 }
 console.log("PRODUCT TITLE LENGTH AUDIT");
-console.log("English product titles: " + englishTitleRows.length + " | >65 chars: " + englishOver65.length);
-console.log("Arabic product titles: " + arabicTitleRows.length + " | >65 chars: " + arabicOver65.length);
+console.log("English product titles: " + englishTitleRows.length + " | >60 chars: " + englishOver60.length);
+console.log("Arabic product titles: " + arabicTitleRows.length + " | >60 chars: " + arabicOver60.length);
 console.log("Maximum product title length: " + titleReport.maxLength);
 
 const generacUrl = origin + "/brands/generac/";
