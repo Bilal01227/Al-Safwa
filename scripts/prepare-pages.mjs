@@ -46,7 +46,7 @@ const businessPhoneHref = "tel:" + businessConfig.phone.replace(/[^+\d]/g, "");
 const businessWhatsAppHref = "https://wa.me/" + businessConfig.whatsappNumber.replace(/\D/g, "");
 const businessAddress = [businessConfig.addressLine1, businessConfig.addressLine2].filter(Boolean).join(", ");
 const faqContentSource = await readFile("src/lib/faqContent.ts", "utf8");
-const faqContentMatch = faqContentSource.match(/export const faqContent = ([\\s\\S]*?) as const;\\s*$/);
+const faqContentMatch = faqContentSource.match(/export const faqContent = ([\s\S]*?) as const;\s*$/);
 if (!faqContentMatch) throw new Error("Could not parse shared bilingual FAQ content.");
 const faqContent = JSON.parse(faqContentMatch[1]);
 const pages = new Map([
