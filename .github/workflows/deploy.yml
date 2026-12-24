@@ -239,7 +239,7 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Verify live routes, sitemap and product URLs after deployment
         run: |
-          set -euxo pipefail
+          set -eu
           for path in \
             / \
             /products/ \
@@ -298,7 +298,6 @@ jobs:
             /ar/products/cat-diesel-generator-de150e0/ \
             /products/12v32-gs-60hz/ \
             /ar/products/12v32-gs-60hz/; do
-            echo "Checking live route: $path"
             output="$(mktemp)"
             status="$(curl --show-error --silent --location --output "$output" --write-out '%{http_code}' \
               --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
@@ -311,14 +310,22 @@ jobs:
                 grep -Fq 'name="robots" content="noindex, follow"' "$output"
                 ;;
               /ar/products/)
-                grep -Eq 'name="robots" content="index, follow([,"]|$)' "$output"
+                if ! grep -Eq 'name="robots" content="index, follow(,[^"]*)?"' "$output"; then
+                  echo "::error::Expected an indexable robots directive for $path"
+                  grep -oiE '<meta name="robots"[^>]*>' "$output" || true
+                  exit 1
+                fi
                 ;;
               /ar/products/*)
                 # Product-level Arabic indexability is checked against the generated sitemap in the build validator.
                 : 
                 ;;
               /ar/*|/products/*|/brands/*|/categories/*)
-                grep -Eq 'name="robots" content="index, follow([,"]|$)' "$output"
+                if ! grep -Eq 'name="robots" content="index, follow(,[^"]*)?"' "$output"; then
+                  echo "::error::Expected an indexable robots directive for $path"
+                  grep -oiE '<meta name="robots"[^>]*>' "$output" || true
+                  exit 1
+                fi
                 ;;
             esac
             rm -f "$output"
