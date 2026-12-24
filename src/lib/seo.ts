@@ -65,4 +65,11 @@ canonical.href=canonicalUrl;
 const oldLd=document.getElementById("route-jsonld");oldLd?.remove();
 if(jsonLd){const script=document.createElement("script");script.id="route-jsonld";script.type="application/ld+json";script.textContent=JSON.stringify(jsonLd);document.head.appendChild(script);}
 },[title,description,path,image,type,keywords,jsonLd,indexable,enabled,queryString]);}
-export const siteTitle=(page?:string):string=>page?`${page} — ${business.name} Nizwa, Oman`:`${business.name} — Power Tools & Industrial Equipment in Nizwa, Oman`;
+export const siteTitle = (page?: string): string => {
+  const label = (page || "Power Tools in Nizwa").replace(/\s+/g, " ").trim();
+  const suffix = /[\u0600-\u06FF]/.test(label) ? " | الصفوة" : ` | ${business.name}`;
+  const budget = Math.max(1, 60 - suffix.length);
+  if (label.length <= budget) return label + suffix;
+  const shortened = label.slice(0, budget).replace(/\s+\S*$/, "").trim();
+  return (shortened || label.slice(0, budget).trim()) + suffix;
+};
