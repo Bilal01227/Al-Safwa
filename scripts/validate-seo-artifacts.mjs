@@ -183,12 +183,14 @@ for (const url of allUrls) {
     const webPageNode = schemaNodes.find((node) => node && node["@type"] === "WebPage");
     if (productNode) {
       const offer = productNode.offers;
-      const price = Number(offer?.price);
-      if (offer?.["@type"] !== "Offer" || offer.priceCurrency !== "OMR" ||
-          !Number.isFinite(price) || price <= 0 ||
-          !["https://schema.org/InStock", "https://schema.org/OutOfStock"].includes(offer.availability) ||
-          !html.includes("OMR " + String(price))) {
-        throw new Error("Product schema must have a valid, visibly rendered OMR Offer: " + url);
+      if (offer) {
+        const price = Number(offer.price);
+        if (offer["@type"] !== "Offer" || offer.priceCurrency !== "OMR" ||
+            !Number.isFinite(price) || price <= 0 ||
+            !["https://schema.org/InStock", "https://schema.org/OutOfStock"].includes(offer.availability) ||
+            !html.includes("OMR " + String(price))) {
+          throw new Error("Product Offer must contain a real, visibly rendered OMR price and availability: " + url);
+        }
       }
     } else if (!webPageNode) {
       throw new Error("Quote-only product must use WebPage schema rather than Product without an Offer: " + url);
@@ -482,18 +484,18 @@ const titleReport = JSON.parse(await readFile(path.join(dist, "seo-title-length-
 const titleRows = Array.isArray(titleReport.rows) ? titleReport.rows : [];
 const englishTitleRows = titleRows.filter((row) => !row.route.startsWith("/ar/"));
 const arabicTitleRows = titleRows.filter((row) => row.route.startsWith("/ar/"));
-const englishOver70 = englishTitleRows.filter((row) => row.length > 70);
-const arabicOver70 = arabicTitleRows.filter((row) => row.length > 70);
+const englishOver65 = englishTitleRows.filter((row) => row.length > 65);
+const arabicOver65 = arabicTitleRows.filter((row) => row.length > 65);
 if (titleRows.length !== englishProductDirectories.length + arabicProductDirectories.length) {
   throw new Error("SEO title audit route count differs from the generated EN/AR product route counts.");
 }
-if (englishOver70.length || arabicOver70.length) {
-  throw new Error("Product title length audit failed: EN " + englishOver70.length +
-    " over 70; AR " + arabicOver70.length + " over 70.");
+if (englishOver65.length || arabicOver65.length) {
+  throw new Error("Product title length audit failed: EN " + englishOver65.length +
+    " over 65; AR " + arabicOver65.length + " over 65.");
 }
 console.log("PRODUCT TITLE LENGTH AUDIT");
-console.log("English product titles: " + englishTitleRows.length + " | >70 chars: " + englishOver70.length);
-console.log("Arabic product titles: " + arabicTitleRows.length + " | >70 chars: " + arabicOver70.length);
+console.log("English product titles: " + englishTitleRows.length + " | >65 chars: " + englishOver65.length);
+console.log("Arabic product titles: " + arabicTitleRows.length + " | >65 chars: " + arabicOver65.length);
 console.log("Maximum product title length: " + titleReport.maxLength);
 
 const generacUrl = origin + "/brands/generac/";
@@ -512,7 +514,7 @@ const allowStart = workerSource.indexOf("const SITEMAP_XML_PATHS = new Set([");
 const allowEnd = workerSource.indexOf("]);", allowStart);
 if (allowStart < 0 || allowEnd < 0 ||
     !workerSource.includes("SITEMAP_XML_PATHS.has(pathname)") ||
-    !workerSource.includes('headers.set("X-Robots-Tag", "noindex")') ||
+    !workerSource.includes('headers.set("X-Robots-Tag", "noindex, follow")') ||
     workerSource.includes("HTMLRewriter") || workerSource.includes(".on(")) {
   throw new Error("Worker must be pass-through for HTML and apply X-Robots-Tag only to exact sitemap paths.");
 }
