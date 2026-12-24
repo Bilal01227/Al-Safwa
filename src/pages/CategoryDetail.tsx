@@ -98,7 +98,7 @@ export default function CategoryDetailPage() {
             <Link to="/products/" className="text-sm font-semibold text-safety underline underline-offset-4">View full catalogue</Link>
           </div>
           {loading ? (
-            <p className="py-12 text-smoke">Loading catalogue entries…</p>
+            <p className="py-12 text-smoke">The live catalogue is loading; the static category links remain available above.</p>
           ) : loadError ? (
             <p className="py-12 text-smoke">The live catalogue could not be loaded. Please contact Al Safwa Trading for current product information.</p>
           ) : products.length ? (

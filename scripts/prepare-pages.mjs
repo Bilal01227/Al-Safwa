@@ -367,6 +367,12 @@ function htmlEscape(value) {
   return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
+function cleanVisibleProductText(value) {
+  return cleanText(value)
+    .replace(/real product photo not assigned yet/gi, "")
+    .replace(/(?:^|[;|,])\\s*(?:source|product_family|contact_for_availability)\\s*[:=][^;|,]*/gi, "")
+    .replace(/\\s+/g, " ").trim();
+}
 
 function normalizeInternalAnchorHrefs(html) {
   return html.replace(/(<a\b[^>]*\bhref=")(\/[^"#?]*)(?=")/gi, (match, prefix, pathname) => {
@@ -401,12 +407,12 @@ function productSeoTitle(record, arabic = false) {
   descriptor = stripTitleToken(descriptor, model);
   const suffix = arabic ? " | الصفوة" : " | Al Safwa";
   const fixedLength = brand.length + (model ? model.length + 1 : 0) + suffix.length;
-  const descriptorBudget = Math.max(0, 70 - fixedLength - (descriptor ? 1 : 0));
+  const descriptorBudget = Math.max(0, 65 - fixedLength - (descriptor ? 1 : 0));
   descriptor = truncateTitlePart(descriptor, descriptorBudget);
   const parts = arabic ? [descriptor, brand, model] : [brand, descriptor, model];
   let title = parts.filter(Boolean).join(" ") + suffix;
-  if (title.length > 70) title = [brand, model].filter(Boolean).join(" ") + suffix;
-  if (title.length > 70) title = [brand, model].filter(Boolean).join(" ");
+  if (title.length > 65) title = [brand, model].filter(Boolean).join(" ") + suffix;
+  if (title.length > 65) title = truncateTitlePart([brand, model].filter(Boolean).join(" "), 65);
   return title.trim();
 }
 function productCategory(record) {
@@ -571,18 +577,58 @@ function productSpecifications(record, arabic) {
   const source = arabic && record.specifications_ar && Object.keys(record.specifications_ar).length
     ? record.specifications_ar
     : record.specifications;
-  const entries = specificationEntries(source).filter(([key]) => {
-    const normalized = cleanText(key).toLowerCase();
-    return !normalized.includes("source") &&
-      normalized !== "manufacturer / catalogue vendor" &&
-      !normalized.startsWith("verification ");
+  const entries = specificationEntries(source).filter(([key, value]) => {
+    const normalized = cleanText(key).toLowerCase().replace(/[\\s-]+/g, "_");
+    return cleanText(value).length > 0 &&
+      !["source", "product_family", "contact_for_availability", "source_product_handle"].includes(normalized) &&
+      !normalized.startsWith("source_") &&
+      normalized !== "manufacturer_/_catalogue_vendor" &&
+      !normalized.startsWith("verification_");
   });
   if (!entries.length) return "";
   return '<div class="product-specifications-wrap"><table class="product-specifications"><tbody>' +
     entries.map(([key, value]) =>
-      '<tr><th scope="row">' + htmlEscape(arabic ? key : key) + '</th><td dir="auto">' +
-      htmlEscape(value) + '</td></tr>'
+      '<tr><th scope="row">' + htmlEscape(arabic ? arabicSpecLabel(key) : key) + '</th><td dir="auto">' +
+      htmlEscape(arabic ? arabicSpecValue(value) : value) + '</td></tr>'
     ).join("") + '</tbody></table></div>';
+}
+
+function productSpecLedIntro(record, arabic) {
+  const brand = cleanText(productBrand(record));
+  const model = cleanText(record.model_number || record.sku || record.name || humanize(record.slug));
+  const source = record.specifications && typeof record.specifications === "object" ? record.specifications : {};
+  const entries = specificationEntries(source).filter(([label, value]) => {
+    const key = cleanText(label).toLowerCase().replace(/[\\s-]+/g, "_");
+    return cleanText(value).length > 0 &&
+      !["source", "product_family", "contact_for_availability", "source_product_handle"].includes(key) &&
+      !key.startsWith("source_") &&
+      !/(manufacturer|brand|model|sku|catalogue|verification)/.test(key);
+  });
+  const priorities = [
+    /rated_power|power_input|power/, /electrical_phase|phase/, /voltage/,
+    /frequency|hz/, /connection_size|delivery_size|suction_size|size/,
+    /speed|rpm|opm/, /head_range|cutting_depth|cutting_capacity/,
+  ];
+  const chosen = [];
+  for (const matcher of priorities) {
+    const found = entries.find(([label]) => matcher.test(cleanText(label).toLowerCase().replace(/[\\s-]+/g, "_")));
+    if (found && !chosen.some(([label]) => label === found[0])) chosen.push(found);
+  }
+  const facts = chosen.slice(0, 6).map(([label, value]) =>
+    (arabic ? arabicSpecLabel(label) : cleanText(label)) + ": " +
+    (arabic ? arabicSpecValue(value) : cleanText(value))
+  );
+  if (String(record.slug).toLowerCase() === "7l25df-gs-50hz") {
+    return arabic
+      ? "مولد Wärtsilä 7L25DF-GS-50Hz مدرج بتردد 50 Hz؛ يجب تأكيد القدرة والجهد والتكوين من ورقة بيانات الطراز المحدد."
+      : "Wärtsilä 7L25DF-GS-50Hz is a 50 Hz generator listing; confirm rated output, voltage and configuration against the exact model datasheet.";
+  }
+  const identity = [brand, model].filter(Boolean).join(" ");
+  return facts.length
+    ? identity + " — " + (arabic ? "البيانات الفنية المسجلة: " : "Recorded specifications: ") + facts.join(" · ") + "."
+    : (arabic
+      ? identity + " مدرج في كتالوج الصفوة للتجارة؛ راجع رقم الطراز ودليل الشركة المصنعة قبل الطلب."
+      : identity + " is listed in the Al Safwa Trading catalogue; confirm the exact model and manufacturer documentation before ordering.");
 }
 
 function productFaqs(record, arabic) {
@@ -622,7 +668,8 @@ function productImageUrl(record) {
   const image = imageByProductId.get(record.id);
   if (!image?.storage_path) return "";
   if (/^https?:\/\//i.test(image.storage_path)) return image.storage_path;
-  const base = process.env.VITE_SUPABASE_URL.replace(/\/$/, "");
+  const base = String(process.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
+  if (!base) return "";
   const encodedPath = String(image.storage_path).split("/").map(encodeURIComponent).join("/");
   return base + "/storage/v1/object/public/product-images/" + encodedPath;
 }
@@ -658,7 +705,8 @@ function verifiedVisiblePrice(record) {
 
 function renderStaticProductContent(record, route) {
   const arabic = route.startsWith("/ar/");
-  const brandName = productBrand(record);
+  const brandRecord = brandById.get(record.brand_id);
+  const brandName = arabic ? cleanText(brandRecord?.name_ar || productBrand(record)) : productBrand(record);
   const category = productCategory(record);
   const categoryName = category?.name || "Industrial Equipment";
   const categoryArabic = arabicCategoryName(categoryName);
@@ -670,12 +718,12 @@ function renderStaticProductContent(record, route) {
   const hasPublicManufacturerReference = /^https?:\/\//i.test(sourceUrl);
   const manufacturerReferenceHtml = hasPublicManufacturerReference
     ? (arabic
-      ? '<section class="manufacturer-reference"><h2>مرجع الشركة المصنعة أو المصدر</h2><p>' +
+      ? '<section class="manufacturer-reference"><h2>مرجع الشركة المصنعة</h2><p>' +
         htmlEscape(sourceCompany || brandName) + ' — <a href="' + htmlEscape(sourceUrl) +
-        '" target="_blank" rel="noopener noreferrer">فتح مرجع المصدر</a></p></section>'
-      : '<section class="manufacturer-reference"><h2>Manufacturer / source reference</h2><p>' +
+        '" target="_blank" rel="noopener noreferrer">فتح مرجع الشركة المصنعة</a></p></section>'
+      : '<section class="manufacturer-reference"><h2>Manufacturer reference</h2><p>' +
         htmlEscape(sourceCompany || brandName) + ' — <a href="' + htmlEscape(sourceUrl) +
-        '" target="_blank" rel="noopener noreferrer">Open source reference</a></p></section>')
+        '" target="_blank" rel="noopener noreferrer">Open manufacturer reference</a></p></section>')
     : "";
   const categoryGuideHtml = categorySlug && (arabic ? categoryGuideArabic : categoryGuide)
     ? (arabic
@@ -689,6 +737,28 @@ function renderStaticProductContent(record, route) {
     : "";
   const model = cleanText(record.model_number || record.sku);
   const rawName = cleanText(record.name || humanize(record.slug));
+  const intro = productSpecLedIntro(record, arabic);
+  const brandSlug = cleanText(brandRecord?.slug);
+  const brandHref = brandSlug ? (arabic ? "/ar/brands/" : "/brands/") + encodeURIComponent(brandSlug) + "/" : "";
+  const categoryHref = categorySlug ? (arabic ? "/ar/categories/" : "/categories/") + encodeURIComponent(categorySlug) + "/" : "";
+  const relatedRecords = productRecords
+    .filter((item) => item.id !== record.id && item.slug !== record.slug)
+    .sort((left, right) => {
+      const score = (item) => Number(Boolean(record.brand_id && item.brand_id === record.brand_id)) * 2 +
+        Number(Boolean(record.category_id && item.category_id === record.category_id));
+      return score(right) - score(left);
+    }).slice(0, 6);
+  const relatedLinksHtml = relatedRecords.length
+    ? '<section class="related-products"><h2>' + (arabic ? "منتجات ذات صلة" : "Related products") + '</h2><ul>' +
+      relatedRecords.map((item) => '<li><a href="' + (arabic ? "/ar/products/" : "/products/") +
+        encodeURIComponent(item.slug) + '/">' + htmlEscape(arabic ? arabicProductName(item) : cleanText(item.name)) +
+        '</a></li>').join("") + '</ul></section>'
+    : "";
+  const taxonomyLinksHtml = '<nav class="product-taxonomy-links" aria-label="' +
+    (arabic ? "روابط العلامة التجارية والفئة" : "Brand and category links") + '">' +
+    (brandHref ? '<a href="' + brandHref + '">' + htmlEscape(arabic ? (brandRecord?.name_ar || brandName) : brandName) + '</a>' : "") +
+    (categoryHref ? ' · <a href="' + categoryHref + '">' + htmlEscape(arabic ? categoryArabic : categoryName) + '</a>' : "") +
+    ' · <a href="' + (arabic ? "/ar/faq/" : "/faq/") + '">' + (arabic ? "الأسئلة الشائعة" : "Product and supply FAQs") + '</a></nav>';
   const shortDescription = cleanText(record.short_description);
   const fullDescription = cleanText(record.full_description);
   const imageUrl = productImageUrl(record);
@@ -706,16 +776,16 @@ function renderStaticProductContent(record, route) {
     ? (arabic ? "البيانات المسجلة لهذا الطراز تشمل: " : "The catalogue records the following model details: ") +
       technicalFacts.map(([label, value]) => cleanText(label) + ": " + cleanText(value)).join("; ") + "."
     : "";
-  const renderedEnglishDescription = productCatalogueDescription(record);
-  const renderedEnglishSummary = productCatalogueSummary(record);
-  const localizedDescription = arabic
+  const renderedEnglishDescription = cleanVisibleProductText(productCatalogueDescription(record));
+  const renderedEnglishSummary = cleanVisibleProductText(productCatalogueSummary(record));
+  const localizedDescription = cleanVisibleProductText(arabic
     ? cleanText(record.description_ar) || ("تعرض هذه الصفحة بيانات الكتالوج المتاحة لمنتج " + localizedName +
       (model ? "، رقم الطراز " + model : "") + ". يرجى مطابقة المواصفات مع لوحة بيانات الجهاز ودليل الشركة المصنعة قبل الشراء.")
-    : renderedEnglishDescription;
-  const summary = arabic
+    : renderedEnglishDescription);
+  const summary = cleanVisibleProductText(arabic
     ? cleanText(record.quick_summary_ar) || ("إدراج كتالوج لمنتج " + localizedName +
       (model ? "، رقم الطراز " + model : "") + " لدى الصفوة للتجارة في نزوى، عُمان. تحقق من التكوين والمواصفات قبل طلب عرض السعر.")
-    : renderedEnglishSummary;
+    : renderedEnglishSummary);
   const verifiedPrice = verifiedVisiblePrice(record);
   const availabilityStatus = String(record.availability_status || "").toLowerCase();
   const availabilityText = arabic
@@ -746,13 +816,15 @@ function renderStaticProductContent(record, route) {
       '<article><h1>' + htmlEscape(localizedName) + '</h1>' +
       '<p>العلامة التجارية: <span dir="ltr">' + htmlEscape(brandName) + '</span> · الفئة: ' + htmlEscape(categoryArabic) + '</p>' +
       (model ? '<p>رقم الطراز: <span dir="ltr">' + htmlEscape(model) + '</span></p>' : "") +
-      imageHtml + '<p class="quick-technical-summary">' + htmlEscape(summary) + '</p>' +
+      imageHtml + '<p class="quick-technical-summary">' + htmlEscape(intro) + '</p>' +
+      taxonomyLinksHtml +
       priceHtml + '<p class="catalogue-availability">' + htmlEscape(availabilityText) + '</p>' +
       '<section><h2>تفاصيل المنتج</h2><p>' + htmlEscape(localizedDescription.slice(0, 6000)) + '</p></section>' +
       (specsHtml ? '<section><h2>المواصفات الفنية</h2>' + specsHtml + '</section>' : "") +
       categoryGuideHtml +
       manufacturerReferenceHtml +
       faq.html +
+      relatedLinksHtml +
       '<p>يتم تأكيد السعر والتوفر بعد مراجعة الطراز والكمية والتكوين المطلوب.</p>' +
       '<p><a href="/ar/request-quote/?product=' + encodeURIComponent(record.slug) + '">اطلب عرض سعر لهذا المنتج</a></p></article></main>'
     : '<main id="static-product-content" lang="en-OM">' + breadcrumb +
@@ -762,44 +834,49 @@ function renderStaticProductContent(record, route) {
       '<p>Brand: ' + htmlEscape(brandName) + ' · Category: ' + htmlEscape(categoryName) +
       (model ? ' · Model: ' + htmlEscape(model) : '') + '</p>' +
       imageHtml +
-      '<section class="product-details"><h2>Product details</h2><p>' + htmlEscape(renderedEnglishDescription.slice(0, 6000)) + '</p></section>' +
+      taxonomyLinksHtml +
+      '<section class="product-details"><h2>Product details</h2><p>' + htmlEscape(intro + " " + renderedEnglishDescription.slice(0, 6000)) + '</p></section>' +
       (specsHtml ? '<section><h2>Specifications</h2>' + specsHtml + '</section>' : "") +
       categoryGuideHtml +
       manufacturerReferenceHtml +
       faq.html +
+      relatedLinksHtml +
       '<p>Price and availability are confirmed against the exact model and requested quantity. Contact Al Safwa Trading in Nizwa, Oman for a quotation.</p>' +
       '<p><a href="/request-quote/?product=' + encodeURIComponent(record.slug) + '">Request a product quotation</a></p></article></main>';
-  const productSchema = verifiedPrice ? {
+  const verifiedProperties = specificationEntries(arabic && record.specifications_ar
+    ? record.specifications_ar : record.specifications).filter(([key, value]) => {
+      const normalized = cleanText(key).toLowerCase().replace(/[\\s-]+/g, "_");
+      return cleanText(value).length > 0 &&
+        !["source", "product_family", "contact_for_availability", "source_product_handle"].includes(normalized) &&
+        !normalized.startsWith("source_") &&
+        normalized !== "manufacturer_/_catalogue_vendor" &&
+        !normalized.startsWith("verification_");
+    }).map(([name, value]) => ({ "@type": "PropertyValue", name, value }));
+  const schemaManufacturer = /official|product guide|product finder/i.test(sourceCompany) ? "" : sourceCompany;
+  const productSchema = record.verified === true ? {
     "@context": "https://schema.org",
     "@type": "Product",
-    "@id": site + "/products/" + String(record.slug).toLowerCase() + "/#product",
+    "@id": url + "#product",
     name: localizedName,
-    description: localizedDescription.slice(0, 5000),
-    image: imageUrl || undefined,
+    description: cleanVisibleProductText(localizedDescription).slice(0, 5000),
+    ...(imageUrl ? { image: imageUrl } : {}),
     url,
-    sku: record.sku || undefined,
-    model: model || undefined,
-    brand: { "@type": "Brand", name: brandName },
-    category: arabic ? categoryArabic : categoryName,
-    offers: {
-      "@type": "Offer",
-      url,
-      priceCurrency: "OMR",
-      price: verifiedPrice.price,
-      availability: verifiedPrice.availability,
-    },
-    additionalProperty: specificationEntries(arabic && record.specifications_ar ? record.specifications_ar : record.specifications)
-      .filter(([key]) => {
-        const normalized = cleanText(key).toLowerCase();
-        return !normalized.includes("source") && normalized !== "manufacturer / catalogue vendor" && !normalized.startsWith("verification ");
-      })
-      .map(([name, value]) => ({ "@type": "PropertyValue", name, value })),
+    ...(cleanText(record.sku) ? { sku: cleanText(record.sku) } : {}),
+    ...(model ? { mpn: model } : {}),
+    ...(brandName ? { brand: { "@type": "Brand", name: brandName } } : {}),
+    ...(schemaManufacturer ? { manufacturer: { "@type": "Organization", name: schemaManufacturer } } : {}),
+    ...((arabic ? categoryArabic : categoryName) ? { category: arabic ? categoryArabic : categoryName } : {}),
+    ...(verifiedPrice ? { offers: {
+      "@type": "Offer", url, priceCurrency: "OMR",
+      price: verifiedPrice.price, availability: verifiedPrice.availability,
+    } } : {}),
+    ...(verifiedProperties.length ? { additionalProperty: verifiedProperties } : {}),
   } : {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": url + "#webpage",
     name: localizedName,
-    description: localizedDescription.slice(0, 5000),
+    description: cleanVisibleProductText(localizedDescription).slice(0, 5000),
     url,
     inLanguage: arabic ? "ar-OM" : "en-OM",
   };
@@ -842,8 +919,9 @@ function renderStaticCollectionContent(route) {
     ? product.brand_id === record.id
     : productCategory(product)?.id === record.id || product.category_id === record.id || product.subcategory_id === record.id
   );
-  const cards = entries.slice(0, 36).map((product) => {
-    const brandName = productBrand(product);
+  const cards = entries.map((product) => {
+    const relatedBrand = brandById.get(product.brand_id);
+    const brandName = arabic ? cleanText(relatedBrand?.name_ar || productBrand(product)) : productBrand(product);
     const productName = arabic ? arabicProductName(product) : cleanText(product.name);
     const href = site + (arabic ? "/ar/products/" : "/products/") + product.slug + "/";
     const model = cleanText(product.model_number);
@@ -864,6 +942,8 @@ function renderStaticCollectionContent(route) {
     '</a> / <span>' + htmlEscape(displayName) + '</span></nav>' +
     '<article><h1>' + htmlEscape(displayName) + '</h1>' +
     '<p class="quick-technical-summary">' + htmlEscape(summary) + '</p>' +
+    '<p><a href="' + (arabic ? "/ar/faq/" : "/faq/") + '">' +
+    (arabic ? "الأسئلة الشائعة حول المنتجات والفئات" : "Product and category FAQs") + '</a></p>' +
     '<section><h2>' + (arabic ? "نبذة" : "Overview") + '</h2><p>' + htmlEscape(description) + '</p></section>' +
     (cleanText(record.blurb) && cleanText(record.blurb) !== cleanText(description)
       ? '<section><h2>' + (arabic ? "إرشادات الاختيار" : "Selection guidance") + '</h2><p>' + htmlEscape(arabic ? (record.blurb_ar || record.blurb) : record.blurb) + '</p></section>'
@@ -944,8 +1024,17 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
   ].join(" · ");
 
   let sections = "";
+  let faqPageSchema = null;
   if (section === "faq") {
     const faqGroups = faqContent[arabic ? "ar" : "en"];
+    faqPageSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqGroups.flatMap((group) => group.items.map((item) => ({
+        "@type": "Question", name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      }))),
+    };
     sections = faqGroups.map((group, index) =>
       '<section class="faq-group" id="faq-group-' + (index + 1) + '">' +
       '<h2>' + htmlEscape(group.title) + '</h2>' +
@@ -1067,6 +1156,7 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       ],
     });
   }
+  if (faqPageSchema) jsonLd.push(faqPageSchema);
   return { body, jsonLd };
 }
 
@@ -1077,7 +1167,8 @@ for (const record of productRecords) {
   const productTitle = productSeoTitle(record, false);
   const productSummary = productCatalogueSummary(record)
     .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220).replace(/[\s.,;:!?-]+$/, "");
-  const description = (productSummary + ". Listed by Al Safwa Trading in Nizwa, Oman. Contact us for a quotation; price and availability are confirmed per enquiry.").slice(0, 300);
+  const description = truncateTitlePart(productSummary +
+    ". Listed by Al Safwa Trading in Nizwa, Oman. Contact us for a quotation; price and availability are confirmed per enquiry.", 155);
   const route = "/products/" + String(record.slug).toLowerCase();
   // Do not emit Product rich-result markup until this catalogue has a real,
   // publicly verifiable price or genuine review data. Quote-only products must
@@ -1149,6 +1240,10 @@ for (const [route, details] of Array.from(pages.entries())) {
     description = "تواصل مع الصفوة للتجارة لتأكيد نطاق الخدمة والتكلفة.";
   }
   pages.set(arRoute, [title, description, details[2]]);
+}
+
+for (const [route, details] of pages) {
+  pages.set(route, [truncateTitlePart(details[0], 65), truncateTitlePart(details[1], 155), details[2]]);
 }
 
 let rootHtml = await readFile(path.join(dist, "index.html"), "utf8");
@@ -1433,13 +1528,13 @@ for (const [route, details] of pages) {
 }
 const seoTitleReport = {
   totalProductTitles: seoTitleRows.length,
-  over70: seoTitleRows.filter((row) => row.length > 70),
+  over65: seoTitleRows.filter((row) => row.length > 65),
   maxLength: Math.max(0, ...seoTitleRows.map((row) => row.length)),
   rows: seoTitleRows,
 };
 await writeFile(path.join(dist, "seo-title-length-report.json"), JSON.stringify(seoTitleReport, null, 2) + "\n", "utf8");
-if (seoTitleReport.over70.length > 0) {
-  console.error("Product SEO title audit: " + seoTitleReport.over70.length + " title(s) exceed 70 characters.");
+if (seoTitleReport.over65.length > 0) {
+  throw new Error("Product SEO title audit failed: " + seoTitleReport.over65.length + " titles exceed 65 characters.");
 }
 
 await Promise.all([
