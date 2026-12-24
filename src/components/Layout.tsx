@@ -34,6 +34,7 @@ const navItems = [
   { to: "/", label: "Home" },
   { to: "/products/", label: "Products" },
   { to: "/brands/", label: "Brands" },
+  { to: "/faq/", label: "FAQs" },
   { to: "/about/", label: "About" },
   { to: "/rental/", label: "Rental" },
   { to: "/services/", label: "Services" },
@@ -47,7 +48,7 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
   const location = useLocation();
   const navigate = useNavigate();
   const prefix = locale === "ar" ? "/ar" : "";
-  const arabicNav: Record<string, string> = { Home: "الرئيسية", Products: "المنتجات", Brands: "العلامات التجارية", About: "من نحن", Rental: "التأجير", Services: "الخدمات", Repair: "الإصلاح", Contact: "اتصل بنا" };
+  const arabicNav: Record<string, string> = { Home: "الرئيسية", Products: "المنتجات", Brands: "العلامات التجارية", FAQs: "الأسئلة الشائعة", About: "من نحن", Rental: "التأجير", Services: "الخدمات", Repair: "الإصلاح", Contact: "اتصل بنا" };
   const localizedNavItems = navItems.map((item) => ({ ...item, to: prefix + item.to, label: locale === "ar" ? arabicNav[item.label] : item.label }));
   const languageTarget = locale === "ar" ? (location.pathname.replace(/^\/ar(?=\/|$)/, "") || "/") : ("/ar" + (location.pathname === "/" ? "/" : location.pathname));
 
