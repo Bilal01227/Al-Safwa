@@ -63,7 +63,7 @@ export default function FAQPage() {
               </p>
             </div>
             <Link to="/products/" className="shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-safety underline underline-offset-4">
-              Browse the catalogue <IcArrowRight size={14} className="inline" />
+              Browse the catalogue <IcArrowRight width={14} height={14} className="inline" />
             </Link>
           </div>
 
@@ -114,7 +114,7 @@ export default function FAQPage() {
             <p className="mt-3 text-sm text-mist">{business.phone}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <CTAButton to="/request-quote/" variant="safety">Request a quote <IcArrowRight size={16} /></CTAButton>
+            <CTAButton to="/request-quote/" variant="safety">Request a quote <IcArrowRight width={16} height={16} /></CTAButton>
             <CTAButton href={waHref(waGeneralMessage())} variant="wa"><IcWhatsApp /> WhatsApp</CTAButton>
             <CTAButton to="/contact/" variant="outlineLight">Contact</CTAButton>
           </div>
