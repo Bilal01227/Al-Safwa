@@ -20,6 +20,7 @@ const RequestQuotePage = lazy(() => import("./pages/Forms").then((m) => ({ defau
 const RepairPage = lazy(() => import("./pages/Forms").then((m) => ({ default: m.RepairPage })));
 const AboutPage = lazy(() => import("./pages/About"));
 const ContactPage = lazy(() => import("./pages/Contact"));
+const FAQPage = lazy(() => import("./pages/FAQ"));
 const CatalogueQRPage = lazy(() => import("./pages/CatalogueQR"));
 const CategoryDetailPage = lazy(() => import("./pages/CategoryDetail"));
 const LocalLandingPage = lazy(() => import("./pages/LocalLandingPage"));
@@ -143,6 +144,7 @@ export default function App() {
         <Route path="/request-quote" element={<Layout><RequestQuotePage /></Layout>} />
         <Route path="/about" element={<Layout><AboutPage /></Layout>} />
         <Route path="/contact" element={<Layout><ContactPage /></Layout>} />
+        <Route path="/faq" element={<Layout><FAQPage /></Layout>} />
         <Route path="/catalogue-qr" element={<Layout><CatalogueQRPage /></Layout>} />
         <Route path="/industrial-tools-nizwa" element={<Layout><LocalLandingPage /></Layout>} />
         <Route path="/403" element={<Forbidden />} />

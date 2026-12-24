@@ -112,6 +112,27 @@ const isNoindex = (html) => /<meta\s+name="robots"\s+content="noindex,\s*follow"
 const isIndexFollow = (html) => /<meta\s+name="robots"\s+content="index,\s*follow/i.test(html);
 const routeInSitemap = (url) => uniqueUrls.has(url);
 
+for (const [pathname, heading, requiredLink] of [
+  ["/faq/", "Industrial Equipment FAQs", 'href="/request-quote/"'],
+  ["/ar/faq/", "الأسئلة الشائعة حول المعدات الصناعية", 'href="/ar/request-quote/"'],
+]) {
+  const url = origin + pathname;
+  const html = await readRoute(pathname);
+  const questionCount = (html.match(/<details class="faq-answer">/g) || []).length;
+  const groupCount = (html.match(/class="faq-group"/g) || []).length;
+  if (!routeInSitemap(url)) throw new Error("FAQ page is missing from the sitemap: " + url);
+  if (!isIndexFollow(html) || isNoindex(html)) throw new Error("FAQ page must be index, follow: " + url);
+  if (!canonicalOf(html).includes(url)) throw new Error("FAQ page is missing its self-canonical: " + url);
+  if (!html.includes('id="static-route-content"') || !html.includes(heading)) {
+    throw new Error("FAQ page is missing its pre-rendered heading/content: " + url);
+  }
+  if (groupCount !== 6 || questionCount !== 30) {
+    throw new Error("FAQ page must render six groups and 30 answered questions: " + url +
+      " (groups=" + groupCount + ", questions=" + questionCount + ")");
+  }
+  if (!html.includes(requiredLink)) throw new Error("FAQ page is missing its quotation CTA: " + url);
+}
+
 for (const url of allUrls) {
   const parsed = new URL(url);
   if (parsed.origin !== origin || parsed.search || parsed.hash) throw new Error("Non-canonical URL in sitemap: " + url);

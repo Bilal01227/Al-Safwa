@@ -10,6 +10,7 @@ import { fetchRentalItems } from "../lib/data/rental";
 import { categories, fetchCategories } from "../lib/data/categories";
 import { services } from "../lib/data/services";
 import { saveSubmission } from "../lib/submissions";
+import { faqContent } from "../lib/faqContent";
 import type { Product, Brand, RentalItem, Category } from "../lib/types";
 
 const categoryNames: Record<string,string> = {
@@ -262,7 +263,7 @@ export default function ArabicPages() {
   },[section,slug,isProductDetail,isBrandDetail,isCategoryDetail,location.pathname]);
 
   const pageMeta = useMemo(()=>{
-    const title = section==="about" ? "من نحن" : section==="products" ? (isProductDetail
+    const title = section==="faq" ? "الأسئلة الشائعة حول المعدات الصناعية" : section==="about" ? "من نحن" : section==="products" ? (isProductDetail
       ? (product ? arabicProductName(product) + (product.modelNumber && product.modelNumber!=="—" ? " | رقم الطراز " + product.modelNumber : "") + " | تفاصيل المنتج" : "تفاصيل المنتج")
       : "كتالوج المنتجات")
       : section==="brands" ? (isBrandDetail ? brand?.nameAr || brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
@@ -270,7 +271,7 @@ export default function ArabicPages() {
       : section==="rental" ? "تأجير المعدات والآليات"
       : section==="services" ? (isServiceDetail ? serviceNames[slug] || service?.name || "الخدمات" : "خدمات المعدات")
       : isRepair ? "طلب إصلاح أو صيانة" : isQuote ? (isRental ? "طلب عرض سعر للتأجير" : "طلب عرض سعر") : section === "contact" ? "تواصل مع الصفوة للتجارة في نزوى" : "تواصل معنا";
-    const description = section === "about" ? "الصفوة للتجارة مورّد للأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ويقع مقر عملها في نزوى. يشمل الكتالوج أدوات ومعدات صناعية وقطع غيار، كما تتوفر قنوات للاستفسار عن التأجير والإصلاح والصيانة. يتم تأكيد المواصفات والسعر والتوفر لكل طلب." : isProductDetail && product
+    const description = section === "faq" ? "إجابات عن توريد المعدات الصناعية والأدوات الكهربائية وتأجير الآلات وقطع الغيار والإصلاح وطلبات عروض الأسعار من الصفوة للتجارة في نزوى، سلطنة عُمان." : section === "about" ? "الصفوة للتجارة مورّد للأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ويقع مقر عملها في نزوى. يشمل الكتالوج أدوات ومعدات صناعية وقطع غيار، كما تتوفر قنوات للاستفسار عن التأجير والإصلاح والصيانة. يتم تأكيد المواصفات والسعر والتوفر لكل طلب." : isProductDetail && product
       ? arabicProductDescription(product).slice(0, 300)
       : isCategoryDetail
         ? (activeCategory?.seoDescriptionAr || activeCategory?.descriptionAr || activeCategory?.blurbAr || ("تصفح " + (categoryNames[slug] || "المنتجات الصناعية") + " المدرجة لدى الصفوة للتجارة في عُمان. راجع بيانات الطراز والمواصفات، وتواصل معنا لتأكيد السعر والتوفر."))
@@ -278,7 +279,25 @@ export default function ArabicPages() {
         ? "تواصل مع الصفوة للتجارة في نزوى، محافظة الداخلية، سلطنة عُمان عبر الهاتف أو واتساب لاستفسارات المنتجات والتأجير والإصلاح وطلب عروض الأسعار."
         : isBrandDetail && brand ? (brand.metaDescriptionAr || brand.descriptionAr || `منتجات ${brand.name} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.`) : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
     const path = location.pathname.replace(/\/$/,"") || "/ar";
-    const jsonLd = section === "about" ? [
+    const jsonLd = section === "faq" ? [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": "https://alsafwaoman.com/ar/faq/#webpage",
+        name: "الأسئلة الشائعة حول المعدات الصناعية | الصفوة للتجارة",
+        description: "إجابات عن توريد المعدات الصناعية والتأجير والإصلاح والصيانة وقطع الغيار في سلطنة عُمان.",
+        url: "https://alsafwaoman.com/ar/faq/",
+        inLanguage: "ar-OM",
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: "https://alsafwaoman.com/ar/" },
+          { "@type": "ListItem", position: 2, name: "الأسئلة الشائعة", item: "https://alsafwaoman.com/ar/faq/" },
+        ],
+      },
+    ] : section === "about" ? [
       {
         "@context": "https://schema.org",
         "@type": "AboutPage",
@@ -440,6 +459,46 @@ export default function ArabicPages() {
     } catch(e) {setError(e instanceof Error ? e.message : "تعذر إرسال الطلب. يرجى المحاولة مرة أخرى أو التواصل عبر واتساب.");}
     finally {setSending(false);}
   }
+
+  if (section === "faq") return <Page title="الأسئلة الشائعة حول المعدات الصناعية" lead="إجابات عملية للمقاولين والورش وفرق الصيانة ومشتري المعدات والأدوات وقطع الغيار والخدمات في سلطنة عُمان.">
+    <div className="space-y-12">
+      <div className="border-r-2 border-safety bg-paper-2 px-4 py-4">
+        <p className="font-semibold">قبل تقديم الطلب</p>
+        <p className="mt-2 leading-8 text-smoke">
+          إدراج المنتج في الكتالوج يساعد على التعرف عليه، لكنه لا يؤكد توفره في المخزون. يتم تأكيد الطراز والمواصفات والسعر والتوفر ومدة التسليم وشروط الخدمة أو التأجير لكل استفسار.
+        </p>
+        <Link to="/ar/products/" className="mt-3 inline-block font-semibold text-safety underline underline-offset-4">تصفح كتالوج المنتجات ←</Link>
+      </div>
+
+      {faqContent.ar.map((group, index) => (
+        <section key={group.title} id={"faq-group-" + (index + 1)} className="scroll-mt-28">
+          <div className="mb-5 flex items-end gap-3 border-b border-ink/20 pb-3">
+            <span className="font-mono text-sm text-safety">{String(index + 1).padStart(2, "0")}</span>
+            <h2 className="font-display text-2xl font-bold leading-tight md:text-3xl">{group.title}</h2>
+          </div>
+          <div className="space-y-3">
+            {group.items.map((item) => (
+              <details key={item.q} className="border border-ink/15 bg-card p-4 open:border-safety/50 sm:p-5">
+                <summary className="cursor-pointer font-semibold leading-8">{item.q}</summary>
+                <p className="mt-3 border-t border-ink/10 pt-3 text-sm leading-8 text-smoke">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section className="bg-coal p-6 text-white md:p-8">
+        <h2 className="font-display text-3xl font-bold">هل تحتاج إلى عرض سعر؟</h2>
+        <p className="mt-3 leading-8 text-mist">أرسل الطراز والكمية والمواصفات وموقع المشروع ليتم مراجعة الطلب وتأكيد الخطوة التالية.</p>
+        <p className="mt-3 font-semibold">{business.phone}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/ar/request-quote/" className="bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
+          <Link to="/ar/contact/" className="border border-white/30 px-5 py-3 font-semibold text-white">معلومات التواصل</Link>
+          <a href={waHref()} target="_blank" rel="noopener noreferrer" className="border border-white/30 px-5 py-3 font-semibold text-white">واتساب</a>
+        </div>
+      </section>
+    </div>
+  </Page>;
 
   if(section==="products" && !isProductDetail) return <Page title="كتالوج المنتجات" lead="تصفح الأدوات والمعدات والمنتجات الصناعية. تواصل معنا لمعرفة السعر وطلب عرض سعر.">
     <div className="mb-6 grid gap-3 md:grid-cols-[1fr_240px]"><input className="field" value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن منتج أو علامة تجارية..." aria-label="بحث"/><select className="field" value={category} onChange={e=>setCategory(e.target.value)}><option value="">جميع الفئات</option>{categories.filter(c=>c.slug!=="rental-equipment").map(c=><option key={c.slug} value={c.slug}>{categoryNames[c.slug]||c.name}</option>)}</select></div>
