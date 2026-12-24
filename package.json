@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --base=/ && node scripts/prepare-pages.mjs && node scripts/prepare-error-pages.mjs && node scripts/verify-seo-fix.mjs",
+    "build": "vite build --base=/ && node scripts/prepare-pages.mjs && node scripts/prepare-error-pages.mjs && node scripts/verify-seo-fix.mjs && node scripts/verify-gsc-10.mjs",
     "typecheck": "tsc --noEmit",
-    "verify:seo": "node scripts/verify-seo-fix.mjs"
+    "verify:seo": "node scripts/verify-seo-fix.mjs",
+    "verify:gsc-10": "node scripts/verify-gsc-10.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",
