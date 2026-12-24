@@ -50,7 +50,7 @@ const faqContentMatch = faqContentSource.match(/export const faqContent = ([\s\S
 if (!faqContentMatch) throw new Error("Could not parse shared bilingual FAQ content.");
 const faqContent = JSON.parse(faqContentMatch[1]);
 const pages = new Map([
-  ["/", ["Power Tools & Industrial Equipment in Nizwa, Oman | Al Safwa Trading", "Power tools, industrial equipment, safety gear, motors and pumps in Nizwa, Oman. Al Safwa Trading provides equipment rental, repair and maintenance across Oman."]],
+  ["/", ["Power Tools in Nizwa | Al Safwa Trading", "Power tools, industrial equipment, safety gear, motors and pumps in Nizwa, Oman. Al Safwa Trading provides equipment rental, repair and maintenance across Oman."]],
   ["/about", ["About Al Safwa Trading — Industrial Supply in Oman", "Learn about Al Safwa Trading, an Oman-based supplier of industrial tools, equipment and machinery operating from Nizwa, Sinaya. Explore product, rental, repair and maintenance enquiries."]],
   ["/faq", ["Industrial Equipment FAQs in Oman | Al Safwa Trading", "Answers about industrial equipment supply, power tools, machinery rental, spare parts, repairs and quotations from Al Safwa Trading in Nizwa, Oman."]],
   ["/products", ["Power Tools & Industrial Equipment Catalogue in Nizwa, Oman — Al Safwa Trading", "Browse industrial power tools, safety equipment, motors, pumps and spare parts in Nizwa, Oman. Al Safwa Trading supplies contractors across the Sultanate."]],
@@ -407,12 +407,12 @@ function productSeoTitle(record, arabic = false) {
   descriptor = stripTitleToken(descriptor, model);
   const suffix = arabic ? " | الصفوة" : " | Al Safwa";
   const fixedLength = brand.length + (model ? model.length + 1 : 0) + suffix.length;
-  const descriptorBudget = Math.max(0, 65 - fixedLength - (descriptor ? 1 : 0));
+  const descriptorBudget = Math.max(0, 60 - fixedLength - (descriptor ? 1 : 0));
   descriptor = truncateTitlePart(descriptor, descriptorBudget);
   const parts = arabic ? [descriptor, brand, model] : [brand, descriptor, model];
   let title = parts.filter(Boolean).join(" ") + suffix;
-  if (title.length > 65) title = [brand, model].filter(Boolean).join(" ") + suffix;
-  if (title.length > 65) title = truncateTitlePart([brand, model].filter(Boolean).join(" "), 65);
+  if (title.length > 60) title = [brand, model].filter(Boolean).join(" ") + suffix;
+  if (title.length > 60) title = truncateTitlePart([brand, model].filter(Boolean).join(" "), 60);
   return title.trim();
 }
 function productCategory(record) {
@@ -1243,7 +1243,7 @@ for (const [route, details] of Array.from(pages.entries())) {
 }
 
 for (const [route, details] of pages) {
-  pages.set(route, [truncateTitlePart(details[0], 65), truncateTitlePart(details[1], 155), details[2]]);
+  pages.set(route, [truncateTitlePart(details[0], 60), truncateTitlePart(details[1], 155), details[2]]);
 }
 
 let rootHtml = await readFile(path.join(dist, "index.html"), "utf8");
@@ -1528,13 +1528,13 @@ for (const [route, details] of pages) {
 }
 const seoTitleReport = {
   totalProductTitles: seoTitleRows.length,
-  over65: seoTitleRows.filter((row) => row.length > 65),
+  over60: seoTitleRows.filter((row) => row.length > 60),
   maxLength: Math.max(0, ...seoTitleRows.map((row) => row.length)),
   rows: seoTitleRows,
 };
 await writeFile(path.join(dist, "seo-title-length-report.json"), JSON.stringify(seoTitleReport, null, 2) + "\n", "utf8");
-if (seoTitleReport.over65.length > 0) {
-  throw new Error("Product SEO title audit failed: " + seoTitleReport.over65.length + " titles exceed 65 characters.");
+if (seoTitleReport.over60.length > 0) {
+  throw new Error("Product SEO title audit failed: " + seoTitleReport.over60.length + " titles exceed 60 characters.");
 }
 
 await Promise.all([
