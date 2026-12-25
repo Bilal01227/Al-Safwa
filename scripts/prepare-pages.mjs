@@ -242,13 +242,14 @@ function isRouteIndexable(route) {
     // translation is present; otherwise keep the generated route noindex.
     return !product[1] || hasArabicProductTranslation(record);
   }
-  const collection = normalized.match(/^\/(?:ar\/)?(brands|categories)\/([a-z0-9-]+)$/);
+  const collection = normalized.match(/^\/(ar\/)?(brands|categories)\/([a-z0-9-]+)$/);
   if (collection) {
-    const isBrand = collection[1] === "brands";
+    const isBrand = collection[2] === "brands";
     const record = isBrand
-      ? brandBySlug.get(collection[2].toLowerCase())
-      : categoryBySlug.get(collection[2].toLowerCase());
-    return Boolean(record && collectionProductCount(record, isBrand) > 0);
+      ? brandBySlug.get(collection[3].toLowerCase())
+      : categoryBySlug.get(collection[3].toLowerCase());
+    if (!record || collectionProductCount(record, isBrand) <= 0) return false;
+    return !collection[1] || hasArabicCollectionTranslation(record, isBrand);
   }
   return true;
 }
@@ -445,11 +446,17 @@ function cleanVisibleProductText(value) {
 }
 
 function normalizeInternalAnchorHrefs(html) {
-  return html.replace(/(<a\b[^>]*\bhref=")(\/[^"#?]*)(?=")/gi, (match, prefix, pathname) => {
+  let normalized = html.replace(/(<a\b[^>]*\bhref=")(\/[^"#?]*)(?=")/gi, (match, prefix, pathname) => {
     if (pathname === "/" || pathname.endsWith("/") ||
         pathname.startsWith("/admin/") || pathname === "/403") return match;
     return prefix + pathname + "/";
   });
+  normalized = normalized.replace(/<a\b(?=[^>]*\bhref="(?:https:\/\/alsafwaoman\.com)?\/(?:ar\/)?request-quote\/)([^>]*)>/gi, (tag, attributes) =>
+    /\brel="/i.test(tag)
+      ? tag.replace(/\brel="([^"]*)"/i, (_match, value) => 'rel="' + Array.from(new Set((value + " nofollow").trim().split(/\s+/))).join(" ") + '"')
+      : '<a' + attributes + ' rel="nofollow">'
+  );
+  return normalized;
 }
 function productBrand(record) {
   return brandById.get(record.brand_id)?.name || "Al Safwa";
@@ -926,7 +933,7 @@ function verifiedVisiblePrice(record) {
 function renderStaticProductContent(record, route) {
   const arabic = route.startsWith("/ar/");
   const brandRecord = brandById.get(record.brand_id);
-  const brandName = arabic ? cleanText(brandRecord?.name_ar || productBrand(record)) : productBrand(record);
+  const brandName = arabic ? arabicBrandName(brandRecord || productBrand(record)) : productBrand(record);
   const category = productCategory(record);
   const categoryName = category?.name || "Industrial Equipment";
   const categoryArabic = arabicCategoryName(categoryName);
@@ -999,12 +1006,10 @@ function renderStaticProductContent(record, route) {
   const renderedEnglishDescription = cleanVisibleProductText(productCatalogueDescription(record));
   const renderedEnglishSummary = cleanVisibleProductText(productCatalogueSummary(record));
   const localizedDescription = cleanVisibleProductText(arabic
-    ? cleanText(record.description_ar) || ("تعرض هذه الصفحة بيانات الكتالوج المتاحة لمنتج " + localizedName +
-      (model ? "، رقم الطراز " + model : "") + ". يرجى مطابقة المواصفات مع لوحة بيانات الجهاز ودليل الشركة المصنعة قبل الشراء.")
+    ? buildArabicProductDescription(record)
     : renderedEnglishDescription);
   const summary = cleanVisibleProductText(arabic
-    ? cleanText(record.quick_summary_ar) || ("إدراج كتالوج لمنتج " + localizedName +
-      (model ? "، رقم الطراز " + model : "") + " لدى الصفوة للتجارة في نزوى، عُمان. تحقق من التكوين والمواصفات قبل طلب عرض السعر.")
+    ? buildArabicProductSummary(record)
     : renderedEnglishSummary);
   const verifiedPrice = verifiedVisiblePrice(record);
   const availabilityStatus = String(record.availability_status || "").toLowerCase();
@@ -1046,7 +1051,7 @@ function renderStaticProductContent(record, route) {
       faq.html +
       relatedLinksHtml +
       '<p>يتم تأكيد السعر والتوفر بعد مراجعة الطراز والكمية والتكوين المطلوب.</p>' +
-      '<p><a href="/ar/request-quote/?product=' + encodeURIComponent(record.slug) + '">اطلب عرض سعر لهذا المنتج</a></p></article></main>'
+      '<p><a rel="nofollow" href="/ar/request-quote/?product=' + encodeURIComponent(record.slug) + '">اطلب عرض سعر لهذا المنتج</a></p></article></main>'
     : '<main id="static-product-content" lang="en-OM">' + breadcrumb +
       '<article><h1>' + htmlEscape(localizedName) + '</h1>' +
       '<p class="quick-technical-summary">' + htmlEscape(summary) + '</p>' +
@@ -1062,7 +1067,7 @@ function renderStaticProductContent(record, route) {
       faq.html +
       relatedLinksHtml +
       '<p>Price and availability are confirmed against the exact model and requested quantity. Contact Al Safwa Trading in Nizwa, Oman for a quotation.</p>' +
-      '<p><a href="/request-quote/?product=' + encodeURIComponent(record.slug) + '">Request a product quotation</a></p></article></main>';
+      '<p><a rel="nofollow" href="/request-quote/?product=' + encodeURIComponent(record.slug) + '">Request a product quotation</a></p></article></main>';
   const verifiedProperties = specificationEntries(arabic && record.specifications_ar
     ? record.specifications_ar : record.specifications).filter(([key, value]) => {
       const normalized = cleanText(key).toLowerCase().replace(/[\\s-]+/g, "_");
@@ -1109,7 +1114,7 @@ function renderStaticProductContent(record, route) {
       { "@type": "ListItem", position: 3, name: localizedName, item: url },
     ],
   };
-  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName, indexable: true };
+  return { body, jsonLd: [productSchema, breadcrumbSchema, ...(faq.schema ? [faq.schema] : [])], localizedName, indexable: translated };
 }
 
 
@@ -1119,32 +1124,32 @@ function renderStaticCollectionContent(route) {
   const type = arabic ? parts[1] : parts[0];
   const slug = parts[arabic ? 2 : 1];
   const isBrand = type === "brands";
-  const record = isBrand ? brandBySlug.get(String(slug || "").toLowerCase()) : categoryBySlug.get(String(slug || "").toLowerCase());
+  const record = isBrand
+    ? brandBySlug.get(String(slug || "").toLowerCase())
+    : categoryBySlug.get(String(slug || "").toLowerCase());
   if (!record) return null;
 
-  const translated = !arabic || hasArabicCollectionTranslation(record, isBrand);
-  const displayName = arabic
-    ? String(record.name_ar || (isBrand ? record.name : arabicCategoryName(record.name)))
-    : String(record.name || humanize(slug));
-  const description = arabic
-    ? String(record.description_ar || record.blurb_ar ||
-      ("تضم هذه الصفحة المنتجات المدرجة ضمن " + displayName + " لدى الصفوة للتجارة في عُمان. تحقق من الطراز والمواصفات والسعر والتوفر قبل الطلب."))
-    : String(record.description || record.blurb ||
-      ("Explore " + displayName + " products listed by Al Safwa Trading in Nizwa, Oman. Contact the shop to confirm models, specifications, price and availability."));
-  const summary = arabic
-    ? String(record.quick_summary_ar || description)
-    : String(record.quick_summary_en || description);
-  const faq = productFaqs(record, arabic);
   const entries = productRecords.filter((product) => isBrand
     ? product.brand_id === record.id
     : productCategory(product)?.id === record.id || product.category_id === record.id || product.subcategory_id === record.id
   );
+  const translated = !arabic || hasArabicCollectionTranslation(record, isBrand);
+  const generatedArabic = arabic ? buildArabicCollectionCopy(record, isBrand, entries) : null;
+  const displayName = arabic ? generatedArabic.name : String(record.name || humanize(slug));
+  const description = arabic
+    ? generatedArabic.description
+    : String(record.description || record.blurb ||
+      ("Explore " + displayName + " products listed by Al Safwa Trading in Nizwa, Oman. Contact the shop to confirm models, specifications, price and availability."));
+  const summary = arabic ? generatedArabic.summary : String(record.quick_summary_en || description);
+  const faq = arabic
+    ? renderFaqSection(generatedArabic.faqRows, true)
+    : productFaqs(record, false);
   const cards = entries.map((product) => {
     const relatedBrand = brandById.get(product.brand_id);
-    const brandName = arabic ? cleanText(relatedBrand?.name_ar || productBrand(product)) : productBrand(product);
+    const brandName = arabic ? arabicBrandName(relatedBrand || productBrand(product)) : productBrand(product);
     const productName = arabic ? arabicProductName(product) : cleanText(product.name);
     const href = site + (arabic ? "/ar/products/" : "/products/") + product.slug + "/";
-    const model = cleanText(product.model_number);
+    const model = cleanText(product.model_number || product.sku);
     return '<li><a href="' + href + '">' + htmlEscape(productName) + '</a>' +
       (model ? ' <span dir="ltr">(' + htmlEscape(model) + ')</span>' : "") +
       ' — <span dir="auto">' + htmlEscape(brandName) + '</span></li>';
@@ -1164,12 +1169,19 @@ function renderStaticCollectionContent(route) {
     '<p class="quick-technical-summary">' + htmlEscape(summary) + '</p>' +
     '<p><a href="' + (arabic ? "/ar/faq/" : "/faq/") + '">' +
     (arabic ? "الأسئلة الشائعة حول المنتجات والفئات" : "Product and category FAQs") + '</a></p>' +
-    '<section><h2>' + (arabic ? "نبذة" : "Overview") + '</h2><p>' + htmlEscape(description) + '</p></section>' +
-    (cleanText(record.blurb) && cleanText(record.blurb) !== cleanText(description)
-      ? '<section><h2>' + (arabic ? "إرشادات الاختيار" : "Selection guidance") + '</h2><p>' + htmlEscape(arabic ? (record.blurb_ar || record.blurb) : record.blurb) + '</p></section>'
-      : "") +
-    '<section><h2>' + (arabic ? "المنتجات المدرجة" : "Listed products") + '</h2>' +
-    (cards ? '<ul>' + cards + '</ul>' : '<p>' + (arabic ? "تواصل معنا للاستفسار عن المنتجات المتاحة لهذه الفئة." : "Contact us to enquire about products in this collection.") + '</p>') +
+    '<section><h2>' + (arabic ? "نبذة عن التصنيف" : "Overview") + '</h2><p>' + htmlEscape(description) + '</p></section>' +
+    (arabic
+      ? '<section class="category-selection-guide"><h2>' + (isBrand ? "نطاق العلامة التجارية" : "إرشادات الاختيار الفني") +
+        '</h2><p>' + htmlEscape(generatedArabic.guidance) + '</p>' +
+        (generatedArabic.examples.length
+          ? '<p>' + (isBrand ? "أمثلة من السجلات:" : "أمثلة من المنتجات المدرجة:") + ' ' +
+            htmlEscape(generatedArabic.examples.join("، ")) + '</p>' : "") +
+        '</section>'
+      : (cleanText(record.blurb) && cleanText(record.blurb) !== cleanText(description)
+        ? '<section class="category-selection-guide"><h2>Selection guidance</h2><p>' + htmlEscape(record.blurb) + '</p></section>'
+        : "")) +
+    '<section><h2>' + (arabic ? "المنتجات المدرجة (" + entries.length + ")" : "Listed products (" + entries.length + ")") + '</h2>' +
+    (cards ? '<ul>' + cards + '</ul>' : '<p>' + (arabic ? "لا توجد منتجات نشطة مدرجة حالياً ضمن هذا التصنيف." : "No active catalogue products are currently listed in this collection.") + '</p>') +
     '</section>' + faq.html + '</article></main>';
   const jsonLd = [
     {
@@ -1447,12 +1459,12 @@ for (const [route, details] of Array.from(pages.entries())) {
   } else if (route.startsWith("/brands/")) {
     const brandSlug = route.slice("/brands/".length).toLowerCase();
     const brandRecord = brandBySlug.get(brandSlug);
-    title = brandRecord?.meta_title_ar || ("منتجات " + (brandRecord?.name_ar || brandRecord?.name || humanize(brandSlug)) + " | الصفوة للتجارة");
+    title = brandRecord?.meta_title_ar || ("منتجات " + arabicBrandName(brandRecord || humanize(brandSlug)) + " | الصفوة للتجارة");
     description = brandRecord?.meta_description_ar || brandRecord?.description_ar || "تصفح المنتجات المدرجة لهذه العلامة التجارية لدى الصفوة للتجارة في سلطنة عُمان.";
   } else if (route.startsWith("/categories/")) {
     const categorySlug = route.slice("/categories/".length).toLowerCase();
     const categoryRecord = categoryBySlug.get(categorySlug);
-    title = categoryRecord?.seo_title_ar || ((categoryRecord?.name_ar || "فئة المنتجات") + " | الصفوة للتجارة");
+    title = categoryRecord?.seo_title_ar || (arabicCategoryName(categoryRecord?.name) + " | الصفوة للتجارة");
     description = categoryRecord?.seo_description_ar || categoryRecord?.description_ar || categoryRecord?.blurb_ar || "تصفح المنتجات المدرجة في هذه الفئة لدى الصفوة للتجارة في سلطنة عُمان.";
   } else if (route.startsWith("/services/")) {
     const serviceSlug = route.split("/").pop();
