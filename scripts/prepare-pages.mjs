@@ -195,6 +195,20 @@ const brandBySlug = new Map(brandRecords.map((record) => [String(record.slug).to
 const categoryById = new Map(categoryRecords.map((record) => [record.id, record]));
 const categoryBySlug = new Map(categoryRecords.map((record) => [String(record.slug).toLowerCase(), record]));
 
+function hasSubstantiveCatalogueText(value, minimumLength) {
+  const text = cleanText(value);
+  if (text.length < minimumLength) return false;
+  const opening = text.slice(0, 340);
+  const boilerplateLead = [
+    /^product listing for equipment supply in oman/i,
+    /^.{0,140}is listed in the al safwa trading catalogue for customers sourcing/i,
+    /^product specifications should be confirmed against the exact manufacturer model/i,
+    /^contact al safwa trading for exact specifications, quotation and availability/i,
+    /^.{0,120}listed under catalogue code/i,
+  ];
+  return !boilerplateLead.some((pattern) => pattern.test(opening));
+}
+
 function hasArabicProductTranslation(record) {
   const completeStoredArabic = Boolean(
     cleanText(record.name_ar) &&
@@ -207,13 +221,11 @@ function hasArabicProductTranslation(record) {
   if (completeStoredArabic) return true;
   const identity = cleanText(record.name || record.slug);
   const stableCode = cleanText(record.model_number || record.sku || record.slug);
-  const description = cleanText(record.full_description);
-  const shortDescription = cleanText(record.short_description);
+  const description = hasSubstantiveCatalogueText(record.full_description, 180);
+  const shortDescription = hasSubstantiveCatalogueText(record.short_description, 90);
   const recordedFacts = productRecordedTechnicalFacts(record);
-  const hasSubstantiveDescription = description.length >= 180 && !isGenericImportedDescription(description);
-  const hasSubstantiveShortDescription = shortDescription.length >= 90 && !isGenericImportedDescription(shortDescription);
   return Boolean(identity.length >= 5 && stableCode && (
-    recordedFacts.length >= 1 || hasSubstantiveDescription || hasSubstantiveShortDescription
+    recordedFacts.length >= 2 || description || shortDescription
   ));
 }
 function hasArabicCollectionTranslation(record, isBrand) {
@@ -664,7 +676,7 @@ function isGenericImportedDescription(value) {
   return !text || genericImportedDescriptionPatterns.some((pattern) => pattern.test(text));
 }
 function productRecordedTechnicalFacts(record) {
-  const excluded = /(^| )(source|manufacturer reference|brand|manufacturer|model|model number|sku|note|verification)( |$)|catalogue/i;
+  const excluded = /(^| )(source|manufacturer reference|brand|manufacturer|model|model number|sku|note|verification|product type|product category|catalogue descriptor)( |$)|catalogue/i;
   return specificationEntries(record.specifications)
     .filter(([label, value]) => {
       const key = cleanText(label).toLowerCase().replace(/[_-]+/g, " ").trim();
@@ -714,6 +726,24 @@ function productCatalogueSummary(record) {
   return productCatalogueOverview(record).slice(0, 220);
 }
 
+function extractRecordedMeasurements(record) {
+  const source = cleanText(record.full_description || "");
+  if (!source) return [];
+  const pattern = /\b\d[\d,]*(?:\.\d+)?\s*(?:kVA|kWe|kWm|kWh|kW|kV|kA|PSI|psi|RPM|rpm|Hz|hz|V|W|HP|hp|mm|cm|kg|mAh|Ah|Nm|bar|L\/h|l\/h|L\/min|l\/min|litres?|liters?|%)(?![a-z])/gi;
+  const matches = [];
+  const seen = new Set();
+  for (const match of source.matchAll(pattern)) {
+    const value = cleanText(match[0]);
+    const key = value.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      matches.push(value);
+    }
+    if (matches.length >= 6) break;
+  }
+  return matches;
+}
+
 function buildArabicProductSummary(record) {
   const saved = cleanText(record.quick_summary_ar);
   if (saved) return saved;
@@ -723,10 +753,13 @@ function buildArabicProductSummary(record) {
   const model = cleanText(record.model_number || record.sku);
   const facts = productRecordedTechnicalFacts(record).slice(0, 3)
     .map(([label, value]) => arabicSpecLabel(label) + ": " + arabicSpecValue(value));
+  const measurements = extractRecordedMeasurements(record);
   const identity = arabicProductName(record);
   return identity + " مدرج ضمن " + categoryName + " من " + brand +
     (model ? "، رقم الطراز أو الرمز " + model : "") +
-    (facts.length ? ". من البيانات الفنية المسجلة: " + facts.join("؛ ") : ".") +
+    (facts.length ? ". من البيانات الفنية المسجلة: " + facts.join("؛ ")
+      : measurements.length ? ". من القيم الرقمية الواردة في وصف المنتج: " + measurements.join("، ")
+      : ".") +
     " يجب مطابقة التهيئة مع متطلبات الاستخدام قبل الطلب.";
 }
 
@@ -738,6 +771,7 @@ function buildArabicProductDescription(record) {
   const model = cleanText(record.model_number || record.sku);
   const facts = productRecordedTechnicalFacts(record).slice(0, 7)
     .map(([label, value]) => arabicSpecLabel(label) + ": " + arabicSpecValue(value));
+  const measurements = extractRecordedMeasurements(record);
   const guide = arabicCategoryGuide(category?.name);
   const sections = [
     "يعرض هذا المدخل " + arabicProductName(record) + " ضمن كتالوج " +
@@ -746,7 +780,10 @@ function buildArabicProductDescription(record) {
     facts.length
       ? "البيانات الفنية المتاحة في سجل هذا المنتج: " + facts.join("؛ ") +
         ". هذه القيم تخص السجل المعروض ويجب مطابقتها مع لوحة بيانات الوحدة والوثيقة الخاصة بالتكوين المطلوب."
-      : "لا يتضمن السجل الحالي جدول مواصفات رقمياً كاملاً لهذا الطراز؛ لذلك لا نضيف قدرة أو أبعاداً أو أداءً غير موثق. يُرجى الرجوع إلى لوحة البيانات ودليل الشركة المصنّعة.",
+      : measurements.length
+        ? "تتضمن بيانات الوصف المرجعي قيماً رقمية مثل: " + measurements.join("، ") +
+          ". تُذكر هذه القيم كما وردت في سجل المنتج ويجب التحقق منها مع وثيقة الطراز المحدد قبل الاعتماد."
+        : "لا يتضمن السجل الحالي جدول مواصفات رقمياً كاملاً لهذا الطراز؛ لذلك لا نضيف قدرة أو أبعاداً أو أداءً غير موثق. يُرجى الرجوع إلى لوحة البيانات ودليل الشركة المصنّعة.",
     "إرشادات الاختيار: " + guide,
     "السعر والتوفر ومدة التوريد ليست مضمونة بمجرد ظهور المنتج في الكتالوج. أرسل رقم الطراز والكمية وموقع الاستخدام للتحقق من المطابقة وإعداد عرض سعر في عُمان.",
   ];
@@ -757,12 +794,16 @@ function buildArabicProductFaqRows(record) {
   const model = cleanText(record.model_number || record.sku || record.slug);
   const facts = productRecordedTechnicalFacts(record).slice(0, 4)
     .map(([label, value]) => arabicSpecLabel(label) + ": " + arabicSpecValue(value));
+  const measurements = extractRecordedMeasurements(record);
   const category = productCategory(record);
   const guide = arabicCategoryGuide(category?.name);
   const detailAnswer = facts.length
     ? "تتضمن البيانات الموجودة في سجل " + model + ": " + facts.join("؛ ") +
       ". يجب مطابقة هذه البيانات مع لوحة الوحدة ودليل الشركة المصنّعة قبل الاعتماد."
-    : "لا تعرض صفحة الكتالوج قيماً فنية مؤكدة لهذا الحقل. اطلب ورقة بيانات الطراز المحدد ولا تعتمد على تقدير أو قيمة لطراز مشابه.";
+    : measurements.length
+      ? "تظهر في وصف المنتج القيم الرقمية التالية: " + measurements.join("، ") +
+        ". يرجى التحقق منها مع ورقة بيانات رقم الطراز المحدد."
+      : "لا تعرض صفحة الكتالوج قيماً فنية مؤكدة لهذا الحقل. اطلب ورقة بيانات الطراز المحدد ولا تعتمد على تقدير أو قيمة لطراز مشابه.";
   return [
     { question: "ما البيانات الفنية المسجلة للطراز " + model + "؟", answer: detailAnswer },
     {
