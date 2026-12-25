@@ -130,6 +130,7 @@ export function CTAButton({
   title?: string;
 }) {
   const cls = `${btnBase} ${variants[variant]} ${className}`;
+  const nofollow = Boolean(to && /^\/(?:ar\/)?request-quote(?:\/|$)/i.test(to));
   if (href) {
     const external = href.startsWith("http");
     return (
@@ -139,7 +140,7 @@ export function CTAButton({
     );
   }
   return (
-    <Link to={to ?? "/"} className={cls} title={title}>
+    <Link to={to ?? "/"} className={cls} title={title} {...(nofollow ? { rel: "nofollow" } : {})}>
       {children}
     </Link>
   );
