@@ -196,7 +196,7 @@ const categoryById = new Map(categoryRecords.map((record) => [record.id, record]
 const categoryBySlug = new Map(categoryRecords.map((record) => [String(record.slug).toLowerCase(), record]));
 
 function hasArabicProductTranslation(record) {
-  return Boolean(
+  const completeStoredArabic = Boolean(
     cleanText(record.name_ar) &&
     cleanText(record.description_ar) &&
     cleanText(record.meta_title_ar) &&
@@ -204,19 +204,22 @@ function hasArabicProductTranslation(record) {
     cleanText(record.quick_summary_ar) &&
     Array.isArray(record.faq_ar) && record.faq_ar.length >= 3
   );
+  if (completeStoredArabic) return true;
+  const identity = cleanText(record.name || record.slug);
+  const stableCode = cleanText(record.model_number || record.sku || record.slug);
+  const description = cleanText(record.full_description);
+  const shortDescription = cleanText(record.short_description);
+  const recordedFacts = productRecordedTechnicalFacts(record);
+  const hasSubstantiveDescription = description.length >= 180 && !isGenericImportedDescription(description);
+  const hasSubstantiveShortDescription = shortDescription.length >= 90 && !isGenericImportedDescription(shortDescription);
+  return Boolean(identity.length >= 5 && stableCode && (
+    recordedFacts.length >= 1 || hasSubstantiveDescription || hasSubstantiveShortDescription
+  ));
 }
 function hasArabicCollectionTranslation(record, isBrand) {
-  const description = isBrand ? record.description_ar : (record.blurb_ar || record.description_ar);
-  const title = isBrand ? record.meta_title_ar : record.seo_title_ar;
-  const metaDescription = isBrand ? record.meta_description_ar : record.seo_description_ar;
-  return Boolean(
-    cleanText(record.name_ar) &&
-    cleanText(description) &&
-    cleanText(title) &&
-    cleanText(metaDescription) &&
-    cleanText(record.quick_summary_ar) &&
-    Array.isArray(record.faq_ar) && record.faq_ar.length >= 3
-  );
+  // Arabic collection copy is assembled from active catalogue records below.
+  // Empty collections stay accessible but are not indexable.
+  return Boolean(record && collectionProductCount(record, isBrand) > 0);
 }
 function collectionProductCount(record, isBrand) {
   return productRecords.filter((product) => isBrand
@@ -283,22 +286,76 @@ for (const image of productImageRecords) {
   if (!imageByProductId.has(image.product_id)) imageByProductId.set(image.product_id, image);
 }
 const arabicCategoryMap = {
-  "Generators": "المولدات الكهربائية",
-  "Power Tools": "الأدوات الكهربائية",
-  "Cutting & Grinding": "معدات القطع والجلخ",
-  "Industrial Equipment": "المعدات الصناعية",
-  "Motors & Pumps": "المحركات والمضخات",
-  "Pumps": "المضخات",
-  "Safety Equipment": "معدات السلامة",
-  "Hand Tools": "الأدوات اليدوية",
-  "Spare Parts": "قطع الغيار",
-  "Heavy Machinery": "الآلات الثقيلة",
-  "Welding Equipment": "معدات اللحام",
-  "Cleaning Equipment": "معدات التنظيف",
-  "Measuring Tools": "أدوات القياس والفحص",
-  "Agricultural Equipment": "المعدات الزراعية",
-  "Lifting Equipment": "معدات الرفع",
+  "Agricultural Equipment": "المعدات الزراعية", "Air Compressors": "ضواغط الهواء",
+  "Angle Grinders": "الجلاخات الزاوية", "Circular Saws": "المناشير الدائرية",
+  "Cleaning Equipment": "معدات التنظيف", "Cleaning Tools & Equipment": "أدوات ومعدات التنظيف",
+  "Concrete & Metal Cutting Tools": "أدوات قطع الخرسانة والمعادن",
+  "Concrete Drilling / Demolition": "معدات حفر الخرسانة والهدم", "Cutting & Grinding": "معدات القطع والجلخ",
+  "Die Grinders": "الجلاخات المستقيمة", "Diesel Pumps": "مضخات الديزل",
+  "Drilling / Fixing": "معدات الحفر والتثبيت", "Drills": "المثاقب",
+  "Ear Protection": "معدات حماية السمع", "Electric Motors & Drives": "المحركات الكهربائية وأنظمة القيادة",
+  "Electrical Equipment": "المعدات الكهربائية", "Eye Protection": "معدات حماية العين",
+  "Fall Protection": "معدات الوقاية من السقوط", "Generators": "المولدات الكهربائية",
+  "Gloves": "القفازات الواقية", "Grinders": "الجلاخات", "Grinding": "معدات الجلخ",
+  "Hammers": "المطارق", "Hand Tools": "الأدوات اليدوية", "Heat Guns": "مسدسات الهواء الساخن",
+  "Heat Guns & Laser Tools": "مسدسات الحرارة وأدوات الليزر", "Heavy Machinery": "الآلات الثقيلة",
+  "Helmets": "خوذات السلامة", "High-Vis Vests": "سترات السلامة عالية الوضوح",
+  "Impact Wrenches": "مفاتيح الربط بالصدمات", "Industrial Equipment": "المعدات الصناعية",
+  "Jigsaws": "مناشير الأركت", "Jobsite Tool": "أدوات مواقع العمل", "Jobsite Tools": "أدوات مواقع العمل",
+  "Lifting & Material Handling": "معدات الرفع ومناولة المواد", "Makita Power Tools": "أدوات ماكيتا الكهربائية",
+  "Measuring & Testing": "أجهزة القياس والاختبار", "Mixing & Stirring Tools": "أدوات الخلط والتحريك",
+  "Motors & Pumps": "المحركات والمضخات", "Multi-Tools & Multi-Cutters": "الأدوات متعددة الوظائف والقواطع",
+  "Nailers & Staplers": "مسدسات المسامير والدباسات", "Outdoor Power Equipment": "معدات الطاقة الخارجية",
+  "Percussive Tools": "الأدوات الطرقية", "Pliers": "الكماشات",
+  "Power Tool Batteries & Chargers": "بطاريات وشواحن الأدوات الكهربائية",
+  "Power Tool Combo Kits": "أطقم الأدوات الكهربائية", "Power Tools": "الأدوات الكهربائية",
+  "Pressure Pumps": "مضخات الضغط", "Pumps": "المضخات", "Ratchet Wrenches": "مفاتيح السقاطة",
+  "Respiratory": "معدات حماية الجهاز التنفسي", "Rotary Hammers": "المطارق الدوارة",
+  "Router Bits": "ريش أجهزة التوجيه", "Routers & Planers": "أجهزة التوجيه والتسوية",
+  "Safety Equipment": "معدات السلامة", "Safety Shoes": "أحذية السلامة",
+  "Sanders": "أجهزة الصنفرة", "Sanding / Polishing": "معدات الصنفرة والتلميع",
+  "Sawing": "معدات النشر والقطع", "Screwdrivers": "مفكات البراغي",
+  "Sewage & Wastewater Pumps": "مضخات الصرف الصحي ومياه الصرف", "Spare Parts": "قطع الغيار",
+  "Speciality Tools": "الأدوات المتخصصة", "Specialty Tools": "الأدوات المتخصصة",
+  "Torque Wrenches": "مفاتيح عزم الدوران", "Water Pumps": "مضخات المياه",
+  "Welding Equipment": "معدات اللحام", "Wrenches": "مفاتيح الربط",
 };
+const arabicBrandTranslations = {
+  "American Safety": "أمريكان سيفتي", "Atlas Copco": "أطلس كوبكو", "Baudouin": "باودوان",
+  "Bosch": "بوش", "Caterpillar (CAT)": "كاتربيلر (CAT)", "Chicago Pneumatic": "شيكاغو بنوماتيك",
+  "Cummins": "كمينز", "Dalilee": "دليلي", "DEUTZ": "ديوتز", "DeWalt": "ديوالت",
+  "Dongcheng": "دونغتشنغ", "FG Wilson": "إف جي ويلسون", "Generac": "جينيراك", "Genmac": "جينماك",
+  "Haible Export": "هايبِل إكسبورت", "Ideal": "آيديال", "Imperial": "إمبيريال", "Ingco": "إنكو",
+  "Kirloskar": "كيرلوسكار", "Kohler / SDMO": "كوهلر / SDMO", "Makita": "ماكيتا",
+  "Mitsubishi": "ميتسوبيشي", "MTU": "إم تي يو", "Multi-fit": "متعدد التوافق",
+  "Perkins": "بيركنز", "Prakash": "براكاش", "Stanley": "ستانلي", "Texmo Motors": "تكسمو للمحركات",
+  "Volvo Penta": "فولفو بنتا", "Wärtsilä": "فيرتسيلا",
+};
+const arabicCategoryGuides = {
+  "Generators": "قبل اختيار المولد، حدّد الحمل المستمر وأعلى حمل لحظي وتيار بدء المحركات، ثم قارن القدرة الفعلية بالكيلوواط والكيلو فولت أمبير. تحقّق من تصنيف التشغيل الأساسي أو الاحتياطي، والجهد والطور والتردد 50/60 Hz ونظام الوقود والتبريد ولوحة التحكم وبيئة التركيب. لا تفترض أن قيمة kVA وحدها تحدد ملاءمة المولد.",
+  "Power Tools": "ابدأ بتحديد مادة العمل وطبيعة المهمة ومدة التشغيل. راجع القدرة أو منصة البطارية، والسرعة والعزم، وسعة الأداة، وواجهة الملحقات والوزن. يجب أن يتوافق القرص أو الريشة أو الشفرة مع طراز الأداة وحدود السرعة المحددة من الشركة المصنّعة.",
+  "Motors & Pumps": "اختيار المضخة يعتمد على معدل التدفق والرفع الكلي وطبيعة السائل، وليس القدرة الاسمية للمحرك وحدها. راجع منحنى المضخة وفواقد الأنابيب ودرجة الحرارة والمواد والأختام، ثم طابق الجهد والطور والتردد والحماية مع موقع التشغيل.",
+  "Water Pumps": "حدّد معدل التدفق والرفع الكلي، بما يشمل الارتفاع وفواقد الأنابيب والصمامات. تحقّق من مصدر المياه ووجود الرمل أو الشوائب ودرجة الحرارة، ومن كون المضخة غاطسة أو سطحية ومتطلبات التحضير والحماية من التشغيل الجاف.",
+  "Pumps": "حدّد نوع السائل ودرجة حرارته ولزوجته والمواد الصلبة الموجودة فيه، ثم احسب التدفق والرفع المطلوبين. طابق منحنى الأداء والمواد والأختام وظروف السحب مع الاستخدام الفعلي.",
+  "Cutting & Grinding": "طابق القرص أو الشفرة مع مادة العمل ونوع العملية وقطر الملحق وفتحة التثبيت والسرعة القصوى المسموح بها. يجب ألا تقل سرعة الملحق المعتمدة عن سرعة الأداة، ويجب استخدام الواقي والملحق المخصص للعملية.",
+  "Drilling / Fixing": "راجع مادة السطح وقطر الثقب وعمقه ونوع المثقاب وواجهة التثبيت. تختلف أنظمة SDS-Plus وSDS-Max والظرف العادي، ويجب مطابقة الريشة أو الإزميل مع حامل الأداة وتعليمات نظام التثبيت.",
+  "Concrete Drilling / Demolition": "حدّد نوع الخرسانة ووجود التسليح وقطر الثقب وعمقه وطريقة التثبيت. راجع طاقة الطرق وسعة الحفر ونوع حامل SDS، ومتطلبات التبريد أو شفط الغبار والملحقات المرفقة قبل اعتماد الأداة.",
+  "Air Compressors": "قارن تدفق الهواء الفعلي عند ضغط التشغيل المطلوب، لا سعة الخزان وحدها. تحقّق من ضغط التشغيل والقدرة ودورة العمل وجودة الهواء والتجفيف والتصريف ومتطلبات التغذية الكهربائية.",
+  "Safety Equipment": "اختَر معدات الوقاية بحسب الخطر المحدد ومكان العمل ومعايير المشروع. طابق نوع الحماية والمقاس والفئة أو التصنيف المعتمد، وتحقق من تعليمات الاستخدام والاستبدال والتوافق مع بقية معدات الوقاية.",
+  "Welding Equipment": "راجع نوع عملية اللحام والمواد وسماكتها ودورة التشغيل والتيار المطلوب. تحقّق من التغذية الكهربائية والملحقات وأقطاب اللحام أو السلك والتهوية ومعدات الوقاية المناسبة.",
+  "Spare Parts": "لتحديد قطعة الغيار بصورة صحيحة، أرسل اسم الشركة ورقم الطراز والرقم التسلسلي ورقم القطعة الأصلي وصورة واضحة للوحة البيانات والقطعة القديمة. قد تتشابه القطع شكلياً لكنها تختلف حسب إصدار التصنيع أو الأبعاد أو التوصيلات.",
+  "Cleaning Equipment": "حدّد نوع السطح والأوساخ وطريقة التنظيف المطلوبة. راجع ضغط التشغيل وتدفق المياه أو الهواء والقدرة وملحقات الرش أو الشفط ومتطلبات مصدر المياه والطاقة، مع مراعاة حساسية السطح.",
+  "Measuring & Testing": "تحقّق من نطاق القياس والدقة المطلوبة ونوع الإشارة أو المادة المقاسة وظروف الموقع. راجع المعايرة والملحقات والبطارية وحدود التشغيل قبل استخدام الجهاز لاتخاذ قرار فني.",
+  "Heavy Machinery": "قارن سعة المعدة مع طبيعة المهمة وساعات التشغيل والموقع. راجع الأبعاد والوزن ومتطلبات النقل والرفع والطاقة والصيانة وإمكانية الوصول إلى موقع العمل، ولا تعتمد على الاسم التجاري وحده.",
+  "Outdoor Power Equipment": "حدّد نوع العمل والمساحة والظروف الخارجية، ثم راجع مصدر الطاقة والمحرك أو البطارية وعرض العمل ونظام القطع والملحقات والوزن. تحقّق من متطلبات الصيانة والوقاية والضوضاء قبل الاستخدام.",
+  "Hand Tools": "طابق الأداة مع نوع المثبت أو المادة ومقدار العزم المطلوب. راجع المقاس وشكل الرأس والخامة وطول المقبض وحدود الاستخدام، واستخدم أداة بقياس مطابق لتجنب تلف المثبت أو القطعة.",
+  "Lifting & Material Handling": "راجع الحمولة التشغيلية المسموح بها وارتفاع الرفع وطريقة التثبيت ومسار الحركة. تحقّق من حالة نقاط الرفع والفرامل والملحقات والفحص الدوري، ولا تتجاوز تصنيف الحمولة المعتمد.",
+};
+function arabicBrandName(recordOrName) {
+  const name = typeof recordOrName === "string" ? recordOrName : recordOrName?.name;
+  const stored = typeof recordOrName === "object" ? recordOrName?.name_ar : "";
+  return cleanText(stored || arabicBrandTranslations[name] || name || "العلامة التجارية");
+}
 const arabicProductTerms = [
   [/diesel generator engine/gi, "محرك مولد ديزل"],
   [/generator engine/gi, "محرك مولد"],
@@ -336,6 +393,19 @@ const arabicProductTerms = [
   [/safety helmet/gi, "خوذة سلامة"],
   [/gloves/gi, "قفازات"],
   [/cordless/gi, "لاسلكي"],
+  [/electric pressure washer/gi, "غسالة ضغط كهربائية"],
+  [/pressure washer/gi, "غسالة ضغط"],
+  [/portable slab cutter/gi, "آلة قص البلاطات المحمولة"],
+  [/ring saw/gi, "منشار حلقي"],
+  [/cordless drill/gi, "مثقاب لاسلكي"],
+  [/cordless blower/gi, "منفاخ لاسلكي"],
+  [/diesel pump/gi, "مضخة ديزل"],
+  [/air compressor/gi, "ضاغط هواء"],
+  [/torque wrench/gi, "مفتاح عزم الدوران"],
+  [/safety shoes/gi, "أحذية سلامة"],
+  [/safety helmet/gi, "خوذة سلامة"],
+  [/welding machine/gi, "آلة لحام"],
+  [/router bit/gi, "ريشة راوتر"],
 ];
 const arabicSpecLabels = {
   "model / sku": "رقم الطراز / رمز المنتج",
@@ -421,7 +491,11 @@ function productCategory(record) {
   return parent || direct || categoryById.get(record.subcategory_id) || null;
 }
 function arabicCategoryName(categoryName) {
-  return arabicCategoryMap[categoryName] || "المعدات والمنتجات الصناعية";
+  return arabicCategoryMap[categoryName] || ("معدات " + cleanText(categoryName || "صناعية"));
+}
+function arabicCategoryGuide(categoryName) {
+  return arabicCategoryGuides[categoryName] ||
+    "راجع الاستخدام الفعلي ومادة العمل والسعة المطلوبة ومصدر الطاقة والأبعاد والملحقات المتوافقة. طابق رقم الطراز والمواصفات مع دليل الشركة المصنّعة وظروف موقع التشغيل قبل طلب عرض السعر.";
 }
 function arabicProductName(record) {
   if (String(record.name_ar || "").trim()) return cleanText(record.name_ar);
@@ -432,11 +506,11 @@ function arabicProductName(record) {
   }
   const original = name;
   for (const [pattern, replacement] of arabicProductTerms) name = name.replace(pattern, replacement);
+  const category = productCategory(record);
   if (!/[\u0600-\u06FF]/.test(name) || name === original) {
-    const category = productCategory(record);
-    name = "معدات " + arabicCategoryName(category?.name);
+    name = arabicCategoryName(category?.name) + " — " + original;
   }
-  return name + " من " + brandName;
+  return name + " من " + arabicBrandName(brandName);
 }
 function arabicSpecLabel(label) {
   const key = cleanText(label).toLowerCase();
@@ -452,6 +526,21 @@ function arabicSpecValue(value) {
     "jig saw": "منشار أركت",
     "wood": "الخشب",
     "steel": "الفولاذ",
+    "in-line": "خطي",
+    "counter-clockwise": "عكس اتجاه عقارب الساعة",
+    "clockwise": "مع اتجاه عقارب الساعة",
+    "single phase": "أحادي الطور",
+    "three phase": "ثلاثي الطور",
+    "electric pressure washer": "غسالة ضغط كهربائية",
+    "pressure washer": "غسالة ضغط",
+    "cordless": "لاسلكي",
+    "diesel": "ديزل",
+    "petrol": "بنزين",
+    "gas": "غاز",
+    "water cooled": "مبرد بالماء",
+    "air cooled": "مبرد بالهواء",
+    "open type": "مفتوح",
+    "silent type": "هادئ",
   };
   return known[raw.toLowerCase()] || raw;
 }
