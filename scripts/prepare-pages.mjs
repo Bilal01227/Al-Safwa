@@ -662,6 +662,146 @@ function productCatalogueSummary(record) {
   return productCatalogueOverview(record).slice(0, 220);
 }
 
+function buildArabicProductSummary(record) {
+  const saved = cleanText(record.quick_summary_ar);
+  if (saved) return saved;
+  const brand = arabicBrandName(productBrand(record));
+  const category = productCategory(record);
+  const categoryName = arabicCategoryName(category?.name);
+  const model = cleanText(record.model_number || record.sku);
+  const facts = productRecordedTechnicalFacts(record).slice(0, 3)
+    .map(([label, value]) => arabicSpecLabel(label) + ": " + arabicSpecValue(value));
+  const identity = arabicProductName(record);
+  return identity + " مدرج ضمن " + categoryName + " من " + brand +
+    (model ? "، رقم الطراز أو الرمز " + model : "") +
+    (facts.length ? ". من البيانات الفنية المسجلة: " + facts.join("؛ ") : ".") +
+    " يجب مطابقة التهيئة مع متطلبات الاستخدام قبل الطلب.";
+}
+
+function buildArabicProductDescription(record) {
+  const saved = cleanText(record.description_ar);
+  if (saved) return saved;
+  const category = productCategory(record);
+  const categoryName = arabicCategoryName(category?.name);
+  const model = cleanText(record.model_number || record.sku);
+  const facts = productRecordedTechnicalFacts(record).slice(0, 7)
+    .map(([label, value]) => arabicSpecLabel(label) + ": " + arabicSpecValue(value));
+  const guide = arabicCategoryGuide(category?.name);
+  const sections = [
+    "يعرض هذا المدخل " + arabicProductName(record) + " ضمن كتالوج " +
+      arabicBrandName(productBrand(record)) + " لدى الصفوة للتجارة في سلطنة عُمان. ينتمي المنتج إلى فئة " +
+      categoryName + (model ? " ويحمل رقم الطراز أو الرمز " + model : "") + ".",
+    facts.length
+      ? "البيانات الفنية المتاحة في سجل هذا المنتج: " + facts.join("؛ ") +
+        ". هذه القيم تخص السجل المعروض ويجب مطابقتها مع لوحة بيانات الوحدة والوثيقة الخاصة بالتكوين المطلوب."
+      : "لا يتضمن السجل الحالي جدول مواصفات رقمياً كاملاً لهذا الطراز؛ لذلك لا نضيف قدرة أو أبعاداً أو أداءً غير موثق. يُرجى الرجوع إلى لوحة البيانات ودليل الشركة المصنّعة.",
+    "إرشادات الاختيار: " + guide,
+    "السعر والتوفر ومدة التوريد ليست مضمونة بمجرد ظهور المنتج في الكتالوج. أرسل رقم الطراز والكمية وموقع الاستخدام للتحقق من المطابقة وإعداد عرض سعر في عُمان.",
+  ];
+  return sections.join(" ");
+}
+
+function buildArabicProductFaqRows(record) {
+  const model = cleanText(record.model_number || record.sku || record.slug);
+  const facts = productRecordedTechnicalFacts(record).slice(0, 4)
+    .map(([label, value]) => arabicSpecLabel(label) + ": " + arabicSpecValue(value));
+  const category = productCategory(record);
+  const guide = arabicCategoryGuide(category?.name);
+  const detailAnswer = facts.length
+    ? "تتضمن البيانات الموجودة في سجل " + model + ": " + facts.join("؛ ") +
+      ". يجب مطابقة هذه البيانات مع لوحة الوحدة ودليل الشركة المصنّعة قبل الاعتماد."
+    : "لا تعرض صفحة الكتالوج قيماً فنية مؤكدة لهذا الحقل. اطلب ورقة بيانات الطراز المحدد ولا تعتمد على تقدير أو قيمة لطراز مشابه.";
+  return [
+    { question: "ما البيانات الفنية المسجلة للطراز " + model + "؟", answer: detailAnswer },
+    {
+      question: "ما الذي يجب التحقق منه قبل اختيار هذا المنتج؟",
+      answer: guide + " أرسل متطلبات التطبيق ورقم الطراز حتى يمكن مراجعة التوافق.",
+    },
+    {
+      question: "هل السعر والتوفر مؤكدان لهذا المنتج؟",
+      answer: "لا يعني إدراج المنتج أن مخزونه متاح فوراً أو أن له سعراً ثابتاً. يتم تأكيد السعر والكمية ومدة التوريد بعد مراجعة رقم الطراز والتكوين المطلوب.",
+    },
+  ];
+}
+
+function buildArabicCollectionCopy(record, isBrand, entries) {
+  const sorted = entries.slice().sort((a, b) => String(a.slug).localeCompare(String(b.slug)));
+  const examples = sorted.slice(0, 5).map((product) => {
+    const model = cleanText(product.model_number || product.sku);
+    return arabicProductName(product) + (model ? " (" + model + ")" : "");
+  });
+  const count = entries.length;
+  if (isBrand) {
+    const brandName = arabicBrandName(record);
+    const categoryCounts = new Map();
+    for (const product of entries) {
+      const category = productCategory(product);
+      if (category?.name) categoryCounts.set(category.name, (categoryCounts.get(category.name) || 0) + 1);
+    }
+    const categorySummary = Array.from(categoryCounts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 7)
+      .map(([name, total]) => arabicCategoryName(name) + " (" + total + ")")
+      .join("، ");
+    const saved = cleanText(record.description_ar);
+    const description = (saved ? saved + " " : "") +
+      "تضم صفحة " + brandName + " في كتالوج الصفوة للتجارة " + count +
+      " سجلاً نشطاً للمنتجات في عُمان. تتوزع السجلات الظاهرة ضمن الفئات التالية بحسب بيانات الكتالوج: " +
+      (categorySummary || "منتجات ومعدات صناعية متنوعة") + ". " +
+      (examples.length ? "ومن أمثلة الموديلات أو الرموز المدرجة: " + examples.join("، ") + ". " : "") +
+      "تختلف المواصفات والملحقات باختلاف رقم المنتج والإصدار؛ لذا يجب التحقق من الرمز الكامل ووثائق الشركة المصنّعة قبل طلب السعر.";
+    const summary = "كتالوج " + brandName + " لدى الصفوة للتجارة: " + count +
+      " سجلاً نشطاً عبر " + (categoryCounts.size || 1) + " فئة، مع أمثلة فعلية من الموديلات والرموز المدرجة.";
+    const faqRows = [
+      { question: "ما أنواع منتجات " + brandName + " المدرجة في الكتالوج؟", answer: "تظهر سجلات " + brandName + " ضمن الفئات التالية: " + categorySummary + ". الأعداد مستمدة من السجلات النشطة في الكتالوج وقد تتغير عند تحديثه." },
+      { question: "كيف أتحقق من أن المنتج يطابق احتياجي؟", answer: "أرسل اسم المنتج ورقم الطراز أو القطعة والكمية وصورة لوحة البيانات. يجب مطابقة المواصفات والملحقات مع دليل الإصدار المحدد قبل اعتماد الطلب." },
+      { question: "هل كل منتجات هذه العلامة متوفرة في المخزون؟", answer: "لا. عدد السجلات يوضح عناصر الكتالوج فقط ولا يمثل مخزوناً لحظياً. يتم التحقق من التوريد والسعر ومدة التسليم لكل استفسار." },
+    ];
+    return {
+      name: brandName, description, summary,
+      guidance: "تحقق من رقم الطراز الكامل والإصدار وسوق التوريد والملحقات المتوافقة؛ لا يكفي اسم العلامة وحده لإثبات تطابق القطعة أو التكوين.",
+      examples, faqRows,
+    };
+  }
+  const categoryName = arabicCategoryName(record.name);
+  const guide = arabicCategoryGuide(record.name);
+  const saved = cleanText(record.description_ar || record.blurb_ar);
+  const description = (saved ? saved + " " : "") +
+    "يضم تصنيف " + categoryName + " في كتالوج الصفوة للتجارة " + count +
+    " سجلاً نشطاً للمنتجات المرتبطة بهذه الفئة. " +
+    (examples.length ? "ومن أمثلة المنتجات والموديلات المدرجة: " + examples.join("، ") + ". " : "") +
+    "توضح هذه الصفحة عناصر الكتالوج وبياناتها المتاحة؛ ولا تعني القائمة أن كل طراز متاح فوراً أو مناسب لكل موقع. " + guide;
+  const summary = "تصفح " + categoryName + " في عُمان: " + count +
+    " سجلاً نشطاً في الكتالوج، مع روابط مباشرة إلى المنتجات والموديلات المسجلة.";
+  const faqRows = [
+    { question: "كيف أختار منتجاً مناسباً من فئة " + categoryName + "؟", answer: guide + " يجب مقارنة المتطلبات الفعلية ببيانات الطراز المحدد قبل الشراء." },
+    { question: "ما المعلومات التي تساعد على التحقق من المنتج؟", answer: "أرسل اسم المنتج ورقم الطراز أو الرمز والكمية وموقع الاستخدام، وأرفق صورة لوحة البيانات أو صفحة المواصفات عند توفرها. تساعد هذه البيانات على التحقق من المطابقة والملحقات." },
+    { question: "هل تعني المنتجات المدرجة أنها متوفرة حالياً؟", answer: "لا. القائمة مرجع للكتالوج وليست بيان مخزون مباشر. يتم تأكيد التوفر والسعر ومدة التوريد بعد مراجعة المنتج والكمية المطلوبة." },
+  ];
+  return { name: categoryName, description, summary, guidance: guide, examples, faqRows };
+}
+
+function renderFaqSection(rows, arabic) {
+  if (!rows?.length) return { html: "", schema: null };
+  const html = '<section class="product-faq"><h2>' +
+    (arabic ? "الأسئلة الشائعة" : "Frequently Asked Questions") + '</h2>' +
+    rows.map((item) => '<details><summary>' + htmlEscape(item.question) +
+      '</summary><p>' + htmlEscape(item.answer) + '</p></details>').join("") +
+    '</section>';
+  return {
+    html,
+    schema: {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: rows.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  };
+}
+
 function productSpecifications(record, arabic) {
   const source = arabic && record.specifications_ar && Object.keys(record.specifications_ar).length
     ? record.specifications_ar
@@ -735,23 +875,14 @@ function productFaqs(record, arabic) {
       answer: "No. This page is a catalogue reference. Contact Al Safwa Trading in Nizwa, Oman to confirm current availability, configuration and quotation details."
     }
   ];
-  const rows = arabic
+  const storedRows = arabic
     ? (Array.isArray(record.faq_ar) ? record.faq_ar : [])
     : (Array.isArray(record.faq_en) ? record.faq_en : []);
-  if (!Array.isArray(rows) || !rows.length) return { html: "", schema: null };
-  const html = '<section class="product-faq"><h2>' + (arabic ? "الأسئلة الشائعة" : "Frequently Asked Questions") + '</h2>' +
-    rows.map((item) => '<details><summary>' + htmlEscape(item.question) + '</summary><p>' + htmlEscape(item.answer) + '</p></details>').join("") +
-    '</section>';
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: rows.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  };
-  return { html, schema };
+  const rows = arabic
+    ? (storedRows.length >= 3 ? storedRows : buildArabicProductFaqRows(record))
+    : storedRows;
+  if (!rows.length) return { html: "", schema: null };
+  return renderFaqSection(rows, arabic);
 }
 function productImageUrl(record) {
   const image = imageByProductId.get(record.id);
