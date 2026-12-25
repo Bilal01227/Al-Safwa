@@ -20,7 +20,6 @@ const categoryNames: Record<string,string> = {
   "measuring-tools":"أجهزة القياس والفحص","spare-parts":"قطع الغيار","lifting-equipment":"معدات الرفع ومناولة المواد",
   "cleaning-equipment":"معدات التنظيف","electrical-equipment":"المعدات الكهربائية","agricultural-equipment":"المعدات الزراعية",
   "rental-equipment":"معدات التأجير",
-  "agricultural-equipment":"المعدات الزراعية",
   "angle-grinders":"الجلاخات الزاوية",
   "circular-saws":"المناشير الدائرية",
   "cleaner":"معدات التنظيف",
