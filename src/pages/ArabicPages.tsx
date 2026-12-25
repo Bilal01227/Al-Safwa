@@ -586,7 +586,7 @@ export default function ArabicPages() {
         <p className="mt-3 leading-8 text-mist">أرسل الطراز والكمية والمواصفات وموقع المشروع ليتم مراجعة الطلب وتأكيد الخطوة التالية.</p>
         <p className="mt-3 font-semibold">{business.phone}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link rel="nofollow" rel="nofollow" to="/ar/request-quote/" className="bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
+          <Link rel="nofollow" to="/ar/request-quote/" className="bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
           <Link to="/ar/contact/" className="border border-white/30 px-5 py-3 font-semibold text-white">معلومات التواصل</Link>
           <a href={waHref()} target="_blank" rel="noopener noreferrer" className="border border-white/30 px-5 py-3 font-semibold text-white">واتساب</a>
         </div>
