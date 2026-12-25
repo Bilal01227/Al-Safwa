@@ -429,6 +429,49 @@ const arabicSpecLabels = {
   "no-load speed": "سرعة الدوران دون حمل",
   "frequency": "التردد",
   "power": "القدرة",
+  "product type": "نوع المنتج",
+  "product_type": "نوع المنتج",
+  "rated power": "القدرة المقننة",
+  "rated input power": "قدرة الإدخال المقننة",
+  "input_power": "قدرة الإدخال",
+  "electrical phase": "عدد الأطوار",
+  "phase": "الطور",
+  "connection size": "مقاس التوصيل",
+  "disc_diameter": "قطر قرص القطع",
+  "max_drilling_capacity": "أقصى سعة للحفر",
+  "no_load_speed": "سرعة الدوران دون حمل",
+  "rated speed": "السرعة المقننة",
+  "rated_speed": "السرعة المقننة",
+  "fuel": "نوع الوقود",
+  "power factor": "معامل القدرة",
+  "prime output": "قدرة التشغيل الأساسي",
+  "standby output": "قدرة الاستعداد",
+  "net weight": "الوزن الصافي",
+  "weight": "الوزن",
+  "dimensions": "الأبعاد",
+  "battery platform": "منصة البطارية",
+  "battery_platform": "منصة البطارية",
+  "blade diameter": "قطر الشفرة",
+  "maximum drilling capacity": "أقصى سعة للحفر",
+  "rated voltage": "الجهد المقنن",
+  "rated_voltage": "الجهد المقنن",
+  "cooling": "نظام التبريد",
+  "cooling_system": "نظام التبريد",
+  "displacement": "السعة اللترية",
+  "displacement_litres": "السعة اللترية",
+  "cylinder_count": "عدد الأسطوانات",
+  "cylinder_arrangement": "ترتيب الأسطوانات",
+  "bore_mm": "قطر الأسطوانة (مم)",
+  "stroke_mm": "شوط المكبس (مم)",
+  "maximum airflow": "أقصى تدفق للهواء",
+  "maximum sealed suction": "أقصى شفط محكم",
+  "head range": "نطاق الرفع",
+  "delivery size": "مقاس مخرج التصريف",
+  "number of stages": "عدد المراحل",
+  "insulation": "فئة العزل",
+  "control panel": "لوحة التحكم",
+  "aspiration": "نظام السحب",
+  "emissions": "الانبعاثات",
 };
 function cleanText(value) {
   return String(value ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ")
@@ -521,7 +564,9 @@ function arabicProductName(record) {
 }
 function arabicSpecLabel(label) {
   const key = cleanText(label).toLowerCase();
-  return arabicSpecLabels[key] || ("تفصيل فني: " + cleanText(label));
+  const normalized = key.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return arabicSpecLabels[key] || arabicSpecLabels[normalized] ||
+    ("تفصيل فني: " + cleanText(label));
 }
 function arabicSpecValue(value) {
   const raw = cleanText(value);
