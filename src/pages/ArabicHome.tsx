@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { LogoMark } from "../components/Layout";
 import { categories } from "../lib/data/categories";
-import { brands } from "../lib/data/brands";
+import { brands, fetchBrands } from "../lib/data/brands";
+import type { Brand } from "../lib/types";
 import { services } from "../lib/data/services";
 import { business } from "../lib/business";
 import { usePageMeta } from "../lib/seo";
@@ -26,6 +27,25 @@ const categoryArabic: Record<string, string> = {
   "rental-equipment": "معدات التأجير",
 };
 
+const arabicBrandNames: Record<string, string> = {
+  "American Safety": "أمريكان سيفتي", "Atlas Copco": "أطلس كوبكو", "Baudouin": "باودوان",
+  "Bosch": "بوش", "Caterpillar (CAT)": "كاتربيلر (CAT)", "Chicago Pneumatic": "شيكاغو بنوماتيك",
+  "Cummins": "كمينز", "Dalilee": "دليلي", "DEUTZ": "ديوتز", "DeWalt": "ديوالت",
+  "Dongcheng": "دونغتشنغ", "FG Wilson": "إف جي ويلسون", "Generac": "جينيراك", "Genmac": "جينماك",
+  "Haible Export": "هايبِل إكسبورت", "Ideal": "آيديال", "Imperial": "إمبيريال", "INGCO": "إنكو",
+  "Ingco": "إنكو", "Kirloskar": "كيرلوسكار", "Kohler / SDMO": "كوهلر / SDMO", "Makita": "ماكيتا",
+  "Mitsubishi": "ميتسوبيشي", "MTU": "إم تي يو", "Multi-fit": "متعدد التوافق",
+  "Perkins": "بيركنز", "Prakash": "براكاش", "Stanley": "ستانلي", "Texmo Motors": "تكسمو للمحركات",
+  "Volvo Penta": "فولفو بنتا", "Wärtsilä": "فيرتسيلا",
+};
+function arabicBrandName(brand: Brand): string {
+  if (brand.nameAr?.trim()) return brand.nameAr.trim();
+  const translated = Object.entries(arabicBrandNames).find(([name]) =>
+    name.toLowerCase() === brand.name.toLowerCase()
+  )?.[1];
+  return translated || brand.name;
+}
+
 const serviceArabic: Record<string, string> = {
   "equipment-repair": "إصلاح المعدات",
   "power-tool-repair": "إصلاح الأدوات الكهربائية",
@@ -36,6 +56,16 @@ const serviceArabic: Record<string, string> = {
 };
 
 export default function ArabicHome() {
+  const [brandRows, setBrandRows] = useState<Brand[]>(brands);
+
+  useEffect(() => {
+    let active = true;
+    fetchBrands()
+      .then((rows) => { if (active) setBrandRows(rows); })
+      .catch(() => { /* Keep the curated local brand fallback if the catalogue is unavailable. */ });
+    return () => { active = false; };
+  }, []);
+
   usePageMeta({
     title: "الصفوة للتجارة | الأدوات والمعدات والآلات الصناعية في عُمان",
     description: "الصفوة للتجارة في عُمان: توريد الأدوات والمعدات الصناعية، ومستلزمات السلامة والمحركات والمضخات، مع خيارات التأجير والإصلاح والصيانة. تواصل معنا لطلب عرض سعر.",
@@ -126,7 +156,7 @@ export default function ArabicHome() {
             <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">علامات تجارية للمعدات والأدوات</h2>
             <p className="mt-3 max-w-2xl leading-8 text-mist">تعرّف على العلامات التجارية المدرجة في كتالوج الصفوة للتجارة.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              {brands.map((brand) => <Link key={brand.slug} to={`/ar/brands/${brand.slug.toLowerCase()}/`} className="border border-white/20 px-4 py-3 text-sm text-paper transition hover:border-safety hover:text-safety">{brand.name}</Link>)}
+              {brandRows.map((brand) => <Link key={brand.slug} to={`/ar/brands/${brand.slug.toLowerCase()}/`} className="border border-white/20 px-4 py-3 text-sm text-paper transition hover:border-safety hover:text-safety">{arabicBrandName(brand)}</Link>)}
             </div>
             <Link to="/ar/brands/" className="mt-8 inline-flex border border-white/30 px-4 py-2 text-sm hover:border-safety">عرض جميع العلامات التجارية</Link>
           </div>
