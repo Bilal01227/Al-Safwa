@@ -628,7 +628,7 @@ export default function ArabicPages() {
           </details>)}</div>
         </section> : null}
         <div className="mt-5"><PriceLabel product={product}/></div>
-        <Link to={`/ar/request-quote/?product=${encodeURIComponent(product.productName)}`} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
+        <Link rel="nofollow" to={`/ar/request-quote/?product=${encodeURIComponent(product.productName)}`} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
       </div>
     </div>}
   </Page>;
@@ -673,7 +673,7 @@ export default function ArabicPages() {
   </Page>;
 
   if(section==="services" && !isServiceDetail) return <Page title="خدمات المعدات" lead="خدمات إصلاح المعدات والصيانة وقطع الغيار والدعم الميداني."><div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{services.map(s=><article key={s.slug} className="card-hard p-5"><h2 className="font-display text-2xl font-bold">{serviceNames[s.slug]||s.name}</h2><p className="mt-3 leading-8 text-smoke">{serviceAbout[s.slug]||"تواصل معنا لمعرفة نطاق الخدمة والتكلفة."}</p><Link to={`/ar/services/${s.slug}/`} className="mt-5 inline-block border border-ink/25 px-4 py-2 text-sm font-semibold">التفاصيل ←</Link></article>)}</div></Page>;
-  if(isServiceDetail) return <Page title={serviceNames[slug]||service?.name||"الخدمات"} lead={serviceAbout[slug]||"تواصل معنا لتأكيد نطاق الخدمة."}>{!service?<p>الخدمة غير موجودة.</p>:<div className="grid gap-8 md:grid-cols-2"><img src={service.imageUrl} alt={serviceNames[slug]||service.name} className="w-full object-cover"/><div><p className="leading-8 text-smoke">{serviceAbout[slug]}</p><ul className="mt-5 list-disc space-y-2 pr-5 text-smoke"><li>مراجعة تفاصيل المعدة والطلب</li><li>تأكيد نطاق العمل والتكلفة</li><li>تقديم عرض سعر قبل بدء العمل</li></ul><Link to={service.cta==="repair"?"/ar/repair/":"/ar/request-quote/"} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب الخدمة</Link></div></div>}</Page>;
+  if(isServiceDetail) return <Page title={serviceNames[slug]||service?.name||"الخدمات"} lead={serviceAbout[slug]||"تواصل معنا لتأكيد نطاق الخدمة."}>{!service?<p>الخدمة غير موجودة.</p>:<div className="grid gap-8 md:grid-cols-2"><img src={service.imageUrl} alt={serviceNames[slug]||service.name} className="w-full object-cover"/><div><p className="leading-8 text-smoke">{serviceAbout[slug]}</p><ul className="mt-5 list-disc space-y-2 pr-5 text-smoke"><li>مراجعة تفاصيل المعدة والطلب</li><li>تأكيد نطاق العمل والتكلفة</li><li>تقديم عرض سعر قبل بدء العمل</li></ul><Link rel={service.cta==="repair" ? undefined : "nofollow"} to={service.cta==="repair"?"/ar/repair/":"/ar/request-quote/"} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب الخدمة</Link></div></div>}</Page>;
 
   if(isQuote || isRepair) return <Page title={isRepair?"طلب إصلاح أو صيانة":isRental?"طلب عرض سعر للتأجير":"طلب عرض سعر"} lead="أرسل تفاصيل الطلب وسنتواصل معك لتأكيد السعر والتفاصيل.">
     {notice ? <div className="border border-wa/30 bg-card p-6"><h2 className="font-display text-2xl font-bold">تم استلام الطلب</h2><p className="mt-3 leading-8">{notice}</p><a className="mt-5 inline-block border border-wa px-4 py-2 text-wa" href={waHref()}>التواصل عبر واتساب</a></div> : <form onSubmit={submit} className="grid gap-4 border border-ink/15 bg-card p-5 md:grid-cols-2">
