@@ -19,8 +19,102 @@ const categoryNames: Record<string,string> = {
   "hand-tools":"الأدوات اليدوية","motors-pumps":"المحركات والمضخات","cutting-tools":"معدات القطع والجلخ",
   "measuring-tools":"أجهزة القياس والفحص","spare-parts":"قطع الغيار","lifting-equipment":"معدات الرفع ومناولة المواد",
   "cleaning-equipment":"معدات التنظيف","electrical-equipment":"المعدات الكهربائية","agricultural-equipment":"المعدات الزراعية",
-  "rental-equipment":"معدات التأجير"
+  "rental-equipment":"معدات التأجير",
+  "angle-grinders":"الجلاخات الزاوية",
+  "circular-saws":"المناشير الدائرية",
+  "cleaner":"معدات التنظيف",
+  "cleaning":"أدوات ومعدات التنظيف",
+  "cutting-concrete-metal":"أدوات قطع الخرسانة والمعادن",
+  "concrete-drilling-demolition":"معدات حفر الخرسانة والهدم",
+  "die-grinders":"الجلاخات المستقيمة",
+  "diesel-pumps":"مضخات الديزل",
+  "drilling-fixing":"معدات الحفر والتثبيت",
+  "drills":"المثاقب",
+  "ear-protection":"معدات حماية السمع",
+  "motors":"المحركات الكهربائية وأنظمة القيادة",
+  "eye-protection":"معدات حماية العين",
+  "fall-protection":"معدات الوقاية من السقوط",
+  "gloves":"القفازات الواقية",
+  "grinders":"الجلاخات",
+  "grinding":"معدات الجلخ",
+  "hammers":"المطارق",
+  "heat-guns":"مسدسات الهواء الساخن",
+  "heat-gun-lasers":"مسدسات الحرارة وأدوات الليزر",
+  "heat-gun-laser":"مسدسات الحرارة وأدوات الليزر",
+  "helmets":"خوذات السلامة",
+  "high-vis-vests":"سترات السلامة عالية الوضوح",
+  "impact-wrenches":"مفاتيح الربط بالصدمات",
+  "industrial-equipment":"المعدات الصناعية",
+  "jigsaws":"مناشير الأركت",
+  "jobsite-tool":"أدوات مواقع العمل",
+  "jobsite-tools":"أدوات مواقع العمل",
+  "makita-power-tools":"أدوات ماكيتا الكهربائية",
+  "mixing-stirring":"أدوات الخلط والتحريك",
+  "multi-tool-multi-cutter":"الأدوات متعددة الوظائف والقواطع",
+  "nailers-staplers":"مسدسات المسامير والدباسات",
+  "ope":"معدات الطاقة الخارجية",
+  "percussive-tools":"الأدوات الطرقية",
+  "pliers":"الكماشات",
+  "battery-and-chargers":"بطاريات وشواحن الأدوات الكهربائية",
+  "combo-kit":"أطقم الأدوات الكهربائية",
+  "pressure-pumps":"مضخات الضغط",
+  "pumps":"المضخات",
+  "ratchet-wrenches":"مفاتيح السقاطة",
+  "respiratory":"معدات حماية الجهاز التنفسي",
+  "rotary-hammers":"المطارق الدوارة",
+  "router-bits":"ريش أجهزة التوجيه",
+  "routers-planers":"أجهزة التوجيه والتسوية",
+  "safety-shoes":"أحذية السلامة",
+  "sanders":"أجهزة الصنفرة",
+  "sanding-polishing":"معدات الصنفرة والتلميع",
+  "sawing":"معدات النشر والقطع",
+  "screwdrivers":"مفكات البراغي",
+  "sewage-pumps":"مضخات الصرف الصحي ومياه الصرف",
+  "speciality-tools":"الأدوات المتخصصة",
+  "specialty-tools":"الأدوات المتخصصة",
+  "torque-wrenches":"مفاتيح عزم الدوران",
+  "water-pumps":"مضخات المياه",
+  "wrenches":"مفاتيح الربط",
 };
+const arabicBrandNames: Record<string, string> = {
+  "American Safety": "أمريكان سيفتي",
+  "Atlas Copco": "أطلس كوبكو",
+  "Baudouin": "باودوان",
+  "Bosch": "بوش",
+  "Caterpillar (CAT)": "كاتربيلر (CAT)",
+  "Chicago Pneumatic": "شيكاغو بنوماتيك",
+  "Cummins": "كمينز",
+  "Dalilee": "دليلي",
+  "DEUTZ": "ديوتز",
+  "DeWalt": "ديوالت",
+  "Dongcheng": "دونغتشنغ",
+  "FG Wilson": "إف جي ويلسون",
+  "Generac": "جينيراك",
+  "Genmac": "جينماك",
+  "Haible Export": "هايبِل إكسبورت",
+  "Ideal": "آيديال",
+  "Imperial": "إمبيريال",
+  "INGCO": "إنكو",
+  "Ingco": "إنكو",
+  "Kirloskar": "كيرلوسكار",
+  "Kohler / SDMO": "كوهلر / SDMO",
+  "Makita": "ماكيتا",
+  "Mitsubishi": "ميتسوبيشي",
+  "MTU": "إم تي يو",
+  "Multi-fit": "متعدد التوافق",
+  "Perkins": "بيركنز",
+  "Prakash": "براكاش",
+  "Stanley": "ستانلي",
+  "Texmo Motors": "تكسمو للمحركات",
+  "Volvo Penta": "فولفو بنتا",
+  "Wärtsilä": "فيرتسيلا",
+};
+function arabicBrandName(value: string | Brand): string {
+  const name = typeof value === "string" ? value : value.name;
+  const saved = typeof value === "string" ? "" : value.nameAr || "";
+  const entry = Object.entries(arabicBrandNames).find(([key]) => key.toLowerCase() === name.toLowerCase());
+  return String(saved || entry?.[1] || name);
+}
 const serviceNames: Record<string,string> = {
   "equipment-repair":"إصلاح المعدات","power-tool-repair":"إصلاح الأدوات الكهربائية",
   "preventive-maintenance":"الصيانة الوقائية","machinery-maintenance":"صيانة الآلات",
@@ -104,13 +198,14 @@ function arabicProductName(p: Product): string {
   const original = name;
   for (const [pattern, replacement] of arabicProductTerms) name = name.replace(pattern, replacement);
   if (!/[\u0600-\u06FF]/.test(name) || name === original) {
-    name = categoryNames[p.category] || "المعدات والمنتجات الصناعية";
+    name = (categoryNames[p.category] || "المعدات والمنتجات الصناعية") + " — " + original;
   }
-  return name + " من " + p.brand;
+  return name + " من " + arabicBrandName(p.brand);
 }
 function arabicSpecLabel(label: string): string {
   const key = String(label || "").trim().toLowerCase();
-  return arabicSpecLabels[key] || ("تفصيل فني: " + label);
+  const normalized = key.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return arabicSpecLabels[key] || arabicSpecLabels[normalized] || ("تفصيل فني: " + label);
 }
 function arabicSpecValue(value: string): string {
   const raw = String(value ?? "").trim();
@@ -182,13 +277,13 @@ function PriceLabel({ product }: { product?: Product }) {
 function ProductTile({p}:{p:Product}) {
   return <article className="card-hard overflow-hidden">
     <Link to={`/ar/products/${p.slug.toLowerCase()}/`} className="block bg-paper-2"><img src={p.imageUrl} alt={arabicProductName(p)} loading="lazy" className="aspect-[4/3] w-full object-contain" /></Link>
-    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{p.brand}</p><h2 className="font-display text-xl font-semibold uppercase"><Link to={`/ar/products/${p.slug.toLowerCase()}/`}>{arabicProductName(p)}</Link></h2><p className="text-sm leading-7 text-smoke">{arabicProductDescription(p)}</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" to={`/ar/request-quote/?product=${encodeURIComponent(p.productName)}`}>اطلب عرض سعر</Link><a className="grid w-11 place-items-center border border-wa text-wa" href={waHref(waProductMessage(p))} target="_blank" rel="noopener noreferrer" aria-label="استفسار عبر واتساب">واتساب</a></div></div>
+    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{arabicBrandName(p.brand)}</p><h2 className="font-display text-xl font-semibold uppercase"><Link to={`/ar/products/${p.slug.toLowerCase()}/`}>{arabicProductName(p)}</Link></h2><p className="text-sm leading-7 text-smoke">{arabicProductDescription(p)}</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" rel="nofollow" to={`/ar/request-quote/?product=${encodeURIComponent(p.productName)}`}>اطلب عرض سعر</Link><a className="grid w-11 place-items-center border border-wa text-wa" href={waHref(waProductMessage(p))} target="_blank" rel="noopener noreferrer" aria-label="استفسار عبر واتساب">واتساب</a></div></div>
   </article>;
 }
 function RentalTile({r}:{r:RentalItem}) {
   return <article className="card-hard overflow-hidden">
     <div className="bg-paper-2"><img src={r.imageUrl} alt={r.name} loading="lazy" className="aspect-[16/10] w-full object-cover" /></div>
-    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{rentalCategoryNames[r.category] || r.category}</p><h2 className="font-display text-xl font-semibold">{r.name}</h2><p className="text-sm leading-7 text-smoke">تواصل معنا لتأكيد تفاصيل المعدة ومدة التأجير ومتطلبات الموقع.</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" to={`/ar/request-quote/?intent=rental&product=${encodeURIComponent(r.name)}`}>اطلب عرض تأجير</Link><a className="border border-wa px-3 py-2 text-sm text-wa" href={waHref(waRentalMessage(r))} target="_blank" rel="noopener noreferrer">واتساب</a></div></div>
+    <div className="space-y-3 p-4"><p className="font-mono text-xs text-safety">{rentalCategoryNames[r.category] || r.category}</p><h2 className="font-display text-xl font-semibold">{r.name}</h2><p className="text-sm leading-7 text-smoke">تواصل معنا لتأكيد تفاصيل المعدة ومدة التأجير ومتطلبات الموقع.</p><PriceLabel/><div className="flex gap-2"><Link className="flex-1 bg-ink px-3 py-2 text-center text-sm font-semibold text-white hover:bg-safety" rel="nofollow" to={`/ar/request-quote/?intent=rental&product=${encodeURIComponent(r.name)}`}>اطلب عرض تأجير</Link><a className="border border-wa px-3 py-2 text-sm text-wa" href={waHref(waRentalMessage(r))} target="_blank" rel="noopener noreferrer">واتساب</a></div></div>
   </article>;
 }
 
@@ -243,7 +338,6 @@ export default function ArabicPages() {
             setBrand(v);
             if (v) setBrandProducts(await fetchProductsByBrand(v.slug));
             else setBrandProducts([]);
-            if (live) revealStaticProductPrerender();
           })
         : fetchBrands().then((v)=>{if(live)setBrands(v);}))
       : section==="rental" ? fetchRentalItems().then((v)=>{if(live)setRentals(v);})
@@ -253,7 +347,6 @@ export default function ArabicPages() {
       if(live){
         setLoading(false);
         // If the catalogue API is unavailable, leave the generated product document visible.
-        if(isProductDetail && !lookupFailed) revealStaticProductPrerender();
       }
     });
     return ()=>{
@@ -266,7 +359,7 @@ export default function ArabicPages() {
     const title = section==="faq" ? "الأسئلة الشائعة حول المعدات الصناعية" : section==="about" ? "من نحن" : section==="products" ? (isProductDetail
       ? (product ? arabicProductName(product) + (product.modelNumber && product.modelNumber!=="—" ? " | رقم الطراز " + product.modelNumber : "") + " | تفاصيل المنتج" : "تفاصيل المنتج")
       : "كتالوج المنتجات")
-      : section==="brands" ? (isBrandDetail ? brand?.nameAr || brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
+      : section==="brands" ? (isBrandDetail ? (brand ? arabicBrandName(brand) : undefined) || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
       : section==="categories" ? (activeCategory?.nameAr || categoryNames[slug] || "فئة المنتجات")
       : section==="rental" ? "تأجير المعدات والآليات"
       : section==="services" ? (isServiceDetail ? serviceNames[slug] || service?.name || "الخدمات" : "خدمات المعدات")
@@ -277,7 +370,7 @@ export default function ArabicPages() {
         ? (activeCategory?.seoDescriptionAr || activeCategory?.descriptionAr || activeCategory?.blurbAr || ("تصفح " + (categoryNames[slug] || "المنتجات الصناعية") + " المدرجة لدى الصفوة للتجارة في عُمان. راجع بيانات الطراز والمواصفات، وتواصل معنا لتأكيد السعر والتوفر."))
         : section === "contact"
         ? "تواصل مع الصفوة للتجارة في نزوى، محافظة الداخلية، سلطنة عُمان عبر الهاتف أو واتساب لاستفسارات المنتجات والتأجير والإصلاح وطلب عروض الأسعار."
-        : isBrandDetail && brand ? (brand.metaDescriptionAr || brand.descriptionAr || `منتجات ${brand.name} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.`) : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
+        : isBrandDetail && brand ? (brand.metaDescriptionAr || brand.descriptionAr || `منتجات ${arabicBrandName(brand)} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.`) : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
     const path = location.pathname.replace(/\/$/,"") || "/ar";
     const jsonLd = section === "faq" ? [
       {
@@ -492,7 +585,7 @@ export default function ArabicPages() {
         <p className="mt-3 leading-8 text-mist">أرسل الطراز والكمية والمواصفات وموقع المشروع ليتم مراجعة الطلب وتأكيد الخطوة التالية.</p>
         <p className="mt-3 font-semibold">{business.phone}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/ar/request-quote/" className="bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
+          <Link rel="nofollow" to="/ar/request-quote/" className="bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
           <Link to="/ar/contact/" className="border border-white/30 px-5 py-3 font-semibold text-white">معلومات التواصل</Link>
           <a href={waHref()} target="_blank" rel="noopener noreferrer" className="border border-white/30 px-5 py-3 font-semibold text-white">واتساب</a>
         </div>
@@ -535,7 +628,7 @@ export default function ArabicPages() {
           </details>)}</div>
         </section> : null}
         <div className="mt-5"><PriceLabel product={product}/></div>
-        <Link to={`/ar/request-quote/?product=${encodeURIComponent(product.productName)}`} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
+        <Link rel="nofollow" to={`/ar/request-quote/?product=${encodeURIComponent(product.productName)}`} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب عرض سعر</Link>
       </div>
     </div>}
   </Page>;
@@ -560,8 +653,8 @@ export default function ArabicPages() {
     </Page>;
   }
 
-  if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug.toLowerCase()}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><div className="grid h-14 w-20 shrink-0 place-items-center"><BrandLogo slug={b.slug} name={b.nameAr || b.name} monogram={b.monogram} logoPath={b.logoPath} className="max-h-full max-w-full object-contain"/></div><span className="font-display text-xl font-semibold">{b.nameAr || b.name}</span></Link>)}</div></Page>;
-  if(isBrandDetail) return <Page title={brand?.nameAr || brand?.name || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? (brand.descriptionAr || brand.about || brandAbout) : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7">
+  if(section==="brands" && !isBrandDetail) return <Page title="العلامات التجارية" lead="العلامات التجارية المدرجة في كتالوج الصفوة للتجارة."><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{brands.map(b=><Link key={b.slug} to={`/ar/brands/${b.slug.toLowerCase()}/`} className="card-hard flex min-h-28 items-center gap-4 p-5"><div className="grid h-14 w-20 shrink-0 place-items-center"><BrandLogo slug={b.slug} name={arabicBrandName(b)} monogram={b.monogram} logoPath={b.logoPath} className="max-h-full max-w-full object-contain"/></div><span className="font-display text-xl font-semibold">{arabicBrandName(b)}</span></Link>)}</div></Page>;
+  if(isBrandDetail) return <Page title={(brand ? arabicBrandName(brand) : undefined) || (slug === "american-safety" ? "American Safety" : "العلامة التجارية")} lead={brand ? (brand.descriptionAr || brand.about || brandAbout) : brandAbout}>{!brand?<p>لم يتم العثور على العلامة التجارية.</p>:<div className="space-y-7">
     <div className="border-r-2 border-safety bg-paper-2 px-4 py-3">
       <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-safety">ملخص فني سريع</p>
       <p className="mt-2 leading-8 text-smoke">{brand.quickSummaryAr || brand.descriptionAr || brand.about}</p>
@@ -580,7 +673,7 @@ export default function ArabicPages() {
   </Page>;
 
   if(section==="services" && !isServiceDetail) return <Page title="خدمات المعدات" lead="خدمات إصلاح المعدات والصيانة وقطع الغيار والدعم الميداني."><div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{services.map(s=><article key={s.slug} className="card-hard p-5"><h2 className="font-display text-2xl font-bold">{serviceNames[s.slug]||s.name}</h2><p className="mt-3 leading-8 text-smoke">{serviceAbout[s.slug]||"تواصل معنا لمعرفة نطاق الخدمة والتكلفة."}</p><Link to={`/ar/services/${s.slug}/`} className="mt-5 inline-block border border-ink/25 px-4 py-2 text-sm font-semibold">التفاصيل ←</Link></article>)}</div></Page>;
-  if(isServiceDetail) return <Page title={serviceNames[slug]||service?.name||"الخدمات"} lead={serviceAbout[slug]||"تواصل معنا لتأكيد نطاق الخدمة."}>{!service?<p>الخدمة غير موجودة.</p>:<div className="grid gap-8 md:grid-cols-2"><img src={service.imageUrl} alt={serviceNames[slug]||service.name} className="w-full object-cover"/><div><p className="leading-8 text-smoke">{serviceAbout[slug]}</p><ul className="mt-5 list-disc space-y-2 pr-5 text-smoke"><li>مراجعة تفاصيل المعدة والطلب</li><li>تأكيد نطاق العمل والتكلفة</li><li>تقديم عرض سعر قبل بدء العمل</li></ul><Link to={service.cta==="repair"?"/ar/repair/":"/ar/request-quote/"} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب الخدمة</Link></div></div>}</Page>;
+  if(isServiceDetail) return <Page title={serviceNames[slug]||service?.name||"الخدمات"} lead={serviceAbout[slug]||"تواصل معنا لتأكيد نطاق الخدمة."}>{!service?<p>الخدمة غير موجودة.</p>:<div className="grid gap-8 md:grid-cols-2"><img src={service.imageUrl} alt={serviceNames[slug]||service.name} className="w-full object-cover"/><div><p className="leading-8 text-smoke">{serviceAbout[slug]}</p><ul className="mt-5 list-disc space-y-2 pr-5 text-smoke"><li>مراجعة تفاصيل المعدة والطلب</li><li>تأكيد نطاق العمل والتكلفة</li><li>تقديم عرض سعر قبل بدء العمل</li></ul><Link rel={service.cta==="repair" ? undefined : "nofollow"} to={service.cta==="repair"?"/ar/repair/":"/ar/request-quote/"} className="mt-6 inline-block bg-safety px-5 py-3 font-semibold text-white">اطلب الخدمة</Link></div></div>}</Page>;
 
   if(isQuote || isRepair) return <Page title={isRepair?"طلب إصلاح أو صيانة":isRental?"طلب عرض سعر للتأجير":"طلب عرض سعر"} lead="أرسل تفاصيل الطلب وسنتواصل معك لتأكيد السعر والتفاصيل.">
     {notice ? <div className="border border-wa/30 bg-card p-6"><h2 className="font-display text-2xl font-bold">تم استلام الطلب</h2><p className="mt-3 leading-8">{notice}</p><a className="mt-5 inline-block border border-wa px-4 py-2 text-wa" href={waHref()}>التواصل عبر واتساب</a></div> : <form onSubmit={submit} className="grid gap-4 border border-ink/15 bg-card p-5 md:grid-cols-2">
@@ -688,7 +781,7 @@ export default function ArabicPages() {
         <p className="mt-3 max-w-3xl leading-8 text-mist">مقر العمل في نزوى، محافظة الداخلية، سلطنة عُمان. يمكن إرسال استفسارات المنتجات والتأجير والخدمات من مختلف مناطق السلطنة، ويتم تأكيد نطاق التغطية والخدمة حسب موقع الطلب.</p>
         <p className="mt-4 font-semibold">الهاتف وواتساب: {business.phone}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link className="bg-safety px-5 py-3 font-semibold text-white" to="/ar/request-quote/">اطلب عرض سعر</Link>
+          <Link className="bg-safety px-5 py-3 font-semibold text-white" rel="nofollow" to="/ar/request-quote/">اطلب عرض سعر</Link>
           <a className="border border-white/30 px-5 py-3 font-semibold text-white" href={waHref() } target="_blank" rel="noopener noreferrer">واتساب</a>
           <Link className="border border-white/30 px-5 py-3 font-semibold text-white" to="/ar/contact/">معلومات التواصل</Link>
         </div>
