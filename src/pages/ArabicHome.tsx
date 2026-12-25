@@ -83,7 +83,7 @@ export default function ArabicHome() {
                 توفر {business.name} خيارات لتوريد الأدوات والمعدات الصناعية ومستلزمات السلامة والمحركات والمضخات، إلى جانب خدمات التأجير والإصلاح والصيانة للمقاولين والورش والمنشآت الصناعية في عُمان.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/ar/request-quote/" className="inline-flex items-center bg-safety px-5 py-3 font-semibold text-white transition hover:bg-safety-deep">اطلب عرض سعر</Link>
+                <Link rel="nofollow" to="/ar/request-quote/" className="inline-flex items-center bg-safety px-5 py-3 font-semibold text-white transition hover:bg-safety-deep">اطلب عرض سعر</Link>
                 <Link to="/ar/products/" className="inline-flex items-center border border-white/40 px-5 py-3 font-semibold text-white transition hover:border-white">استعرض المنتجات</Link>
               </div>
               <p className="mt-8 text-xs text-mist">تواصل معنا لتأكيد الأسعار والتوافر ومواعيد الخدمة حسب الطلب.</p>
@@ -159,7 +159,7 @@ export default function ArabicHome() {
               <p className="mt-3 max-w-2xl leading-8 text-mist">أرسل تفاصيل المنتج أو المعدة والكمية وموقع التسليم المطلوب، وسنراجع طلبك ونؤكد المعلومات المتاحة.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link to="/ar/request-quote/" className="bg-safety px-5 py-3 text-sm font-bold text-white hover:bg-safety-deep">طلب عرض سعر</Link>
+              <Link rel="nofollow" to="/ar/request-quote/" className="bg-safety px-5 py-3 text-sm font-bold text-white hover:bg-safety-deep">طلب عرض سعر</Link>
               <Link to="/ar/contact/" className="border border-white/40 px-5 py-3 text-sm font-bold text-white hover:border-safety">صفحة التواصل</Link>
               <Link to="/" lang="en" className="border border-white/40 px-5 py-3 text-sm font-bold text-white hover:border-safety">English</Link>
             </div>
