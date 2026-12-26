@@ -7,6 +7,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 0 * * *' # Refresh the catalogue feed and redeploy daily.
 
 permissions:
   contents: read
@@ -41,6 +43,8 @@ jobs:
           node --check scripts/prepare-error-pages.mjs
           node --check scripts/validate-seo-artifacts.mjs
           node --check scripts/verify-seo-fix.mjs
+          node --check scripts/prepare-google-shopping-feed.mjs
+          node --check scripts/verify-google-shopping-feed.mjs
           npm run typecheck
 
 
@@ -213,6 +217,9 @@ jobs:
           test -f dist/categories/generators/index.html
           test -f dist/ar/brands/generac/index.html
           test -f dist/ar/categories/generators/index.html
+          test -f dist/feeds/google-shopping.xml
+          test -s dist/feeds/google-shopping-report.json
+          grep -Fq '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">' dist/feeds/google-shopping.xml
           test -f dist/robots.txt
           test -s dist/supabase-build-config.json
           grep -Fq '"configured": true' dist/supabase-build-config.json
