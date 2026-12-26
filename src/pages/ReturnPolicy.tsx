@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 import { business, telHref } from "../lib/business";
 import { waHref, waGeneralMessage } from "../lib/whatsapp";
 import { usePageMeta } from "../lib/seo";
@@ -21,7 +22,7 @@ export default function ReturnPolicyPage() {
       ]}
     ]
   });
-  const sections = [
+  const sections: [string, string, ReactNode][] = [
     ["01", "Your statutory consumer rights", <>
       <p>This policy explains how to contact Al Safwa Trading about a return, replacement, refund or product issue. It does not limit rights available under the laws of the Sultanate of Oman.</p>
       <p className="mt-3">Under Article 16 of Oman's Consumer Protection Law (Royal Decree 66/2014), qualifying goods that are defective, do not conform to standard specifications or are unfit for the agreed purpose may be eligible for return or exchange and a refund within fifteen (15) days of receipt, without additional cost, subject to the legal conditions. Proof of purchase is required, and the defect must not have resulted from consumer misuse. The law and its Executive Regulation determine the goods and procedures to which these provisions apply.</p>
