@@ -12,7 +12,7 @@ const routes = [
   "/products/borewell-submersible-pump-100-hhf-1312-12-5-hp-three-phase-415-volts-size-50-mm/",
   "/products/cat-diesel-generator-d100-gc/",
   "/products/self-priming-sewage-dewatering-pump-sp-2h-cs-3-hp-three-phase-415-volts-size-50-mm-x-50-mm/",
-  "/ar/brands/prakash/", "/faq/", "/ar/faq/", "/categories/", "/ar/categories/",
+  "/brands/american-safety/", "/ar/brands/prakash/", "/faq/", "/ar/faq/", "/categories/", "/ar/categories/",
 ];
 const fail = (message) => { throw new Error("[verify-gsc-10] " + message); };
 
