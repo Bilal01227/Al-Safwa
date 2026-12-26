@@ -257,6 +257,7 @@ function Footer({ locale = "en" }: { locale?: "en" | "ar" }) {
           <FooterLink to={`${prefix}/industrial-tools-nizwa/`}>{arabic ? "الأدوات الصناعية في نزوى" : "Industrial tools in Nizwa"}</FooterLink>
           <FooterLink to={`${prefix}/catalogue-qr/`}>{arabic ? "رمز QR للكتالوج" : "Catalogue QR code"}</FooterLink>
           <FooterLink to={`${prefix}/faq/`}>{arabic ? "الأسئلة الشائعة" : "FAQs"}</FooterLink>
+          <FooterLink to={`${prefix}/return-policy/`}>{arabic ? "سياسة الإرجاع والاسترداد" : "Returns & Refunds Policy"}</FooterLink>
         </FooterCol>
       </div>
 
