@@ -575,7 +575,7 @@ export default function Home() {
             <CTAButton href={telHref} variant="safety">
               <IcPhone /> Call now
             </CTAButton>
-            <CTAButton to="/contact" variant="outlineLight">
+            <CTAButton to="/contact/" variant="outlineLight">
               Contact details
             </CTAButton>
           </div>
@@ -608,7 +608,7 @@ export default function Home() {
                   </div>
                 ))}
                 <div className="mt-auto flex flex-wrap gap-3">
-                  <CTAButton to="/contact" variant="dark" className="h-10 px-4 text-[15px]">
+                  <CTAButton to="/contact/" variant="dark" className="h-10 px-4 text-[15px]">
                     Contact page <IcArrowRight width={16} height={16} />
                   </CTAButton>
                   <CTAButton to="/request-quote/" variant="outlineDark" className="h-10 px-4 text-[15px]">
