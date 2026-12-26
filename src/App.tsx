@@ -42,7 +42,7 @@ function CanonicalInternalLinks() {
     const normalizeAnchor = (anchor: HTMLAnchorElement) => {
       const href = anchor.getAttribute("href");
       if (!href || href.startsWith("#") ||
-          (!href.startsWith("/") && !/^https?:\\/\\//i.test(href))) return;
+          (!href.startsWith("/") && !/^https?:\/\//i.test(href))) return;
 
       let target: URL;
       try {
@@ -54,13 +54,13 @@ function CanonicalInternalLinks() {
 
       const pathname = target.pathname || "/";
       if (pathname === "/" || pathname === "/403" ||
-          /^\\/(?:admin|api)(?:\\/|$)/i.test(pathname) ||
-          /\\.[^/]+$/.test(pathname)) return;
+          /^\/(?:admin|api)(?:\/|$)/i.test(pathname) ||
+          /\.[^/]+$/.test(pathname)) return;
 
       if (!pathname.endsWith("/")) {
         target.pathname = pathname + "/";
         const normalized = target.pathname + target.search + target.hash;
-        const absolute = /^https?:\\/\\//i.test(href);
+        const absolute = /^https?:\/\//i.test(href);
         const protocolRelative = href.startsWith("//");
         anchor.setAttribute(
           "href",
@@ -68,8 +68,8 @@ function CanonicalInternalLinks() {
         );
       }
 
-      if (/^\\/(?:ar\\/)?request-quote\\/?$/i.test(target.pathname)) {
-        const rel = (anchor.getAttribute("rel") || "").split(/\\s+/).filter(Boolean);
+      if (/^\/(?:ar\/)?request-quote\/?$/i.test(target.pathname)) {
+        const rel = (anchor.getAttribute("rel") || "").split(/\s+/).filter(Boolean);
         if (!rel.includes("nofollow")) anchor.setAttribute("rel", [...rel, "nofollow"].join(" "));
       }
     };
@@ -189,6 +189,7 @@ function Forbidden() {
 
 export default function App() {
   return <BrowserRouter>
+    <CanonicalInternalLinks />
     <CanonicalTrailingSlash />
     <ReleaseStaticSnapshotForRegularRoutes />
     <RouteAnalytics />
