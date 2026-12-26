@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --base=/ && node scripts/prepare-pages.mjs && node scripts/prepare-error-pages.mjs && node scripts/verify-seo-fix.mjs && node scripts/verify-gsc-10.mjs && node scripts/verify-arabic-catalogue.mjs",
+    "build": "vite build --base=/ && node scripts/prepare-pages.mjs && node scripts/prepare-error-pages.mjs && node scripts/verify-seo-fix.mjs && node scripts/verify-gsc-10.mjs && node scripts/verify-arabic-catalogue.mjs && node scripts/prepare-google-shopping-feed.mjs && node scripts/verify-google-shopping-feed.mjs",
     "typecheck": "tsc --noEmit",
     "verify:seo": "node scripts/verify-seo-fix.mjs",
     "verify:gsc-10": "node scripts/verify-gsc-10.mjs",
