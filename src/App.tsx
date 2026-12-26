@@ -32,6 +32,76 @@ function ScrollToTop() {
   return null;
 }
 
+/**
+ * Keep links emitted by hydrated React components aligned with the site's
+ * trailing-slash canonical URLs. The build-time HTML normalizer cannot prevent
+ * React from re-rendering a Link with a slashless href after hydration.
+ */
+function CanonicalInternalLinks() {
+  useEffect(() => {
+    const normalizeAnchor = (anchor: HTMLAnchorElement) => {
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("#") ||
+          (!href.startsWith("/") && !/^https?:\\/\\//i.test(href))) return;
+
+      let target: URL;
+      try {
+        target = new URL(href, window.location.origin);
+      } catch {
+        return;
+      }
+      if (target.origin !== window.location.origin) return;
+
+      const pathname = target.pathname || "/";
+      if (pathname === "/" || pathname === "/403" ||
+          /^\\/(?:admin|api)(?:\\/|$)/i.test(pathname) ||
+          /\\.[^/]+$/.test(pathname)) return;
+
+      if (!pathname.endsWith("/")) {
+        target.pathname = pathname + "/";
+        const normalized = target.pathname + target.search + target.hash;
+        const absolute = /^https?:\\/\\//i.test(href);
+        const protocolRelative = href.startsWith("//");
+        anchor.setAttribute(
+          "href",
+          absolute ? target.toString() : protocolRelative ? "//" + target.host + normalized : normalized
+        );
+      }
+
+      if (/^\\/(?:ar\\/)?request-quote\\/?$/i.test(target.pathname)) {
+        const rel = (anchor.getAttribute("rel") || "").split(/\\s+/).filter(Boolean);
+        if (!rel.includes("nofollow")) anchor.setAttribute("rel", [...rel, "nofollow"].join(" "));
+      }
+    };
+
+    const visit = (node: Node) => {
+      if (node instanceof HTMLAnchorElement) normalizeAnchor(node);
+      if (node instanceof Element) {
+        node.querySelectorAll<HTMLAnchorElement>("a[href]").forEach(normalizeAnchor);
+      }
+    };
+
+    visit(document.body);
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === "attributes" && record.target instanceof HTMLAnchorElement) {
+          normalizeAnchor(record.target);
+        }
+        record.addedNodes.forEach(visit);
+      }
+    });
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["href"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+  return null;
+}
+
 function CanonicalTrailingSlash() {
   const location = useLocation();
   const navigate = useNavigate();
