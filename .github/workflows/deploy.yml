@@ -264,6 +264,7 @@ jobs:
             /ar/request-quote/ \
             /ar/contact/ \
             /brands/dongcheng/ \
+            /brands/american-safety/ \
             /brands/ideal/ \
             /services/spare-parts/ \
             /products/cat-diesel-generator-650/ \
@@ -332,16 +333,20 @@ jobs:
             echo "HTTP 200 + canonical verified: $path"
           done
           # Check the served catalogue heads, not only the build artifacts.
-          query_page="$(mktemp)"
-          query_status="$(curl --show-error --silent --location --output "$query_page" --write-out '%{http_code}' \
-            --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
-            "https://alsafwaoman.com/products/?cat=generators")"
-          test "$query_status" = "200"
-          grep -Fq 'id="parameterized-url-robots-guard"' "$query_page"
-          grep -Fq 'robots.setAttribute("content", "noindex, follow")' "$query_page"
-          grep -Fq 'const cleanPath = window.location.pathname.toLowerCase()' "$query_page"
-          grep -Fq 'canonical.href = window.location.origin + (cleanPath === "/"' "$query_page"
-          rm -f "$query_page"
+          for query_url in \
+            "https://alsafwaoman.com/products/?cat=generators" \
+            "https://alsafwaoman.com/products?cat=spare-parts"; do
+            query_page="$(mktemp)"
+            query_status="$(curl --show-error --silent --location --output "$query_page" --write-out '%{http_code}' \
+              --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 "$query_url")"
+            test "$query_status" = "200"
+            grep -Fq 'id="parameterized-url-robots-guard"' "$query_page"
+            grep -Fq 'robots.setAttribute("content", "noindex, follow")' "$query_page"
+            grep -Fq 'const cleanPath = window.location.pathname.toLowerCase()' "$query_page"
+            grep -Fq 'canonical.href = window.location.origin + (cleanPath === "/"' "$query_page"
+            rm -f "$query_page"
+            echo "Parameterized catalogue URL remains noindex: $query_url"
+          done
           sitemap="$(mktemp)"
           curl --fail --show-error --silent --location --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
             https://alsafwaoman.com/sitemap.xml -o "$sitemap"
@@ -441,10 +446,11 @@ jobs:
             rm -f "$output"
             echo "HTTP 200 + canonical verified: $path"
           done
-          # Confirm the ten URLs reported by Search Console resolve to working canonical destinations.
+          # Confirm all 12 URLs reported by Search Console resolve to working canonical destinations.
           for old_url in \
             "/contact" \
             "/brands/dongcheng" \
+            "/brands/american-safety" \
             "/rental" \
             "/services" \
             "/request-quote?product=Submersible%20Pump%204-inch%20Series&model=4-inch%20Submersible%20Pump" \
@@ -452,7 +458,8 @@ jobs:
             "/request-quote?product=Bosch%20GSR%20185-LI%20Cordless%20Drill%2FDriver&model=GSR%20185-LI" \
             "/services/spare-parts" \
             "/products/ideal-is0632-spanner-set" \
-            "/products/imperial-imp-ear-corded-earplugs"; do
+            "/products/imperial-imp-ear-corded-earplugs" \
+            "/products?cat=spare-parts"; do
             output="$(mktemp)"
             status="$(curl --show-error --silent --location --output "$output" --write-out '%{http_code}' \
               --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
