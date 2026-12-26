@@ -384,7 +384,7 @@ export default function Home() {
                 <CTAButton to="/rental/" variant="safety">
                   Explore rental fleet <IcArrowRight width={18} height={18} />
                 </CTAButton>
-                <CTAButton to="/request-quote?intent=rental" variant="outlineLight">
+                <CTAButton to="/request-quote/?intent=rental" variant="outlineLight">
                   Request rental quote
                 </CTAButton>
               </div>
@@ -437,7 +437,7 @@ export default function Home() {
                 title="Repair & Maintenance Services"
                 lead="Keep equipment earning. Repairs, planned maintenance, field visits and spare parts — arranged through one counter."
                 right={
-                  <CTAButton to="/services" variant="outlineDark" className="h-10 px-4 text-[15px]">
+                  <CTAButton to="/services/" variant="outlineDark" className="h-10 px-4 text-[15px]">
                     All services <IcArrowRight width={16} height={16} />
                   </CTAButton>
                 }
@@ -575,7 +575,7 @@ export default function Home() {
             <CTAButton href={telHref} variant="safety">
               <IcPhone /> Call now
             </CTAButton>
-            <CTAButton to="/contact" variant="outlineLight">
+            <CTAButton to="/contact/" variant="outlineLight">
               Contact details
             </CTAButton>
           </div>
@@ -608,7 +608,7 @@ export default function Home() {
                   </div>
                 ))}
                 <div className="mt-auto flex flex-wrap gap-3">
-                  <CTAButton to="/contact" variant="dark" className="h-10 px-4 text-[15px]">
+                  <CTAButton to="/contact/" variant="dark" className="h-10 px-4 text-[15px]">
                     Contact page <IcArrowRight width={16} height={16} />
                   </CTAButton>
                   <CTAButton to="/request-quote/" variant="outlineDark" className="h-10 px-4 text-[15px]">

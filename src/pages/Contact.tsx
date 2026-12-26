@@ -88,7 +88,7 @@ export default function ContactPage() {
                 <p className="mt-1 text-mist">Product, quantity and location — we respond with real pricing.</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <CTAButton to="/request-quote" variant="safety">Request a quote</CTAButton>
+                <CTAButton to="/request-quote/" variant="safety">Request a quote</CTAButton>
                 <CTAButton href={waHref(waGeneralMessage())} variant="wa"><IcWhatsApp /> WhatsApp</CTAButton>
                 <CTAButton href={telHref} variant="outlineLight"><IcPhone /> Call</CTAButton>
               </div>

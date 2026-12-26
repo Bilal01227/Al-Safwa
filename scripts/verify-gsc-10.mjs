@@ -15,6 +15,25 @@ const routes = [
   "/ar/brands/prakash/", "/faq/", "/ar/faq/", "/categories/", "/ar/categories/",
 ];
 const fail = (message) => { throw new Error("[verify-gsc-10] " + message); };
+
+const appSource = await readFile(path.resolve("src/App.tsx"), "utf8");
+if (!appSource.includes("function CanonicalInternalLinks()") ||
+    !appSource.includes("<CanonicalInternalLinks />") ||
+    !appSource.includes('target.pathname = pathname + "/"') ||
+    !appSource.includes("return () => observer.disconnect();")) {
+  fail("runtime internal-link canonicalizer is missing or not mounted");
+}
+if (!appSource.includes('rel.includes("nofollow")')) {
+  fail("request-quote links must retain nofollow during client-side normalization");
+}
+for (const [file, invalidHref] of [
+  ["src/pages/Home.tsx", 'to="/services"'],
+  ["src/pages/Contact.tsx", 'to="/request-quote"'],
+  ["src/components/Layout.tsx", 'to="/request-quote"'],
+]) {
+  const source = await readFile(path.resolve(file), "utf8");
+  if (source.includes(invalidHref)) fail("slashless internal CTA remains in " + file + ": " + invalidHref);
+}
 const htmlPath = (route) => path.join(dist, route.slice(1), "index.html");
 const readRoute = async (route) => {
   try { return await readFile(htmlPath(route), "utf8"); }

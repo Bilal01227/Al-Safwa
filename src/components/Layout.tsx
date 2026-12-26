@@ -131,7 +131,7 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
               <span className="theme-toggle-label">{theme === "dark" ? "Light" : "Dark"}</span>
               <span className="theme-toggle-indicator" aria-hidden="true" />
             </button>
-            <CTAButton to="/request-quote" variant="safety" className="hidden h-10 px-4 text-[15px] md:inline-flex">
+            <CTAButton to="/request-quote/" variant="safety" className="hidden h-10 px-4 text-[15px] md:inline-flex">
               Request Quote
             </CTAButton>
             <button
