@@ -173,6 +173,56 @@ for (const route of ["/request-quote/", "/ar/request-quote/"]) {
   if (sitemapUrls.has(page.url)) fail("Quotation route must be excluded from XML sitemaps: " + route);
 }
 
+
+/* Regression coverage for the December 2026 Arabic catalogue enrichment.
+ * These model pages have manufacturer-sourced Arabic specifications and should
+ * be indexable; empty catalogue taxonomies and quotation routes remain noindex.
+ */
+const enrichedIndexableArabicRoutes = [
+  ["/ar/products/cat-diesel-generator-de150e0/", "DE150E0"],
+  ["/ar/products/fg-wilson-generator-p1500-1/", "P1500-1"],
+  ["/ar/products/atlas-copco-generator-p-6500/", "P 6500"],
+  ["/ar/products/baudouin-4m11/", "4M11"],
+  ["/ar/brands/makita/", "ماكيتا"],
+  ["/ar/brands/caterpillar-cat/", "CAT"],
+  ["/ar/brands/mtu/", "إم تي يو"],
+  ["/ar/categories/torque-wrenches/", "مفاتيح عزم الدوران"],
+  ["/ar/categories/heavy-machinery/", "المعدات الثقيلة"],
+];
+for (const [route, contentToken] of enrichedIndexableArabicRoutes) {
+  const page = htmlByPath.get(route);
+  if (!page) {
+    fail("Missing enriched Arabic catalogue route: " + route);
+    continue;
+  }
+  if (robotsOf(page.html).includes("noindex")) {
+    fail("Enriched Arabic catalogue route should be indexable: " + route);
+  }
+  if (!sitemapUrls.has(page.url)) {
+    fail("Enriched Arabic catalogue route missing from sitemap: " + route);
+  }
+  if (!page.html.includes(contentToken)) {
+    fail("Enriched Arabic catalogue route is missing its expected content token: " + route);
+  }
+  if (arabicCount(page.html) < 120) {
+    fail("Enriched Arabic catalogue route needs substantive visible Arabic content: " + route);
+  }
+}
+
+for (const route of ["/ar/categories/ear-protection/", "/ar/request-quote/"]) {
+  const page = htmlByPath.get(route);
+  if (!page) {
+    fail("Missing intentionally excluded Arabic route: " + route);
+    continue;
+  }
+  if (!robotsOf(page.html).includes("noindex")) {
+    fail("Empty or lead-form route must stay noindex: " + route);
+  }
+  if (sitemapUrls.has(page.url)) {
+    fail("Empty or lead-form route must stay out of the sitemap: " + route);
+  }
+}
+
 if (failures.length) {
   console.error("Arabic catalogue verification failed (" + failures.length + " issues).");
   for (const item of failures.slice(0, 60)) console.error(" - " + item);
