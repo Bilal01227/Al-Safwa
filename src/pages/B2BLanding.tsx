@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { business, telHref } from "../lib/business";
+import { telHref } from "../lib/business";
 import { waHref, waGeneralMessage } from "../lib/whatsapp";
 import { siteTitle, usePageMeta } from "../lib/seo";
 import { CTAButton, PageHeader } from "../components/kit";
