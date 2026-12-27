@@ -50,6 +50,13 @@ export default function RentalPage() {
         lead="Request a rental quotation for listed tools, generators, pumps, compressors and site equipment from Al Safwa Trading in Nizwa. This is an enquiry catalogue, not a live fleet or stock list. Sourcing, availability, rental period, transport and operator requirements are confirmed before quotation."
         ghost="RENT"
       />
+      <section className="grid-light bg-paper px-4 pb-6 sm:px-6">
+        <div className="mx-auto grid max-w-7xl gap-4 border border-ink/15 bg-card p-5 md:grid-cols-3 md:p-7">
+          <div><p className="font-mono text-[10px] uppercase tracking-[.16em] text-safety">Flexible rental enquiries</p><h2 className="mt-2 font-display text-xl font-semibold uppercase">Daily · Weekly · Monthly</h2><p className="mt-2 text-sm leading-relaxed text-smoke">Tell us the required start date, duration, site location and expected usage. A written quotation confirms the rental period and rate.</p></div>
+          <div><p className="font-mono text-[10px] uppercase tracking-[.16em] text-safety">Maintenance & support</p><h2 className="mt-2 font-display text-xl font-semibold uppercase">Terms agreed per unit</h2><p className="mt-2 text-sm leading-relaxed text-smoke">Equipment condition, routine maintenance, breakdown response, operator provision and replacement arrangements are agreed for the specific model and rental contract.</p></div>
+          <div><p className="font-mono text-[10px] uppercase tracking-[.16em] text-safety">Nizwa coordination base</p><h2 className="mt-2 font-display text-xl font-semibold uppercase">Site dispatch by confirmation</h2><p className="mt-2 text-sm leading-relaxed text-smoke">Mobilisation to Nizwa, Duqm, Sohar or Muscat is assessed per request. Transport, availability and any urgent dispatch are confirmed before commitment.</p></div>
+        </div>
+      </section>
 
       {/* Category chips */}
       <div className="sticky top-16 z-30 border-b border-ink/10 bg-paper/95 py-4 backdrop-blur">

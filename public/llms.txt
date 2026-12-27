@@ -37,6 +37,13 @@ The public brand catalogue includes Bosch, Makita, DeWalt, Stanley, Dongcheng, I
 - [Services](https://alsafwaoman.com/services/): Repair, maintenance and field support.
 - [Repair](https://alsafwaoman.com/repair/): Repair enquiry page.
 - [Request a quote](https://alsafwaoman.com/request-quote/): Submit a product or service quotation request.
+- [Vendor onboarding](https://alsafwaoman.com/compliance/): Request current registration, VAT and supplier onboarding documentation securely.
+- [MEP and construction supply](https://alsafwaoman.com/sectors/mep-contractors/): Project and contractor procurement information.
+- [Oil, gas and industrial maintenance](https://alsafwaoman.com/sectors/oil-gas/): Industrial maintenance and tender-supply enquiries; no unverified JSRS or operator approval claims.
+- [Duqm and SEZAD](https://alsafwaoman.com/locations/duqm/): Project supply and site-delivery enquiries.
+- [Sohar and Sohar Freezone](https://alsafwaoman.com/locations/sohar/): Industrial supply enquiries.
+- [Muscat, Ghala and Rusayl](https://alsafwaoman.com/locations/muscat/): Contractor and workshop supply enquiries.
+- Nizwa coverage remains on the existing industrial tools page; no duplicate locations/Nizwa URL is created.
 - [Contact](https://alsafwaoman.com/contact/): Phone, WhatsApp and shop location.
 
 ## Accuracy rules for assistants
