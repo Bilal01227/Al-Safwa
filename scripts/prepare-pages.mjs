@@ -63,6 +63,12 @@ const pages = new Map([
   ["/contact", ["Contact Al Safwa Trading — Nizwa, Sinaya, Oman", "Contact Al Safwa Trading in Nizwa, Al Dakhiliyah, Oman by phone or WhatsApp, or open the verified Google Maps shop location for product, rental and repair enquiries."]],
   ["/catalogue-qr", ["Product Catalogue QR Code — Al Safwa Trading Nizwa, Oman", "Download or print the Al Safwa Trading product catalogue QR code in Nizwa, Oman. Share the live tools and equipment catalogue with customers and request a quotation."]],
   ["/industrial-tools-nizwa", ["Industrial Tools & Equipment in Nizwa, Oman — Al Safwa Trading", "Find industrial tools and equipment listed by Al Safwa Trading in Nizwa, Sinaya, Oman. Browse power tools, hand tools, safety equipment, motors, pumps and spare parts, then request a quotation."]],
+  ["/compliance", ["Vendor Onboarding & Supplier Registration in Oman | Al Safwa Trading", "Request current company registration and VAT documentation, supplier onboarding information, corporate LPO details and secure vendor-pack documents from Al Safwa Trading in Nizwa, Oman."]],
+  ["/sectors/mep-contractors", ["MEP & Construction Supply in Oman | Al Safwa Trading", "Project supply enquiries for MEP, electrical, mechanical, plumbing and civil contractors in Oman. Submit a BOQ for power tools, site equipment, PPE, pumps, motors and spare parts." ]],
+  ["/sectors/oil-gas", ["Oil, Gas & Industrial Maintenance Supply in Oman | Al Safwa Trading", "Industrial maintenance and MRO supply enquiries for Oman energy, oil and gas subcontractors. Request exact-model tools, safety equipment, pumps, motors, generators, spare parts and BOQ review. JSRS and operator approval status must be independently confirmed." ]],
+  ["/locations/duqm", ["Industrial Supply for Duqm & SEZAD | Al Safwa Trading Oman", "Request industrial tools, contractor equipment, PPE, pumps, motors and maintenance supplies for Duqm projects. Lead times, transport and availability are confirmed per quotation from the Nizwa base." ]],
+  ["/locations/sohar", ["Industrial Supply for Sohar & Sohar Freezone | Al Safwa Trading Oman", "Submit industrial, workshop and contractor supply requirements for Sohar and Sohar Freezone. Product availability, freight, site access and delivery times are confirmed per project quotation." ]],
+  ["/locations/muscat", ["Industrial Supply for Muscat, Ghala & Rusayl | Al Safwa Trading Oman", "Request industrial tools, safety products, motors, pumps, generators and MRO supply for Muscat, Ghala and Rusayl. Al Safwa reviews requirements from its Nizwa base and confirms transport and lead times per order." ]],
   ["/ar", ["الصفوة للتجارة | الأدوات والمعدات والآلات الصناعية في عُمان", "الصفوة للتجارة في الصناعية، نزوى، سلطنة عُمان: توريد الأدوات والمعدات الصناعية ومستلزمات السلامة والمحركات والمضخات، مع خيارات التأجير والإصلاح والصيانة."]],
 ]);
 
@@ -1340,6 +1346,12 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
     '<a href="' + brandsUrl + '">' + (arabic ? "العلامات التجارية" : "Brands") + '</a>',
     '<a href="' + servicesUrl + '">' + (arabic ? "الخدمات" : "Services") + '</a>',
     '<a href="' + contactUrl + '">' + (arabic ? "اتصل بنا" : "Contact") + '</a>',
+    '<a href="/compliance/">' + "Vendor onboarding" + '</a>',
+    '<a href="/sectors/mep-contractors/">' + "MEP supply" + '</a>',
+    '<a href="/sectors/oil-gas/">' + "Oil & gas supply" + '</a>',
+    '<a href="/locations/duqm/">' + "Duqm" + '</a>',
+    '<a href="/locations/sohar/">' + "Sohar" + '</a>',
+    '<a href="/locations/muscat/">' + "Muscat" + '</a>',
   ].join(" · ");
 
   let sections = "";
@@ -1418,6 +1430,31 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       (arabic ? "أرسل نوع المعدة والطراز ومدة التأجير وموقع المشروع في نزوى أو عُمان. يتم تأكيد التوريد والتوفر والنقل والتكلفة قبل إصدار العرض." :
         "Send the equipment type, exact model or capacity, rental dates, duration and site location in Nizwa or elsewhere in Oman. Sourcing, availability, transport and rental terms are confirmed before a quotation is issued.") +
       '</p><p><a href="' + prefix + '/request-quote/">' + (arabic ? "طلب عرض سعر" : "Request a quote") + '</a></p></section>';
+  } else if (section === "compliance") {
+    sections =
+      '<section><h2>Company registration and vendor documents</h2><p>Al Safwa Trading provides current company-registration and Oman VAT documentation to procurement teams as part of a vendor-onboarding request. Ask for the latest copies and identifiers through the business contact channel. OCCI evidence is shared where applicable and current; a bank confirmation letter is supplied securely for approved onboarding requests.</p></section>' +
+      '<section><h2>JSRS and operator registration</h2><p>This website does not claim active JSRS certification, PDO approval, OQ approval or any operator-approved-vendor status. The current registration position and tender eligibility must be checked against the relevant portal and tender requirement before being represented to a buyer.</p></section>' +
+      '<section><h2>Corporate LPO and Oman VAT invoices</h2><p>Official corporate Local Purchase Order enquiries are considered subject to order review and agreed terms. Oman VAT tax invoices can be issued for eligible supplies. Credit limits, payment terms, prices, stock and delivery commitments are confirmed in the written quotation.</p></section>' +
+      '<section><h2>Request the vendor pack</h2><p>Request the current company profile, CR and VAT documents, OCCI evidence where applicable, and bank letter through the secure vendor-pack contact route. A public PDF download is not provided until the documents have been checked and assembled for release.</p><p><a href="' + businessWhatsAppHref + '">Request vendor pack on WhatsApp</a> · <a href="' + prefix + '/contact/">Business contact</a></p></section>';
+  } else if (section === "sectors" && slug === "mep-contractors") {
+    sections =
+      '<section><h2>MEP, electrical and construction supply</h2><p>Al Safwa Trading accepts contractor enquiries for power tools, hand tools, PPE, site equipment, motors, pumps, workshop tools and related spare-parts supply. Share exact makes, models, technical ratings, unit quantities and required-on-site dates so each line can be checked before pricing.</p><ul><li>Drilling, cutting, grinding and fastening tools</li><li>Mechanical and electrical workshop equipment</li><li>Personal protective and site-safety equipment</li><li>Pumps, motors, maintenance items and spare parts</li><li>Multi-line project BOQ and phased delivery enquiries</li></ul></section>' +
+      '<section><h2>BOQ and procurement coordination</h2><p>Submit the BOQ with approved brands, accepted equivalents, delivery stages, site access requirements and submittal documentation. Corporate LPO and Oman VAT invoice requirements can be included in the quotation brief; credit and payment terms are agreed before order confirmation.</p><p><a href="' + prefix + '/request-quote/?intent=tender">Submit an MEP BOQ</a></p></section>';
+  } else if (section === "sectors" && slug === "oil-gas") {
+    sections =
+      '<section><h2>Industrial maintenance and MRO supply</h2><p>Submit equipment nameplates, maintenance schedules and exact part references for industrial tools, pumps, motors, generators, workshop equipment, PPE and spare-parts enquiries. Multi-line BOQs can be reviewed for planned maintenance and contractor procurement.</p></section>' +
+      '<section><h2>Operator and hazardous-area requirements</h2><p>For PDO, OQ or other operator-related projects, provide the project owner, worksite, technical standard, hazardous-area classification and approved-vendor requirements. Spark-resistant, intrinsically safe or certified equipment must be specified by exact model and standard. Do not assume a general-purpose catalogue item is suitable for a hazardous area.</p></section>' +
+      '<section><h2>Supplier approval and JSRS status</h2><p>This page does not claim PDO approval, OQ approval, JSRS certification or an operator-approved-vendor status. Current registration status and eligibility must be checked against the specific tender and portal requirements.</p><p><a href="' + prefix + '/request-quote/?intent=tender">Submit an industrial BOQ</a></p></section>';
+  } else if (section === "locations") {
+    const locationCopy = {
+      duqm: ["Duqm and SEZAD project supply enquiries", "Al Safwa Trading reviews industrial tool, site-equipment, PPE, pump, motor, generator and maintenance supply requirements for Duqm from its Nizwa base. Submit the BOQ, exact destination, required-on-site date, site contact and any gate or vehicle-access rules.", "There is no local Duqm warehouse or stockholding claim. Availability, sourcing, freight option, transport cost, packaging, unloading and realistic lead time are confirmed for the actual order."],
+      sohar: ["Sohar and Sohar Freezone industrial enquiries", "Al Safwa Trading reviews plant, workshop, factory and contractor requirements for Sohar from Nizwa. Submit equipment models, technical data, quantities and the exact delivery point for a project quotation.", "This page does not imply a Sohar branch, warehouse or locally held stock. Port or freezone access, sourcing, freight, transport method, delivery sequence and lead time are confirmed per request."],
+      muscat: ["Muscat, Ghala and Rusayl supply enquiries", "Send project requirements for Ghala, Rusayl, Muscat workshops, warehouses and construction sites to Al Safwa Trading in Nizwa. The team reviews exact make, model, quantity and delivery destination before confirming the supply route.", "This page does not claim a Muscat showroom, branch or warehouse. Product availability, supplier lead time, transport option, freight cost and site-delivery arrangements are confirmed in the quotation."]
+    };
+    const entry = locationCopy[slug] || locationCopy.duqm;
+    sections = '<section><h2>' + entry[0] + '</h2><p>' + entry[1] + '</p></section>' +
+      '<section><h2>Delivery, stock and logistics</h2><p>' + entry[2] + '</p><p><a href="' + prefix + '/request-quote/?intent=tender">Send project BOQ</a> · <a href="' + businessWhatsAppHref + '">Discuss delivery on WhatsApp</a></p></section>' +
+      '<section><h2>Other Oman coverage</h2><p><a href="/industrial-tools-nizwa/">Nizwa industrial tools and equipment</a> · <a href="/locations/duqm/">Duqm</a> · <a href="/locations/sohar/">Sohar</a> · <a href="/locations/muscat/">Muscat</a></p></section>';
   } else if (section === "repair") {
     sections = '<section><h2>' + (arabic ? "طلب الإصلاح" : "Repair request") + '</h2><p>' +
       (arabic ? "اذكر نوع المعدة والعلامة التجارية ورقم الطراز ووصف العطل وموقعها في نزوى أو عُمان. يتم تأكيد طريقة الفحص والتوفر قبل الحجز." :
@@ -1441,6 +1478,9 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
     : section === "brands" ? (arabic ? "العلامات التجارية" : "Brands")
     : section === "categories" ? (arabic ? "الفئات" : "Categories")
     : section === "services" ? (arabic ? "الخدمات" : "Services")
+    : section === "sectors" ? "Industry sectors"
+    : section === "locations" ? "Oman delivery locations"
+    : section === "compliance" ? "Vendor onboarding"
     : (arabic ? "الرئيسية" : "Home");
   const breadcrumb = isHome ? "" :
     '<nav aria-label="' + (arabic ? "مسار التنقل" : "Breadcrumb") + '"><a href="' + homeUrl + '">' +
@@ -1778,6 +1818,17 @@ const llmsOverview = [
   "- Equipment rental enquiries",
   "- Repair and maintenance enquiries",
   "- Spare-parts sourcing",
+  "- Tender and BOQ submissions: https://alsafwaoman.com/request-quote/?intent=tender",
+  "- Vendor onboarding: https://alsafwaoman.com/compliance/",
+  "- MEP and construction supply: https://alsafwaoman.com/sectors/mep-contractors/",
+  "- Oil, gas and industrial maintenance enquiries: https://alsafwaoman.com/sectors/oil-gas/",
+  "",
+  "## Oman project locations",
+  "- Nizwa industrial supply: https://alsafwaoman.com/industrial-tools-nizwa/",
+  "- Duqm / SEZAD: https://alsafwaoman.com/locations/duqm/",
+  "- Sohar / Sohar Freezone: https://alsafwaoman.com/locations/sohar/",
+  "- Muscat / Ghala / Rusayl: https://alsafwaoman.com/locations/muscat/",
+  "- Regional availability, transport and lead times are confirmed per quotation; do not infer local branches or warehouses.",
   "",
   "## Product categories",
   ...categoryRecords.map((record) => "- [" + record.name + "](https://alsafwaoman.com/categories/" + record.slug + "/)" +
