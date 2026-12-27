@@ -258,6 +258,14 @@ function Footer({ locale = "en" }: { locale?: "en" | "ar" }) {
           <FooterLink to={`${prefix}/catalogue-qr/`}>{arabic ? "رمز QR للكتالوج" : "Catalogue QR code"}</FooterLink>
           <FooterLink to={`${prefix}/faq/`}>{arabic ? "الأسئلة الشائعة" : "FAQs"}</FooterLink>
           <FooterLink to={`${prefix}/return-policy/`}>{arabic ? "سياسة الإرجاع والاسترداد" : "Returns & Refunds Policy"}</FooterLink>
+          {!arabic && <>
+            <FooterLink to="/compliance/">Vendor onboarding</FooterLink>
+            <FooterLink to="/sectors/mep-contractors/">MEP & construction supply</FooterLink>
+            <FooterLink to="/sectors/oil-gas/">Oil & gas supply</FooterLink>
+            <FooterLink to="/locations/duqm/">Duqm project supply</FooterLink>
+            <FooterLink to="/locations/sohar/">Sohar industrial supply</FooterLink>
+            <FooterLink to="/locations/muscat/">Muscat, Ghala & Rusayl</FooterLink>
+          </>}
         </FooterCol>
       </div>
 
