@@ -11,10 +11,10 @@ export default function LocalLandingPage({ locale = "en" }: { locale?: "en" | "a
   const arabic = locale === "ar";
   const prefix = arabic ? "/ar" : "";
   usePageMeta({
-    title: siteTitle(arabic ? "الأدوات والمعدات الصناعية في نزوى" : "Industrial Tools in Nizwa"),
+    title: siteTitle(arabic ? "الأدوات والمعدات الصناعية في نزوى" : "Industrial Tools in Nizwa & Nizwa Industrial Estate"),
     description: arabic
       ? "الصفوة للتجارة في الصناعية، نزوى، سلطنة عُمان. تصفح الأدوات والمعدات واطلب عرض سعر."
-      : "Find industrial tools and equipment listed by Al Safwa Trading in Nizwa, Sinaya, Oman. Browse the catalogue and request pricing and availability.",
+      : "Find industrial tools and equipment listed by Al Safwa Trading in Nizwa, Sinaya, Oman, with supply enquiries for Nizwa Industrial Estate and Al Dakhiliyah projects. Browse the catalogue and request pricing and availability.",
     path: arabic ? "/ar/industrial-tools-nizwa" : "/industrial-tools-nizwa",
   });
   const divisions = categories.filter((category) => category.slug !== "rental-equipment");
@@ -23,8 +23,8 @@ export default function LocalLandingPage({ locale = "en" }: { locale?: "en" | "a
     <>
       <PageHeader
         crumb={arabic ? "نزوى · سلطنة عُمان" : "Nizwa · Oman"}
-        title={arabic ? "الأدوات والمعدات الصناعية في نزوى" : "Industrial Tools & Equipment in Nizwa, Oman"}
-        lead={arabic ? "تصفح كتالوج الصفوة للتجارة في الصناعية، نزوى. استفسر عن الأدوات الكهربائية واليدوية ومعدات السلامة والمحركات والمضخات وقطع الغيار." : "Browse Al Safwa Trading listed products from its shop locality in Nizwa, Sinaya. Enquire about power tools, hand tools, safety equipment, motors, pumps and spare parts."}
+        title={arabic ? "الأدوات والمعدات الصناعية في نزوى" : "Industrial Tools & Equipment in Nizwa & Nizwa Industrial Estate"}
+        lead={arabic ? "تصفح كتالوج الصفوة للتجارة في الصناعية، نزوى. استفسر عن الأدوات الكهربائية واليدوية ومعدات السلامة والمحركات والمضخات وقطع الغيار." : "Browse Al Safwa Trading listed products from its shop locality in Nizwa, Sinaya, with supply enquiries for Nizwa Industrial Estate and nearby Al Dakhiliyah projects. Enquire about power tools, hand tools, safety equipment, motors, pumps and spare parts."}
         ghost="NIZWA"
       />
       <section className="grid-light bg-paper py-14 md:py-20">
@@ -55,6 +55,15 @@ export default function LocalLandingPage({ locale = "en" }: { locale?: "en" | "a
               {divisions.map((category) => <Link key={category.slug} to={prefix + "/categories/" + category.slug.toLowerCase() + "/"} className="border border-ink/15 bg-card p-5 transition-colors hover:border-safety"><span className="font-mono text-[10px] uppercase tracking-[0.12em] text-safety">{category.name}</span><p className="mt-2 font-display text-xl font-semibold uppercase">{arabic ? "تصفح المنتجات" : "Browse listed products"}</p></Link>)}
             </div>
           </div>
+          <section className="mt-14 border border-ink/15 bg-card p-6 md:p-8">
+            <p className="font-mono text-[10px] uppercase tracking-[.16em] text-safety">Nizwa Industrial Estate & Al Dakhiliyah</p>
+            <h2 className="mt-2 font-display text-2xl font-semibold uppercase">Industrial and contractor supply enquiries</h2>
+            <p className="mt-3 max-w-4xl text-sm leading-relaxed text-smoke">Contractors and workshops working in Nizwa Industrial Estate and surrounding Al Dakhiliyah can submit equipment lists, exact models, quantities and required delivery dates for review. Al Safwa Trading's published shop locality is Nizwa, Sinaya. Stock, transport and site-delivery arrangements are confirmed for each order.</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <CTAButton to="/request-quote/?intent=tender" variant="dark">Submit project BOQ</CTAButton>
+              <CTAButton href={waHref(waGeneralMessage())} variant="wa"><IcWhatsApp /> WhatsApp</CTAButton>
+            </div>
+          </section>
           <div className="mt-14 grid gap-8 md:grid-cols-2">
             <div>
               <h2 className="font-display text-2xl font-semibold uppercase">{arabic ? "خدمات المعدات" : "Equipment services"}</h2>
