@@ -94,16 +94,19 @@ function SuccessPanel({
 export function RequestQuotePage() {
   const [params] = useSearchParams();
   const isRental = params.get("intent") === "rental";
-  const prefillProduct = params.get("product") ?? "";
+  const isTender = params.get("intent") === "tender";
+  const prefillProduct = params.get("product") ?? (isTender ? "Project BOQ / multi-line supply" : "");
   const prefillModel = params.get("model") ?? "";
 
   usePageMeta({
-    title: siteTitle(isRental ? "Request Rental Quote" : "Request a Quote"),
-    description: isRental
-      ? `Request a rental quote from ${business.name} in Oman — daily, weekly and monthly equipment rental.`
-      : `Request a quotation from ${business.name} in Oman — industrial tools, equipment, motors, pumps and spare parts.`,
+    title: siteTitle(isTender ? "Tender & BOQ Submission in Oman" : isRental ? "Request Rental Quote" : "Request a Quote"),
+    description: isTender
+      ? `Submit an Excel, CSV or PDF bill of quantities to ${business.name} in Oman. Request a project quotation, corporate LPO consideration and delivery coordination.`
+      : isRental
+        ? `Request a rental quote from ${business.name} in Oman — daily, weekly and monthly equipment rental.`
+        : `Request a quotation from ${business.name} in Oman — industrial tools, equipment, motors, pumps and spare parts.`,
     path: "/request-quote",
-    indexable: params.toString().length === 0,
+    indexable: false,
   });
 
   const [form, setForm] = useState<FormState>({
@@ -116,9 +119,13 @@ export function RequestQuotePage() {
     model: prefillModel,
     quantity: "",
     location: "",
+    projectName: "",
+    deliveryTimeline: "",
+    paymentPreference: "",
     requirement: "",
     website: "",
   });
+  const [boqFile, setBoqFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<{ id: string } | null>(null);
@@ -133,13 +140,19 @@ export function RequestQuotePage() {
     else if (!phoneOk(form.phone)) errs.phone = "Enter a valid phone number";
     if (!form.product.trim()) errs.product = "Required";
     if (!form.requirement.trim()) errs.requirement = "Required";
+    if (isTender && !form.company.trim()) errs.company = "Company name is required for a tender submission";
+    if (boqFile) {
+      const extension = boqFile.name.toLowerCase().split(".").pop() || "";
+      if (!["pdf", "xls", "xlsx", "csv"].includes(extension)) errs.attachment = "Upload an Excel, CSV or PDF file";
+      if (boqFile.size > 8 * 1024 * 1024) errs.attachment = "Maximum file size is 8 MB";
+    }
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setSending(true);
     const type: SubmissionType = isRental ? "rental" : "quote";
     try {
-      const rec = await saveSubmission(type, { ...form, intent: type });
-      trackEvent(isRental ? "rental_quote_submitted" : "quote_submitted", { request_type: type });
+      const rec = await saveSubmission(type, { ...form, intent: isTender ? "tender" : type }, isTender ? (boqFile ?? undefined) : undefined);
+      trackEvent(isTender ? "tender_boq_submitted" : isRental ? "rental_quote_submitted" : "quote_submitted", { request_type: isTender ? "tender" : type });
       setDone({ id: rec.id });
     } catch (error) {
       window.alert(error instanceof Error ? error.message : "Your request could not be saved. Please try again or contact us on WhatsApp.");
@@ -151,26 +164,31 @@ export function RequestQuotePage() {
   return (
     <>
       <PageHeader
-        crumb={isRental ? "Rental Quote" : "Request Quote"}
-        title={isRental ? "Request Rental Quote" : "Request a Quote"}
-        lead={`${business.name} confirms pricing per request — send the details and the team responds with a real quotation.`}
-        ghost={isRental ? "RENT" : "RFQ"}
+        crumb={isTender ? "Tender & BOQ" : isRental ? "Rental Quote" : "Request Quote"}
+        title={isTender ? "Tender & BOQ Submission" : isRental ? "Request Rental Quote" : "Request a Quote"}
+        lead={isTender
+          ? "Send your project requirements and bill of quantities for review by Al Safwa Trading in Oman. Upload an Excel, CSV or PDF file and include the delivery site and programme."
+          : `${business.name} confirms pricing per request — send the details and the team responds with a real quotation.`}
+        ghost={isTender ? "BOQ" : isRental ? "RENT" : "RFQ"}
       />
+      {isTender && <section className="grid-light bg-paper px-4 pt-8 sm:px-6"><div className="mx-auto max-w-7xl border-l-4 border-safety bg-card px-5 py-4"><p className="font-mono text-[11px] uppercase tracking-[0.16em] text-safety">24-hour BOQ quotation commitment</p><p className="mt-2 text-sm leading-relaxed text-ink">For complete and reviewable BOQ submissions, our target is to return a formal Oman VAT quotation within 24 hours. Complex, incomplete or supplier-dependent line items may require clarification; delivery dates and availability are confirmed in the quotation.</p><p className="mt-2 text-xs text-smoke">For urgent project coordination, send the tender reference on WhatsApp.</p></div></section>}
       <FormShell title="What happens next">
         {done ? (
           <SuccessPanel
             id={done.id}
-            heading={isRental ? "Rental request logged" : "Quote request logged"}
-            message={`Thank you — ${business.name} will review the request and respond with ${
-              isRental ? "rental period and terms" : "pricing and rental details"
-            }. For the fastest answer, continue on WhatsApp with your reference number.`}
+            heading={isTender ? "Tender submission received" : isRental ? "Rental request logged" : "Quote request logged"}
+            message={isTender
+              ? `Thank you — ${business.name} has received the tender details. The team will review the BOQ and confirm quotation scope, availability and delivery requirements. For urgent coordination, continue on WhatsApp with your reference number.`
+              : `Thank you — ${business.name} will review the request and respond with ${
+                  isRental ? "rental period and terms" : "pricing and rental details"
+                }. For the fastest answer, continue on WhatsApp with your reference number.`}
             waMessage={waQuoteMessage(form.product || undefined, form.model || undefined)}
           />
         ) : (
           <form onSubmit={submit} noValidate>
             <input type="text" name="website" value={form.website || ""} onChange={set("website")} autoComplete="off" tabIndex={-1} aria-hidden="true" className="pointer-events-none absolute h-0 w-0 opacity-0" />
             <h2 className="font-display text-3xl font-semibold uppercase">
-              {isRental ? "Rental quote details" : "Quote details"}
+              {isTender ? "Tender & project details" : isRental ? "Rental quote details" : "Quote details"}
             </h2>
             <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.16em] text-smoke">
               Sent to {business.name} — {business.country}
@@ -179,8 +197,8 @@ export function RequestQuotePage() {
               <Field label="Name" required error={errors.name}>
                 <input className={`field ${errors.name ? "field-err" : ""}`} value={form.name} onChange={set("name")} placeholder="Your full name" />
               </Field>
-              <Field label="Company">
-                <input className="field" value={form.company} onChange={set("company")} placeholder="Company / contractor" />
+              <Field label="Company" required={isTender} error={errors.company}>
+                <input className={`field ${errors.company ? "field-err" : ""}`} value={form.company} onChange={set("company")} placeholder="Registered company / contractor" />
               </Field>
               <Field label="Phone" required error={errors.phone}>
                 <input className={`field ${errors.phone ? "field-err" : ""}`} value={form.phone} onChange={set("phone")} placeholder="+968 …" inputMode="tel" />
@@ -192,10 +210,21 @@ export function RequestQuotePage() {
                 <input className="field" type="email" value={form.email} onChange={set("email")} placeholder="name@company.com" />
               </Field>
               <Field label="Location" hint="Site / delivery area in Oman">
-                <input className="field" value={form.location} onChange={set("location")} placeholder="e.g. Muscat, Sohar, Salalah" />
+                <input className="field" value={form.location} onChange={set("location")} placeholder="e.g. Nizwa, Duqm, Sohar, Muscat" />
               </Field>
-              <Field label={isRental ? "Equipment" : "Product"} required error={errors.product}>
-                <input className={`field ${errors.product ? "field-err" : ""}`} value={form.product} onChange={set("product")} placeholder="e.g. Impact drill 13 mm" />
+              {isTender && <>
+                <Field label="Project / tender reference"><input className="field" value={form.projectName} onChange={set("projectName")} placeholder="Project name or tender number" /></Field>
+                <Field label="Required delivery timeline"><input className="field" value={form.deliveryTimeline} onChange={set("deliveryTimeline")} placeholder="e.g. phased delivery / required date" /></Field>
+                <Field label="Payment preference">
+                  <select className="field" value={form.paymentPreference} onChange={set("paymentPreference")}>
+                    <option value="">To be agreed</option>
+                    <option value="Corporate LPO">Corporate Local Purchase Order (LPO)</option>
+                    <option value="Cash / advance">Cash / advance payment</option>
+                  </select>
+                </Field>
+              </>}
+              <Field label={isRental ? "Equipment" : isTender ? "Supply package / BOQ scope" : "Product"} required error={errors.product}>
+                <input className={`field ${errors.product ? "field-err" : ""}`} value={form.product} onChange={set("product")} placeholder={isTender ? "e.g. MEP tools, pumps, PPE, project consumables" : "e.g. Impact drill 13 mm"} />
               </Field>
               <Field label="Model">
                 <input className="field" value={form.model} onChange={set("model")} placeholder="e.g. GSB 13 RE" />
@@ -219,21 +248,42 @@ export function RequestQuotePage() {
                     className={`field min-h-[110px] ${errors.requirement ? "field-err" : ""}`}
                     value={form.requirement}
                     onChange={set("requirement")}
-                    placeholder={
-                      isRental
-                        ? "Rental duration, site location, transport and operator requirements…"
-                        : "Application, delivery timing, any specifications…"
-                    }
+                    placeholder={isRental
+                      ? "Rental duration, site location, transport and operator requirements…"
+                      : isTender
+                        ? "BOQ notes, brands/models, technical specifications, approved equivalents, delivery phases and site constraints…"
+                        : "Application, delivery timing, any specifications…"}
                   />
                 </Field>
               </div>
+              {isTender && <div className="sm:col-span-2">
+                <Field label="Attach BOQ / tender file" hint="Excel (.xls, .xlsx), CSV or PDF · private upload · maximum 8 MB">
+                  <input className="field" type="file" accept=".xls,.xlsx,.csv,.pdf,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+                    onChange={(event) => {
+                      const selected = event.target.files?.[0] || null;
+                      if (selected && selected.size > 8 * 1024 * 1024) {
+                        setErrors(current => ({ ...current, attachment: "Maximum file size is 8 MB" }));
+                        event.target.value = ""; setBoqFile(null); return;
+                      }
+                      if (selected && !["pdf", "xls", "xlsx", "csv"].includes(selected.name.toLowerCase().split(".").pop() || "")) {
+                        setErrors(current => ({ ...current, attachment: "Upload an Excel, CSV or PDF file" }));
+                        event.target.value = ""; setBoqFile(null); return;
+                      }
+                      setErrors(current => ({ ...current, attachment: "" }));
+                      setBoqFile(selected);
+                    }}
+                  />
+                  {boqFile && <p className="mt-2 text-xs text-smoke">Selected: {boqFile.name} · {(boqFile.size / 1024 / 1024).toFixed(2)} MB <button type="button" className="ml-2 underline" onClick={() => setBoqFile(null)}>Remove</button></p>}
+                  {errors.attachment && <p className="mt-1 text-sm text-red-600">{errors.attachment}</p>}
+                </Field>
+              </div>}
             </div>
             <button
               type="submit"
               disabled={sending}
               className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 bg-safety font-display text-lg font-medium uppercase tracking-[0.08em] text-paper transition-all hover:-translate-y-0.5 hover:bg-safety-deep hover:shadow-[5px_5px_0_rgba(16,20,26,0.3)] disabled:opacity-60 sm:w-auto sm:px-10"
             >
-              {sending ? "Sending…" : isRental ? "Request Rental Quote" : "Request Quote"} <IcArrowRight width={18} height={18} />
+              {sending ? "Sending…" : isTender ? "Submit Tender & BOQ" : isRental ? "Request Rental Quote" : "Request Quote"} <IcArrowRight width={18} height={18} />
             </button>
           </form>
         )}
