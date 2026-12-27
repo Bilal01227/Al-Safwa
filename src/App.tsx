@@ -25,6 +25,7 @@ const ReturnPolicyPage = lazy(() => import("./pages/ReturnPolicy"));
 const CatalogueQRPage = lazy(() => import("./pages/CatalogueQR"));
 const CategoryDetailPage = lazy(() => import("./pages/CategoryDetail"));
 const LocalLandingPage = lazy(() => import("./pages/LocalLandingPage"));
+const B2BLandingPage = lazy(() => import("./pages/B2BLanding"));
 const Admin = lazy(() => import("./pages/Admin"));
 
 function ScrollToTop() {
@@ -220,6 +221,12 @@ export default function App() {
         <Route path="/return-policy" element={<Layout><ReturnPolicyPage /></Layout>} />
         <Route path="/catalogue-qr" element={<Layout><CatalogueQRPage /></Layout>} />
         <Route path="/industrial-tools-nizwa" element={<Layout><LocalLandingPage /></Layout>} />
+        <Route path="/compliance" element={<Layout><B2BLandingPage /></Layout>} />
+        <Route path="/sectors/oil-gas" element={<Layout><B2BLandingPage /></Layout>} />
+        <Route path="/sectors/mep-contractors" element={<Layout><B2BLandingPage /></Layout>} />
+        <Route path="/locations/duqm" element={<Layout><B2BLandingPage /></Layout>} />
+        <Route path="/locations/sohar" element={<Layout><B2BLandingPage /></Layout>} />
+        <Route path="/locations/muscat" element={<Layout><B2BLandingPage /></Layout>} />
         <Route path="/403" element={<Forbidden />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
