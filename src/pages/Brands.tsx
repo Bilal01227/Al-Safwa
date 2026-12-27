@@ -70,6 +70,14 @@ export function BrandsPage() {
               );
             })}
           </div>
+          <div className="mt-10 grid gap-5 border border-ink/15 bg-card p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[.18em] text-safety">Contractor & project procurement</p>
+              <h2 className="mt-2 font-display text-2xl font-semibold uppercase md:text-3xl">Bulk and multi-line brand quotations</h2>
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-smoke">Send the brand, exact model or part number, quantity and BOQ for a project quotation. Volume pricing, spare-parts sourcing, manufacturer warranty coverage and any distributor or authorization status are confirmed for the specific product and supply channel before order confirmation.</p>
+            </div>
+            <div className="flex flex-wrap gap-3"><CTAButton to="/request-quote/?intent=tender" variant="dark">Submit project BOQ</CTAButton><CTAButton href={waHref(waBrandMessage("bulk brand supply"))} variant="wa"><IcWhatsApp /> Ask on WhatsApp</CTAButton></div>
+          </div>
           <Reveal>
             <p className="mt-10 border border-dashed border-ink/25 bg-card px-4 py-3 font-mono text-[10.5px] uppercase leading-relaxed tracking-[0.1em] text-smoke">{TRADEMARK_NOTE}</p>
           </Reveal>
