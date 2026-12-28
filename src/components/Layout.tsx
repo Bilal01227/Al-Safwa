@@ -18,7 +18,7 @@ export function LogoMark({ size = 34 }: { size?: number }) {
       width={size * 10}
       height={size * 3}
       className="block h-12 w-[180px] rounded-sm bg-white object-contain p-1"
-      style={{ width: "min(180px, 35vw)", maxWidth: "180px" }}
+      style={{ width: "min(180px, 31vw)", maxWidth: "180px" }}
       loading="eager"
       decoding="async"
       fetchPriority="high"
@@ -125,14 +125,17 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
               <IcPhone width={17} height={17} />
               <span className="ml-2 hidden font-mono text-[10px] tracking-normal 2xl:inline">{business.phone}</span>
             </a>
-            <Link to={languageTarget} lang={locale === "ar" ? "en" : "ar"} aria-label={locale === "ar" ? "View English website" : "عرض الموقع باللغة العربية"} className="inline-flex h-10 items-center border border-white/20 px-2.5 font-mono text-[11px] font-semibold text-paper transition-colors hover:border-safety hover:text-safety sm:px-3">{locale === "ar" ? "English" : "العربية"}</Link>
+            <Link to={languageTarget} lang={locale === "ar" ? "en" : "ar"} aria-label={locale === "ar" ? "View English website" : "عرض الموقع باللغة العربية"} className="inline-flex h-10 items-center border border-white/20 px-2.5 font-mono text-[11px] font-semibold text-paper transition-colors hover:border-safety hover:text-safety sm:px-3">
+              <span className="hidden sm:inline">{locale === "ar" ? "English" : "العربية"}</span>
+              <span className="sm:hidden">{locale === "ar" ? "EN" : "AR"}</span>
+            </Link>
             <button
               type="button"
               onClick={onToggleTheme}
               title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               aria-pressed={theme === "dark"}
-              className={`theme-toggle inline-flex h-10 items-center justify-center gap-2 border px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] sm:px-3 ${theme === "dark" ? "theme-toggle-dark" : "theme-toggle-light"}`}
+              className={`theme-toggle hidden h-10 items-center justify-center gap-2 border px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] sm:inline-flex sm:px-3 ${theme === "dark" ? "theme-toggle-dark" : "theme-toggle-light"}`}
             >
               <span key={theme} className="theme-toggle-icon" aria-hidden="true">
                 {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
@@ -167,13 +170,25 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
           <span className="flex items-center gap-3">
             <LogoMark size={30} />
           </span>
-          <button
-            onClick={() => setOpen(false)}
-            className="grid h-10 w-10 place-items-center border border-white/15 text-paper hover:border-safety hover:text-safety"
-            aria-label="Close menu"
-          >
-            <IcX width={22} height={22} />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              aria-pressed={theme === "dark"}
+              className={`grid h-10 w-10 place-items-center border border-white/15 text-paper hover:border-safety hover:text-safety ${theme === "dark" ? "theme-toggle-dark" : "theme-toggle-light"}`}
+            >
+              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+            <button
+              onClick={() => setOpen(false)}
+              className="grid h-10 w-10 place-items-center border border-white/15 text-paper hover:border-safety hover:text-safety"
+              aria-label="Close menu"
+            >
+              <IcX width={22} height={22} />
+            </button>
+          </div>
         </div>
         <nav className="flex flex-1 flex-col justify-center gap-1 overflow-y-auto px-6 py-8" aria-label="Mobile">
           {localizedNavItems.map((item, i) => (
