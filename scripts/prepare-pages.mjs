@@ -35,6 +35,9 @@ function businessNumber(field) {
   return value;
 }
 const businessConfig = {
+  googleRating: businessNumber("googleRating"),
+  googleReviewCount: businessNumber("googleReviewCount"),
+  googleReviewsCheckedOn: businessString("googleReviewsCheckedOn"),
   latitude: businessNumber("latitude"),
   longitude: businessNumber("longitude"),
   name: businessString("name"),
@@ -1518,6 +1521,12 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       '</p><p><a href="' + businessWhatsAppHref + '">' + (arabic ? "التواصل عبر واتساب" : "Contact by WhatsApp") + '</a></p></section>';
   } else if (section === "home" || !section) {
     sections =
+      '<section class="business-proof"><h2>' + (arabic ? "تقييم العملاء على Google" : "Independent customer feedback") + '</h2><p>' +
+      (arabic
+        ? "يعرض الملف التجاري العام للصفوة للتجارة تقييماً قدره " + businessConfig.googleRating.toFixed(1) + " من 5 استناداً إلى " + businessConfig.googleReviewCount + " مراجعة عامة، وتم التحقق من الرقم في " + businessConfig.googleReviewsCheckedOn + ". قد يتغير التقييم وعدد المراجعات مع الوقت."
+        : "The public Google Business Profile for Al Safwa Trading showed " + businessConfig.googleRating.toFixed(1) + "/5 from " + businessConfig.googleReviewCount + " public reviews when checked on " + businessConfig.googleReviewsCheckedOn + ". Ratings and review counts can change.") +
+      '</p><p><a href="' + businessConfig.googleMapsUrl + '" target="_blank" rel="noopener noreferrer">' +
+      (arabic ? "عرض الملف التجاري والمراجعات على Google Maps" : "View the Google Business Profile and reviews") + '</a></p></section>' +
       '<section><h2>' + (arabic ? "معلومات المورد في نزوى" : "Industrial tools and equipment supplier in Nizwa, Oman") + '</h2><p>' +
       (arabic
         ? "الصفوة للتجارة مورد للأدوات والمعدات الصناعية يعمل من نزوى، سنيا، في محافظة الداخلية بسلطنة عُمان. يتيح الكتالوج استكشاف الأدوات الكهربائية واليدوية ومعدات السلامة والمولدات والمضخات والمحركات وقطع الغيار ومعدات المواقع."
@@ -2005,6 +2014,8 @@ const llmsOverview = [
   "- Location: " + businessAddress,
   "- Phone: " + businessConfig.phone,
   "- WhatsApp: " + businessWhatsAppHref,
+  "- Google Business Profile: " + businessConfig.googleMapsUrl,
+  "- Google profile rating: " + businessConfig.googleRating.toFixed(1) + "/5 from " + businessConfig.googleReviewCount + " public reviews, checked " + businessConfig.googleReviewsCheckedOn + "; ratings can change.",
   "- Website: https://alsafwaoman.com/",
   "- Company profile: https://alsafwaoman.com/about/",
   "- Enquiries: product quotations, equipment rental, repair, maintenance and spare-parts requests.",
