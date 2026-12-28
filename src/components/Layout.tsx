@@ -18,7 +18,7 @@ export function LogoMark({ size = 34 }: { size?: number }) {
       width={size * 10}
       height={size * 3}
       className="block h-12 w-[180px] rounded-sm bg-white object-contain p-1"
-      style={{ width: "min(180px, 31vw)", maxWidth: "180px" }}
+      style={{ width: "clamp(76px, 25vw, 180px)", maxWidth: "180px" }}
       loading="eager"
       decoding="async"
       fetchPriority="high"
@@ -93,7 +93,7 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
           scrolled ? "shadow-[0_10px_30px_rgba(0,0,0,0.45)]" : ""
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-3 sm:px-6">
           <Link to={`${prefix}/`} className="group flex items-center gap-3" aria-label={`${business.name} — home`}>
             <LogoMark size={38} />
           </Link>
@@ -115,17 +115,17 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <a
               href={telHref}
               title={business.phone}
-              aria-label={locale === "ar" ? "اتصل بالصفوة للتجارة" : "Call Al Safwa Trading"}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-white/20 text-paper transition-colors hover:border-safety hover:text-safety sm:w-auto sm:px-3"
+              aria-label={locale === "ar" ? "اتصل بالصفوة للتجارة على +968 9016 7345" : "Call Al Safwa Trading at +968 9016 7345"}
+              className="inline-flex h-10 w-auto shrink-0 items-center gap-1 border border-white/20 px-1.5 text-paper transition-colors hover:border-safety hover:text-safety sm:px-3"
             >
-              <IcPhone width={17} height={17} />
-              <span className="ml-2 hidden font-mono text-[10px] tracking-normal 2xl:inline">{business.phone}</span>
+              <IcPhone width={15} height={15} />
+              <span className="whitespace-nowrap font-mono text-[9px] tracking-normal sm:text-[10px] md:hidden">{business.phone}</span>
             </a>
-            <Link to={languageTarget} lang={locale === "ar" ? "en" : "ar"} aria-label={locale === "ar" ? "View English website" : "عرض الموقع باللغة العربية"} className="inline-flex h-10 items-center border border-white/20 px-2.5 font-mono text-[11px] font-semibold text-paper transition-colors hover:border-safety hover:text-safety sm:px-3">
+            <Link to={languageTarget} lang={locale === "ar" ? "en" : "ar"} aria-label={locale === "ar" ? "View English website" : "عرض الموقع باللغة العربية"} className="inline-flex h-10 items-center border border-white/20 px-1.5 font-mono text-[11px] font-semibold text-paper transition-colors hover:border-safety hover:text-safety sm:px-3">
               <span className="hidden sm:inline">{locale === "ar" ? "English" : "العربية"}</span>
               <span className="sm:hidden">{locale === "ar" ? "EN" : "AR"}</span>
             </Link>
