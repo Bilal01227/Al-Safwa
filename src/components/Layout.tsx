@@ -123,7 +123,7 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
               className="inline-flex h-10 w-auto shrink-0 items-center gap-1 border border-white/20 px-1.5 text-paper transition-colors hover:border-safety hover:text-safety sm:px-3"
             >
               <IcPhone width={15} height={15} />
-              <span className="whitespace-nowrap font-mono text-[9px] tracking-normal sm:text-[10px]">{business.phone}</span>
+              <span className="whitespace-nowrap font-mono text-[9px] tracking-normal sm:text-[10px] md:hidden">{business.phone}</span>
             </a>
             <Link to={languageTarget} lang={locale === "ar" ? "en" : "ar"} aria-label={locale === "ar" ? "View English website" : "عرض الموقع باللغة العربية"} className="inline-flex h-10 items-center border border-white/20 px-1.5 font-mono text-[11px] font-semibold text-paper transition-colors hover:border-safety hover:text-safety sm:px-3">
               <span className="hidden sm:inline">{locale === "ar" ? "English" : "العربية"}</span>
