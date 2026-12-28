@@ -30,6 +30,7 @@ import {
   IcMail,
 } from "../components/icons";
 import ProductCard from "../components/ProductCard";
+import QuickEnquiryForm from "../components/QuickEnquiryForm";
 
 export default function Home() {
   usePageMeta({
@@ -634,6 +635,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Direct enquiries are available from the homepage, not only the contact page. */}
+      <QuickEnquiryForm />
     </>
   );
 }
