@@ -27,7 +27,16 @@ function businessString(field) {
   if (!match) throw new Error("Missing public business field in src/lib/business.ts: " + field);
   return match[1];
 }
+function businessNumber(field) {
+  const match = businessSource.match(new RegExp("^\\s*" + field + ":\\s*(-?\\d+(?:\\.\\d+)?)", "m"));
+  if (!match) throw new Error("Missing numeric business field in src/lib/business.ts: " + field);
+  const value = Number(match[1]);
+  if (!Number.isFinite(value)) throw new Error("Invalid numeric business field in src/lib/business.ts: " + field);
+  return value;
+}
 const businessConfig = {
+  latitude: businessNumber("latitude"),
+  longitude: businessNumber("longitude"),
   name: businessString("name"),
   country: businessString("country"),
   phone: businessString("phone"),
@@ -1391,6 +1400,8 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       ' — <span dir="auto">' + htmlEscape(brandName) + '</span></li>';
   }).join("");
   const quickLinks = [
+    '<a href="' + businessPhoneHref + '">' + (arabic ? "اتصل بنا: " : "Call: ") + htmlEscape(businessConfig.phone) + '</a>',
+    '<a href="' + businessWhatsAppHref + '">' + (arabic ? "واتساب" : "WhatsApp") + '</a>',
     '<a rel="nofollow" href="' + prefix + '/request-quote/">' + (arabic ? "طلب عرض سعر" : "Request a quote") + '</a>',
     '<a href="' + prefix + '/about/">' + (arabic ? "من نحن" : "About Al Safwa") + '</a>',
     '<a href="' + prefix + '/faq/">' + (arabic ? "الأسئلة الشائعة" : "FAQs") + '</a>',
@@ -1507,6 +1518,31 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       '</p><p><a href="' + businessWhatsAppHref + '">' + (arabic ? "التواصل عبر واتساب" : "Contact by WhatsApp") + '</a></p></section>';
   } else if (section === "home" || !section) {
     sections =
+      '<section><h2>' + (arabic ? "معلومات المورد في نزوى" : "Industrial tools and equipment supplier in Nizwa, Oman") + '</h2><p>' +
+      (arabic
+        ? "الصفوة للتجارة مورد للأدوات والمعدات الصناعية يعمل من نزوى، سنيا، في محافظة الداخلية بسلطنة عُمان. يتيح الكتالوج استكشاف الأدوات الكهربائية واليدوية ومعدات السلامة والمولدات والمضخات والمحركات وقطع الغيار ومعدات المواقع."
+        : "Al Safwa Trading is an industrial tools and equipment supplier operating from Nizwa, Sinaya, in Al Dakhiliyah Governorate, Oman. Its catalogue covers power and hand tools, safety equipment, generators, pumps, motors, spare parts and site equipment.") +
+      '</p><p>' +
+      (arabic
+        ? "تبدأ طلبات التوريد والتأجير والإصلاح والصيانة بمراجعة نوع المعدة ورقم الطراز والكمية وموقع الاستخدام. يتم تأكيد التوفر والسعر ومدة التوريد ونطاق الخدمة لكل طلب؛ ولا تمثل القائمة مخزوناً مباشراً أو ضماناً للتوفر."
+        : "Supply, rental, repair and maintenance enquiries start with the equipment type, exact model, quantity and site location. Availability, price, lead time and service scope are confirmed per request; catalogue entries are not live-stock guarantees.") +
+      '</p><p><a href="' + businessPhoneHref + '">' + (arabic ? "اتصل: " : "Call: ") + htmlEscape(businessConfig.phone) + '</a> · <a href="' + businessWhatsAppHref + '">' +
+      (arabic ? "واتساب" : "WhatsApp") + '</a> · <a rel="nofollow" href="' + prefix + '/request-quote/">' +
+      (arabic ? "طلب عرض سعر" : "Request a quotation") + '</a></p></section>' +
+      '<section><h2>' + (arabic ? "أسئلة شائعة للمشترين" : "Buyer questions") + '</h2>' +
+      '<h3>' + (arabic ? "أين يقع الصفوة للتجارة؟" : "Where is Al Safwa Trading located?") + '</h3><p>' +
+      (arabic
+        ? "يقع مقر العمل في نزوى، سنيا، محافظة الداخلية، سلطنة عُمان. يمكن إرسال استفسارات من مواقع أخرى في عُمان، ويتم تأكيد التغطية والنقل أو الزيارة بحسب الطلب."
+        : "The operating base is in Nizwa, Sinaya, Al Dakhiliyah Governorate, Oman. Enquiries from other Oman locations can be submitted; delivery, site coverage and visits are confirmed for each request.") +
+      '</p><h3>' + (arabic ? "هل يعرض الكتالوج المخزون المباشر؟" : "Does the catalogue show live inventory?") + '</h3><p>' +
+      (arabic
+        ? "لا. الكتالوج مرجع للمنتجات والطرازات المدرجة. يجب تأكيد الكمية المتاحة والسعر والتكوين ومدة التوريد مع الفريق قبل الطلب."
+        : "No. The catalogue is a reference to listed products and models. Confirm current quantity, price, configuration and lead time with the team before ordering.") +
+      '</p><h3>' + (arabic ? "كيف أطلب عرض سعر؟" : "How do I request a quotation?") + '</h3><p>' +
+      (arabic
+        ? "أرسل اسم المنتج والعلامة التجارية ورقم الطراز أو القطعة والكمية والمواصفات وموقع التسليم. تساعد صورة لوحة البيانات على مطابقة الإصدار الصحيح."
+        : "Send the product name, brand, exact model or part number, quantity, specifications and delivery location. A nameplate photograph can help identify the correct variant.") +
+      '</p></section>' +
       '<section><h2>' + (arabic ? "الفئات الرئيسية" : "Main categories") + '</h2><ul>' + categoryLinks.slice(0, 14000) + '</ul></section>' +
       '<section><h2>' + (arabic ? "منتجات مختارة من الكتالوج" : "Selected catalogue products") + '</h2><ul>' + productLinks.slice(0, 18000) + '</ul></section>';
   } else if (section === "contact") {
@@ -1522,7 +1558,11 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
         ? "تُراجع الاستفسارات المتعلقة بتوريد الأدوات والمعدات الصناعية وقطع الغيار والتأجير والإصلاح والصيانة. لا يمثل إدراج المنتج تأكيداً للمخزون أو السعر؛ يتم التحقق من التفاصيل في عرض السعر."
         : "Enquiries can cover industrial tools and equipment, spare parts, rental, repair and maintenance. A catalogue listing is not confirmation of stock or price; those details are checked for the quotation.") +
       '</p><p><a rel="nofollow" href="' + prefix + '/request-quote/">' + (arabic ? "إرسال طلب عرض سعر" : "Send a quotation request") +
-      '</a> · <a href="' + businessWhatsAppHref + '">' + (arabic ? "التواصل عبر واتساب" : "Contact on WhatsApp") + '</a></p></section>';
+      '</a> · <a href="' + businessWhatsAppHref + '">' + (arabic ? "التواصل عبر واتساب" : "Contact on WhatsApp") + '</a></p>' +
+      '<form class="static-quote-start" action="' + prefix + '/request-quote/" method="get">' +
+      '<label for="static-quote-product">' + (arabic ? "ما المنتج أو المعدة التي تحتاجها؟" : "What product or equipment do you need?") + '</label>' +
+      '<input id="static-quote-product" name="product" type="text" maxlength="180" required placeholder="' + (arabic ? "اسم المنتج أو الطراز" : "Product name or model") + '" />' +
+      '<button type="submit">' + (arabic ? "متابعة إلى نموذج عرض السعر" : "Continue to the quotation form") + '</button></form></section>';
   } else if (section === "rental") {
     sections = '<section><h2>' + (arabic ? "استفسارات تأجير المعدات في عُمان" : "Equipment rental enquiries in Oman") + '</h2><p>' +
       (arabic
@@ -1756,7 +1796,9 @@ rootHtml = rootHtml
   .replaceAll("__BUSINESS_PHONE__", escapeHtml(businessConfig.phone))
   .replaceAll("__BUSINESS_ADDRESS_LINE_1__", escapeHtml(businessConfig.addressLine1))
   .replaceAll("__BUSINESS_ADDRESS_LINE_2__", escapeHtml(businessConfig.addressLine2))
-  .replaceAll("__BUSINESS_MAPS_URL__", escapeHtml(businessConfig.googleMapsUrl));
+  .replaceAll("__BUSINESS_MAPS_URL__", escapeHtml(businessConfig.googleMapsUrl))
+  .replaceAll("__BUSINESS_LATITUDE__", String(businessConfig.latitude))
+  .replaceAll("__BUSINESS_LONGITUDE__", String(businessConfig.longitude));
 const staticPrerenderStyles = `
   <style id="static-product-prerender-styles">
     html.static-product-prerender-active #root { display: none !important; }
