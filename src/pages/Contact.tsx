@@ -3,9 +3,59 @@ import { waHref, waGeneralMessage } from "../lib/whatsapp";
 import { usePageMeta, siteTitle } from "../lib/seo";
 import { CTAButton, PageHeader } from "../components/kit";
 import { IcPhone, IcWhatsApp, IcMail, IcPin, IcClock, IcArrowUpRight } from "../components/icons";
-import type { ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { saveSubmission } from "../lib/submissions";
+import { trackEvent } from "../lib/analytics";
 
 export default function ContactPage() {
+  const [form, setForm] = useState({ name: "", company: "", phone: "", email: "", location: "", message: "", website: "" });
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+
+  const submitEnquiry = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (form.website.trim()) {
+      setNotice({ kind: "success", text: "Thank you. Your enquiry has been received." });
+      return;
+    }
+    const phoneDigits = form.phone.replace(/\D/g, "");
+    if (!form.name.trim() || phoneDigits.length < 7 || !form.message.trim()) {
+      setNotice({ kind: "error", text: "Enter your name, a valid phone number and a short description of your requirement." });
+      return;
+    }
+    setSending(true);
+    setNotice(null);
+    try {
+      const saved = await saveSubmission("quote", {
+        name: form.name.trim(),
+        company: form.company.trim(),
+        phone: form.phone.trim(),
+        whatsapp: form.phone.trim(),
+        email: form.email.trim(),
+        product: "General contact enquiry",
+        model: "",
+        quantity: "",
+        location: form.location.trim(),
+        projectName: "",
+        deliveryTimeline: "",
+        paymentPreference: "",
+        requirement: form.message.trim(),
+        website: "",
+        intent: "general_contact",
+      });
+      trackEvent("contact_enquiry_submitted", { form_location: "contact_page", enquiry_type: "general" });
+      setNotice({ kind: "success", text: "Your enquiry has been recorded. Reference: " + saved.id });
+      setForm({ name: "", company: "", phone: "", email: "", location: "", message: "", website: "" });
+    } catch (error) {
+      setNotice({
+        kind: "error",
+        text: error instanceof Error ? error.message : "Your enquiry could not be saved. Please contact us by phone or WhatsApp.",
+      });
+    } finally {
+      setSending(false);
+    }
+  };
+
   usePageMeta({
     title: siteTitle("Contact"),
     description: `Contact ${business.name} in Nizwa, Sinaya, Oman by phone or WhatsApp, or find our shop using its Google Maps location. Request quotes, rental and repair support.`,
@@ -65,6 +115,55 @@ export default function ContactPage() {
               </div>
             ))}
           </div>
+
+          <section className="mt-12 grid gap-8 border border-ink/15 bg-card p-6 md:grid-cols-[0.8fr_1.2fr] md:p-8">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-safety">Direct enquiry</p>
+              <h2 className="mt-2 font-display text-3xl font-semibold uppercase text-ink">Tell us what you need</h2>
+              <p className="mt-3 text-sm leading-7 text-smoke">
+                Send a product, spare-parts, rental, repair or maintenance enquiry. Include the model, quantity and delivery or service location where known. The team checks the details before confirming price or availability.
+              </p>
+              <p className="mt-5 text-sm text-smoke">Prefer a direct conversation? Call <a className="font-semibold text-ink underline underline-offset-4" href={telHref}>{business.phone}</a> or use WhatsApp.</p>
+            </div>
+            <form className="grid gap-4" onSubmit={submitEnquiry} noValidate>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="grid gap-1.5 text-sm font-medium text-ink">
+                  Name <span className="sr-only">required</span>
+                  <input required autoComplete="name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} className="min-h-11 border border-ink/20 bg-paper px-3 text-sm" placeholder="Your name" />
+                </label>
+                <label className="grid gap-1.5 text-sm font-medium text-ink">
+                  Company (optional)
+                  <input autoComplete="organization" value={form.company} onChange={(event) => setForm((current) => ({ ...current, company: event.target.value }))} className="min-h-11 border border-ink/20 bg-paper px-3 text-sm" placeholder="Company name" />
+                </label>
+                <label className="grid gap-1.5 text-sm font-medium text-ink">
+                  Phone / WhatsApp <span className="text-safety">*</span>
+                  <input required type="tel" autoComplete="tel" value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} className="min-h-11 border border-ink/20 bg-paper px-3 text-sm" placeholder="+968 ..." />
+                </label>
+                <label className="grid gap-1.5 text-sm font-medium text-ink">
+                  Email (optional)
+                  <input type="email" autoComplete="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} className="min-h-11 border border-ink/20 bg-paper px-3 text-sm" placeholder="name@company.com" />
+                </label>
+              </div>
+              <label className="grid gap-1.5 text-sm font-medium text-ink">
+                Delivery / service location (optional)
+                <input value={form.location} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} className="min-h-11 border border-ink/20 bg-paper px-3 text-sm" placeholder="City, site or governorate" />
+              </label>
+              <label className="grid gap-1.5 text-sm font-medium text-ink">
+                How can we help? <span className="text-safety">*</span>
+                <textarea required rows={4} value={form.message} onChange={(event) => setForm((current) => ({ ...current, message: event.target.value }))} className="min-h-28 border border-ink/20 bg-paper px-3 py-2 text-sm leading-6" placeholder="Product or service, model/part number, quantity and requirements..." />
+              </label>
+              <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
+                <label>Leave this field empty<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))} /></label>
+              </div>
+              <button type="submit" disabled={sending} className="inline-flex min-h-12 items-center justify-center bg-safety px-6 font-display text-base font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-safety-deep disabled:cursor-wait disabled:opacity-60">
+                {sending ? "Sending enquiry..." : "Send enquiry"}
+              </button>
+              <p role="status" aria-live="polite" className={notice ? (notice.kind === "error" ? "text-sm text-red-700" : "text-sm text-green-700") : "sr-only"}>
+                {notice?.text ?? ""}
+              </p>
+              <p className="text-xs leading-5 text-smoke">Your details are used to review and respond to this enquiry. Do not include passwords or sensitive financial information.</p>
+            </form>
+          </section>
 
           <div>
             <div className="mt-12 border border-ink/15 bg-card p-2">
