@@ -116,6 +116,15 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <a
+              href={telHref}
+              title={business.phone}
+              aria-label={locale === "ar" ? "اتصل بالصفوة للتجارة" : "Call Al Safwa Trading"}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-white/20 text-paper transition-colors hover:border-safety hover:text-safety sm:w-auto sm:px-3"
+            >
+              <IcPhone width={17} height={17} />
+              <span className="ml-2 hidden font-mono text-[10px] tracking-normal 2xl:inline">{business.phone}</span>
+            </a>
             <Link to={languageTarget} lang={locale === "ar" ? "en" : "ar"} aria-label={locale === "ar" ? "View English website" : "عرض الموقع باللغة العربية"} className="inline-flex h-10 items-center border border-white/20 px-2.5 font-mono text-[11px] font-semibold text-paper transition-colors hover:border-safety hover:text-safety sm:px-3">{locale === "ar" ? "English" : "العربية"}</Link>
             <button
               type="button"
@@ -128,8 +137,8 @@ function Header({ theme, onToggleTheme, locale = "en" }: { theme: "light" | "dar
               <span key={theme} className="theme-toggle-icon" aria-hidden="true">
                 {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
               </span>
-              <span className="theme-toggle-label">{theme === "dark" ? "Light" : "Dark"}</span>
-              <span className="theme-toggle-indicator" aria-hidden="true" />
+              <span className="theme-toggle-label hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>
+              <span className="theme-toggle-indicator hidden sm:block" aria-hidden="true" />
             </button>
             <CTAButton to="/request-quote/" variant="safety" className="hidden h-10 px-4 text-[15px] md:inline-flex">
               Request Quote
