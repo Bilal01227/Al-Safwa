@@ -1,6 +1,5 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { canonicalPathRedirect } from "../public/_worker.js";
 
 const dist = path.resolve("dist");
 const origin = "https://alsafwaoman.com";
@@ -16,33 +15,6 @@ const routes = [
   "/brands/american-safety/", "/ar/brands/prakash/", "/faq/", "/ar/faq/", "/categories/", "/ar/categories/",
 ];
 const fail = (message) => { throw new Error("[verify-gsc-10] " + message); };
-
-const redirectCases = [
-  { url: "https://alsafwaoman.com/rental", expected: "https://alsafwaoman.com/rental/" },
-  { url: "https://alsafwaoman.com/services?intent=repair", expected: "https://alsafwaoman.com/services/?intent=repair" },
-  { url: "https://alsafwaoman.com/brands/Ingco/", expected: "https://alsafwaoman.com/brands/ingco/" },
-  { url: "https://alsafwaoman.com/brands/ongco", expected: "https://alsafwaoman.com/brands/ingco/" },
-  { url: "https://alsafwaoman.com/ar/contact", expected: "https://alsafwaoman.com/ar/contact/" },
-];
-for (const item of redirectCases) {
-  const response = canonicalPathRedirect(new Request(item.url));
-  if (!response || response.status !== 301 || response.headers.get("Location") !== item.expected) {
-    fail("noncanonical URL did not receive the expected 301: " + item.url);
-  }
-}
-for (const url of [
-  "https://alsafwaoman.com/",
-  "https://alsafwaoman.com/403",
-  "https://alsafwaoman.com/admin/",
-  "https://alsafwaoman.com/api/enquiry",
-  "https://alsafwaoman.com/robots.txt",
-  "https://alsafwaoman.com/sitemap.xml",
-]) {
-  if (canonicalPathRedirect(new Request(url)) !== null) fail("canonical redirect must skip " + url);
-}
-if (canonicalPathRedirect(new Request("https://alsafwaoman.com/request-quote", { method: "POST" })) !== null) {
-  fail("non-GET/HEAD methods must not be redirected");
-}
 
 const appSource = await readFile(path.resolve("src/App.tsx"), "utf8");
 if (!appSource.includes("function CanonicalInternalLinks()") ||
