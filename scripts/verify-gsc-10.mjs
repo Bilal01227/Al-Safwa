@@ -89,7 +89,7 @@ if (!contactStatic.includes('action="/request-quote/"')) fail("contact quote-sta
 const layoutSource = await readFile(path.resolve("src/components/Layout.tsx"), "utf8");
 const phoneHeaderLink = layoutSource.match(/<a\s+href=\{telHref\}[\s\S]*?<\/a>/)?.[0] || "";
 const visiblePhoneNumber = phoneHeaderLink.match(/<span className="([^"]*)">\{business\.phone\}<\/span>/);
-if (!visiblePhoneNumber || visiblePhoneNumber[1].split(/\\s+/).includes("hidden")) {
+if (!visiblePhoneNumber || visiblePhoneNumber[1].split(/\s+/).includes("hidden")) {
   fail("full tap-to-call phone number must remain visibly rendered in the mobile header");
 }
 
