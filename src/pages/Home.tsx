@@ -154,6 +154,33 @@ export default function Home() {
         <div className="hazard h-2.5" aria-hidden="true" />
       </section>
 
+      {/* Independent customer feedback and verified operating facts. */}
+      <section aria-label="Al Safwa Trading business proof" className="border-b border-ink/10 bg-card py-5 md:py-6">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 sm:px-6 lg:grid-cols-4">
+          <a href={business.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="group">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-smoke">Google customer rating</p>
+            <p className="mt-1 font-display text-3xl font-semibold text-ink group-hover:text-safety">{business.googleRating.toFixed(1)}<span className="text-lg">/5</span> <span className="text-sm text-caution">★</span></p>
+            <p className="mt-1 text-xs leading-5 text-smoke">{business.googleReviewCount} public reviews · checked {business.googleReviewsCheckedOn}</p>
+            <span className="mt-1 inline-block text-xs font-semibold text-safety underline underline-offset-4">View Google profile</span>
+          </a>
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-smoke">Operating base</p>
+            <p className="mt-1 font-display text-lg font-semibold uppercase text-ink">Nizwa, Sinaya</p>
+            <p className="mt-1 text-xs leading-5 text-smoke">Al Dakhiliyah Governorate, Oman</p>
+          </div>
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-smoke">Commercial model</p>
+            <p className="mt-1 font-display text-lg font-semibold uppercase text-ink">Quote-led supply</p>
+            <p className="mt-1 text-xs leading-5 text-smoke">Price and availability confirmed per request.</p>
+          </div>
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-smoke">Speak to the team</p>
+            <a href={telHref} className="mt-1 inline-block font-display text-lg font-semibold uppercase text-ink hover:text-safety">{business.phone}</a>
+            <p className="mt-1 text-xs leading-5 text-smoke">Phone and WhatsApp enquiries</p>
+          </div>
+        </div>
+      </section>
+
       {/* ── 2 · CATEGORIES ───────────────────────────────────────── */}
       <section className="grid-light bg-paper py-20 md:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -162,9 +189,14 @@ export default function Home() {
             title="Product & Equipment Divisions"
             lead="Browse industrial tools, safety products, power equipment, machinery, spare parts and site essentials."
             right={
-              <CTAButton to="/products/" variant="outlineDark" className="h-10 px-4 text-[15px]">
-                Full catalogue <IcArrowRight width={16} height={16} />
-              </CTAButton>
+              <div className="flex flex-wrap gap-2">
+                <CTAButton to="/products/" variant="outlineDark" className="h-10 px-4 text-[15px]">
+                  Full catalogue <IcArrowRight width={16} height={16} />
+                </CTAButton>
+                <CTAButton to="/request-quote/" variant="safety" className="h-10 px-4 text-[15px]">
+                  Request a Quote
+                </CTAButton>
+              </div>
             }
           />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -240,9 +272,14 @@ export default function Home() {
             title="Featured Brands"
             lead="Power tools, safety equipment and motors & pumps from the brands contractors ask for by name."
             right={
-              <CTAButton to="/brands/" variant="outlineLight" className="h-10 px-4 text-[15px]">
-                All brands <IcArrowRight width={16} height={16} />
-              </CTAButton>
+              <div className="flex flex-wrap gap-2">
+                <CTAButton to="/brands/" variant="outlineLight" className="h-10 px-4 text-[15px]">
+                  All brands <IcArrowRight width={16} height={16} />
+                </CTAButton>
+                <CTAButton to="/request-quote/" variant="safety" className="h-10 px-4 text-[15px]">
+                  Request a Quote
+                </CTAButton>
+              </div>
             }
           />
         </div>
@@ -283,9 +320,14 @@ export default function Home() {
             title="Featured Products"
             lead="A working selection from the catalogue. Pricing is confirmed for each enquiry."
             right={
-              <CTAButton to="/products/" variant="outlineDark" className="h-10 px-4 text-[15px]">
-                View catalogue <IcArrowRight width={16} height={16} />
-              </CTAButton>
+              <div className="flex flex-wrap gap-2">
+                <CTAButton to="/products/" variant="outlineDark" className="h-10 px-4 text-[15px]">
+                  View catalogue <IcArrowRight width={16} height={16} />
+                </CTAButton>
+                <CTAButton to="/request-quote/" variant="safety" className="h-10 px-4 text-[15px]">
+                  Request a Quote
+                </CTAButton>
+              </div>
             }
           />
           {featured === null ? (
@@ -438,9 +480,14 @@ export default function Home() {
                 title="Repair & Maintenance Services"
                 lead="Keep equipment earning. Repairs, planned maintenance, field visits and spare parts — arranged through one counter."
                 right={
-                  <CTAButton to="/services/" variant="outlineDark" className="h-10 px-4 text-[15px]">
-                    All services <IcArrowRight width={16} height={16} />
-                  </CTAButton>
+                  <div className="flex flex-wrap gap-2">
+                    <CTAButton to="/services/" variant="outlineDark" className="h-10 px-4 text-[15px]">
+                      All services <IcArrowRight width={16} height={16} />
+                    </CTAButton>
+                    <CTAButton to="/request-quote/?intent=maintenance" variant="safety" className="h-10 px-4 text-[15px]">
+                      Request Service
+                    </CTAButton>
+                  </div>
                 }
               />
               <div className="grid gap-5 sm:grid-cols-2">
@@ -478,6 +525,7 @@ export default function Home() {
             index="06"
             title={`Why Businesses Work With ${business.name}`}
             lead="Facts about how we operate — not slogans. Anything we cannot verify, we do not claim."
+            right={<CTAButton to="/request-quote/" variant="safety" className="h-10 px-4 text-[15px]">Request a Quote</CTAButton>}
           />
           <div className="grid gap-px border border-white/10 bg-white/10 md:grid-cols-2 lg:grid-cols-3">
             {[
