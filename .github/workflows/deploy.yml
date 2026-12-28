@@ -174,10 +174,13 @@ jobs:
           # Business identity/contact values are injected from src/lib/business.ts at build time.
           grep -Fq '+968 9016 7345' dist/index.html
           grep -Fq 'Nizwa, Sinaya' dist/index.html
-          grep -Fq 'Al Dakhiliyah Governorate, Sultanate of Oman' dist/index.html
+          grep -Fq 'Al Dakhiliyah Governorate' dist/index.html
+          grep -Fq '"addressCountry": "OM"' dist/index.html
+          grep -Fq '"latitude": 22.843413435210888' dist/index.html
+          grep -Fq '"longitude": 57.547324134826276' dist/index.html
+          grep -Fq '"@type": "OpeningHoursSpecification"' dist/index.html
           ! grep -Fq '__BUSINESS_' dist/index.html
           ! grep -Fq 'streetAddress' dist/index.html
-          ! grep -Fq 'openingHoursSpecification' dist/index.html
           ! grep -Fq 'alsafwa-trading.example' dist/index.html
           ! grep -Fq 'pending final verification' dist/index.html
           grep -Fq 'Nizwa, Sinaya' dist/contact/index.html

@@ -70,6 +70,53 @@ for (const route of ["/faq/", "/ar/faq/"]) {
   if (!html.includes('"@type":"FAQPage"') && !html.includes('"@type": "FAQPage"')) fail("FAQPage JSON-LD missing: " + route);
   if (!html.includes("faq-answer")) fail("visible FAQ answers missing: " + route);
 }
+const homeHtml = await readRoute("/");
+const routeMain = (html) => html.match(/<main id="static-route-content"[\s\S]*?<\/main>/i)?.[0] || "";
+const homeStatic = routeMain(homeHtml);
+for (const term of ['href="tel:+96890167345"', "Request a quotation", "Where is Al Safwa Trading located?", "Nizwa, Sinaya"]) {
+  if (!homeStatic.includes(term)) fail("homepage static contact/AIO element missing: " + term);
+}
+if (!homeStatic.includes('class="static-home-enquiry"')) fail("homepage static enquiry section missing");
+if (!homeStatic.includes('<form class="static-quote-start"')) fail("homepage static enquiry starter form missing");
+if (!homeStatic.includes('name="product"') || !homeStatic.includes('name="model"')) fail("homepage static form must pass product and model into the full RFQ form");
+const contactHtml = await readRoute("/contact/");
+const contactStatic = routeMain(contactHtml);
+if (!contactStatic.includes('<form class="static-quote-start"')) fail("contact static progressive quotation form missing");
+if (!contactStatic.includes('href="tel:+96890167345"')) fail("contact static tap-to-call link missing");
+if (!contactStatic.includes('action="/request-quote/"')) fail("contact quote-start form must route to the working RFQ form");
+const indexSource = await readFile(path.resolve("index.html"), "utf8");
+const businessSchema = indexSource.split('<script type="application/ld+json">')[1]?.split("</script>")[0] || "";
+if (!businessSchema.includes('"@type": ["Organization", "HardwareStore"]')) fail("LocalBusiness/Organization entity schema missing");
+if (!businessSchema.includes('"latitude": __BUSINESS_LATITUDE__') || !businessSchema.includes('"longitude": __BUSINESS_LONGITUDE__')) fail("verified store coordinates missing from business schema");
+for (const unsupported of ['"name": "Muscat"','"name": "Sohar"','"name": "Salalah"','"name": "Duqm"','"name": "Gulf Cooperation Council (GCC)"']) {
+  if (businessSchema.includes(unsupported)) fail("unverified branch/market claim remains in business schema: " + unsupported);
+}
+
+const staticContentChecks = [
+  ["/", "Industrial tools and equipment supplier in Nizwa", "Does the catalogue show live inventory?"],
+  ["/contact/", "exact model or part number", "quotation request"],
+  ["/rental/", "rental start date", "written quotation"],
+  ["/repair/", "fault symptoms", "before repair work begins"],
+  ["/return-policy/", "proof of purchase", "applicable Omani law"],
+  ["/catalogue-qr/", "Scan the QR code", "live stock"],
+  ["/services/", "preventive maintenance", "spare-parts sourcing"],
+  ["/services/equipment-repair/", "Fault diagnosis", "before a booking or work begins"],
+  ["/brands/genmac/", "active catalogue listing", "authorised-distributor relationship"],
+];
+for (const [route, requiredOne, requiredTwo] of staticContentChecks) {
+  const html = await readRoute(route);
+  const staticMatch = html.match(/<main id="static-route-content"[\s\S]*?<\/main>/i);
+  if (!staticMatch) fail("static prerender content missing on " + route);
+  const staticText = staticMatch[0].replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  const wordCount = staticText.trim().split(" ").filter(Boolean).length;
+  if (wordCount < 140) fail("static prerender content remains too short on " + route + ": " + wordCount);
+  if (!staticMatch[0].toLowerCase().includes(requiredOne.toLowerCase())) fail("expected static answer-engine context missing on " + route + ": " + requiredOne);
+  if (!staticMatch[0].toLowerCase().includes(requiredTwo.toLowerCase())) fail("expected conversion/trust context missing on " + route + ": " + requiredTwo);
+}
+const genmacHtml = await readRoute("/brands/genmac/");
+if (!genmacHtml.includes('"@type":"ItemList"') && !genmacHtml.includes('"@type": "ItemList"')) {
+  fail("brand/category collection ItemList schema missing");
+}
 const categoryDirs = (await readdir(path.join(dist, "categories"), { withFileTypes: true })).filter((x) => x.isDirectory()).map((x) => x.name);
 if (categoryDirs.length !== 70) fail("expected 70 category pages, got " + categoryDirs.length);
 for (const route of ["/categories/", "/ar/categories/"]) {
@@ -98,4 +145,4 @@ for (const url of sitemapContents.join("\\n").split("<loc>").slice(1).map((x) =>
   const route = new URL(url).pathname;
   try { await stat(htmlPath(route)); } catch { fail("sitemap URL has no built HTML: " + url); }
 }
-console.log("verify-gsc-10 passed: GSC routes, EN/AR FAQ pages, category hubs, titles/descriptions, canonicals/hreflang, sitemap and placeholder checks.");
+console.log("verify-gsc-10 passed: canonical routes, EN/AR FAQ pages, static conversion links, home/contact answer content, entity geography, collection schema, titles/descriptions, hreflang and sitemap checks.");

@@ -16,7 +16,9 @@ export const business = {
 
   email: "",
 
-  // Exact shop pin supplied by the user: 22.843413435210888, 57.547324134826276.
+  // Exact shop pin supplied by the user.
+  latitude: 22.843413435210888,
+  longitude: 57.547324134826276,
   addressLine1: "Nizwa, Sinaya",
   addressLine2: "Al Dakhiliyah Governorate, Sultanate of Oman",
 
