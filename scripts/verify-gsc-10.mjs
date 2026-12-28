@@ -1,5 +1,6 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { canonicalPathRedirect } from "../public/_worker.js";
 
 const dist = path.resolve("dist");
 const origin = "https://alsafwaoman.com";
@@ -15,6 +16,33 @@ const routes = [
   "/brands/american-safety/", "/ar/brands/prakash/", "/faq/", "/ar/faq/", "/categories/", "/ar/categories/",
 ];
 const fail = (message) => { throw new Error("[verify-gsc-10] " + message); };
+
+const redirectCases = [
+  { url: "https://alsafwaoman.com/rental", expected: "https://alsafwaoman.com/rental/" },
+  { url: "https://alsafwaoman.com/services?intent=repair", expected: "https://alsafwaoman.com/services/?intent=repair" },
+  { url: "https://alsafwaoman.com/brands/Ingco/", expected: "https://alsafwaoman.com/brands/ingco/" },
+  { url: "https://alsafwaoman.com/brands/ongco", expected: "https://alsafwaoman.com/brands/ingco/" },
+  { url: "https://alsafwaoman.com/ar/contact", expected: "https://alsafwaoman.com/ar/contact/" },
+];
+for (const item of redirectCases) {
+  const response = canonicalPathRedirect(new Request(item.url));
+  if (!response || response.status !== 301 || response.headers.get("Location") !== item.expected) {
+    fail("noncanonical URL did not receive the expected 301: " + item.url);
+  }
+}
+for (const url of [
+  "https://alsafwaoman.com/",
+  "https://alsafwaoman.com/403",
+  "https://alsafwaoman.com/admin/",
+  "https://alsafwaoman.com/api/enquiry",
+  "https://alsafwaoman.com/robots.txt",
+  "https://alsafwaoman.com/sitemap.xml",
+]) {
+  if (canonicalPathRedirect(new Request(url)) !== null) fail("canonical redirect must skip " + url);
+}
+if (canonicalPathRedirect(new Request("https://alsafwaoman.com/request-quote", { method: "POST" })) !== null) {
+  fail("non-GET/HEAD methods must not be redirected");
+}
 
 const appSource = await readFile(path.resolve("src/App.tsx"), "utf8");
 if (!appSource.includes("function CanonicalInternalLinks()") ||
@@ -69,6 +97,31 @@ for (const route of ["/faq/", "/ar/faq/"]) {
   const html = await readRoute(route);
   if (!html.includes('"@type":"FAQPage"') && !html.includes('"@type": "FAQPage"')) fail("FAQPage JSON-LD missing: " + route);
   if (!html.includes("faq-answer")) fail("visible FAQ answers missing: " + route);
+}
+
+const staticContentChecks = [
+  ["/contact/", "exact model or part number", "quotation request"],
+  ["/rental/", "rental start date", "written quotation"],
+  ["/repair/", "fault symptoms", "before repair work begins"],
+  ["/return-policy/", "proof of purchase", "applicable Omani law"],
+  ["/catalogue-qr/", "Scan the QR code", "live stock"],
+  ["/services/", "preventive maintenance", "spare-parts sourcing"],
+  ["/services/equipment-repair/", "Fault diagnosis", "before a booking or work begins"],
+  ["/brands/genmac/", "active catalogue listing", "authorised-distributor relationship"],
+];
+for (const [route, requiredOne, requiredTwo] of staticContentChecks) {
+  const html = await readRoute(route);
+  const staticMatch = html.match(/<main id="static-route-content"[\s\S]*?<\/main>/i);
+  if (!staticMatch) fail("static prerender content missing on " + route);
+  const staticText = staticMatch[0].replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  const wordCount = staticText.trim().split(" ").filter(Boolean).length;
+  if (wordCount < 140) fail("static prerender content remains too short on " + route + ": " + wordCount);
+  if (!staticMatch[0].toLowerCase().includes(requiredOne.toLowerCase())) fail("expected static answer-engine context missing on " + route + ": " + requiredOne);
+  if (!staticMatch[0].toLowerCase().includes(requiredTwo.toLowerCase())) fail("expected conversion/trust context missing on " + route + ": " + requiredTwo);
+}
+const genmacHtml = await readRoute("/brands/genmac/");
+if (!genmacHtml.includes('"@type":"ItemList"') && !genmacHtml.includes('"@type": "ItemList"')) {
+  fail("brand/category collection ItemList schema missing");
 }
 const categoryDirs = (await readdir(path.join(dist, "categories"), { withFileTypes: true })).filter((x) => x.isDirectory()).map((x) => x.name);
 if (categoryDirs.length !== 70) fail("expected 70 category pages, got " + categoryDirs.length);
