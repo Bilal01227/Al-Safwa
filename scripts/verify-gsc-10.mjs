@@ -104,6 +104,9 @@ const homeStatic = routeMain(homeHtml);
 for (const term of ['href="tel:+96890167345"', "Request a quotation", "Where is Al Safwa Trading located?", "Nizwa, Sinaya"]) {
   if (!homeStatic.includes(term)) fail("homepage static contact/AIO element missing: " + term);
 }
+if (!homeStatic.includes('class="static-home-enquiry"')) fail("homepage static enquiry section missing");
+if (!homeStatic.includes('<form class="static-quote-start"')) fail("homepage static enquiry starter form missing");
+if (!homeStatic.includes('name="product"') || !homeStatic.includes('name="model"')) fail("homepage static form must pass product and model into the full RFQ form");
 const contactHtml = await readRoute("/contact/");
 const contactStatic = routeMain(contactHtml);
 if (!contactStatic.includes('<form class="static-quote-start"')) fail("contact static progressive quotation form missing");
