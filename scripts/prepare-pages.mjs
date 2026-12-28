@@ -1482,6 +1482,9 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
         ? '<li>نوع المعدة والعلامة التجارية ورقم الطراز.</li><li>وصف العمل أو العطل والنتيجة المطلوبة.</li><li>الكمية أو عدد الأصول وموقع الخدمة.</li><li>صور لوحة البيانات أو القطعة عند توفرها.</li>'
         : '<li>Equipment type, brand and exact model number.</li><li>Fault symptoms or maintenance scope and desired outcome.</li><li>Quantity or number of assets and service location.</li><li>Nameplate, part or equipment photographs where available.</li>') +
       '</ul><p>' + (arabic ? "يتم تأكيد نطاق العمل والتكلفة والموعد قبل أي حجز أو تنفيذ." : "Scope, price and timing are confirmed before a booking or work begins.") +
+      '</p><p>' + (arabic
+        ? "للمراجعة الفنية، اذكر ظروف التشغيل ومصدر الطاقة ودورة العمل ومتطلبات السلامة وإمكانية فحص المعدة قبل الإصلاح أو الصيانة."
+        : "For a useful technical review, note the operating conditions, power supply, duty cycle, site safety requirements and whether the equipment can be inspected before repair or maintenance.") +
       '</p><p><a href="' + contactUrl + '">' + (arabic ? "إرسال استفسار عن الخدمة" : "Send a service enquiry") + '</a></p></section>';
   } else if (section === "about") {
     sections =
