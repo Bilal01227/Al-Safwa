@@ -18,9 +18,19 @@ export default function ContactPage() {
       setNotice({ kind: "success", text: "Thank you. Your enquiry has been received." });
       return;
     }
-    const phoneDigits = form.phone.replace(/\D/g, "");
-    if (!form.name.trim() || phoneDigits.length < 7 || !form.message.trim()) {
-      setNotice({ kind: "error", text: "Enter your name, a valid phone number and a short description of your requirement." });
+    const phoneValid = /^[+\d][\d\s()\-]{6,}$/.test(form.phone.trim());
+    const emailValid = !form.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+    if (!form.name.trim() || !phoneValid || !form.message.trim() || !emailValid) {
+      setNotice({
+        kind: "error",
+        text: !form.name.trim()
+          ? "Enter your name."
+          : !phoneValid
+            ? "Enter a valid phone number."
+            : !emailValid
+              ? "Enter a valid email address or leave the email field blank."
+              : "Describe your requirement so the team can review it.",
+      });
       return;
     }
     setSending(true);
