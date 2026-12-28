@@ -77,6 +77,8 @@ for (const term of ['href="tel:+96890167345"', "Request a quotation", "Where is 
   if (!homeStatic.includes(term)) fail("homepage static contact/AIO element missing: " + term);
 }
 if (!homeStatic.includes('class="static-home-enquiry"')) fail("homepage static enquiry section missing");
+if (!homeStatic.includes("4.7/5 from 26 public reviews")) fail("homepage independent Google review proof missing");
+if (!homeStatic.includes("View the Google Business Profile and reviews")) fail("homepage Google profile link missing");
 if (!homeStatic.includes('<form class="static-quote-start"')) fail("homepage static enquiry starter form missing");
 if (!homeStatic.includes('name="product"') || !homeStatic.includes('name="model"')) fail("homepage static form must pass product and model into the full RFQ form");
 const contactHtml = await readRoute("/contact/");

@@ -22,6 +22,12 @@ export const business = {
   addressLine1: "Nizwa, Sinaya",
   addressLine2: "Al Dakhiliyah Governorate, Sultanate of Oman",
 
+  // Public Google Business Profile snapshot checked 28 December 2026.
+  // The check date is displayed with the numbers because ratings and review counts can change.
+  googleRating: 4.7,
+  googleReviewCount: 26,
+  googleReviewsCheckedOn: "28 December 2026",
+
   // Published Google Maps hours: daytime split shifts, with a short Friday morning session.
   hours: "Sun–Wed & Sat: 7:00 AM–1:00 PM and 3:30 PM–8:00 PM · Thu: 7:00 AM–1:00 PM and 1:30 PM–8:00 PM · Fri: 8:30 AM–11:00 AM",
 
