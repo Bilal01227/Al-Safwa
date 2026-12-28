@@ -99,14 +99,16 @@ for (const route of ["/faq/", "/ar/faq/"]) {
   if (!html.includes("faq-answer")) fail("visible FAQ answers missing: " + route);
 }
 const homeHtml = await readRoute("/");
-const homeStatic = homeHtml.match(/<main id="static-route-content"[\\s\\S]*?<\\/main>/i)?.[0] || "";
-for (const term of ["href=\\"tel:+96890167345\\"","Request a quotation","Where is Al Safwa Trading located?","Nizwa, Sinaya"]) {
+const routeMain = (html) => html.match(/<main id="static-route-content"[\s\S]*?<\/main>/i)?.[0] || "";
+const homeStatic = routeMain(homeHtml);
+for (const term of ['href="tel:+96890167345"', "Request a quotation", "Where is Al Safwa Trading located?", "Nizwa, Sinaya"]) {
   if (!homeStatic.includes(term)) fail("homepage static contact/AIO element missing: " + term);
 }
 const contactHtml = await readRoute("/contact/");
-const contactStatic = contactHtml.match(/<main id="static-route-content"[\\s\\S]*?<\\/main>/i)?.[0] || "";
+const contactStatic = routeMain(contactHtml);
 if (!contactStatic.includes('<form class="static-quote-start"')) fail("contact static progressive quotation form missing");
 if (!contactStatic.includes('href="tel:+96890167345"')) fail("contact static tap-to-call link missing");
+if (!contactStatic.includes('action="/request-quote/"')) fail("contact quote-start form must route to the working RFQ form");
 const indexSource = await readFile(path.resolve("index.html"), "utf8");
 const businessSchema = indexSource.split('<script type="application/ld+json">')[1]?.split("</script>")[0] || "";
 if (!businessSchema.includes('"@type": ["Organization", "HardwareStore"]')) fail("LocalBusiness/Organization entity schema missing");
