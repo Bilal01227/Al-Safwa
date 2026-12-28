@@ -1543,6 +1543,15 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
         ? "أرسل اسم المنتج والعلامة التجارية ورقم الطراز أو القطعة والكمية والمواصفات وموقع التسليم. تساعد صورة لوحة البيانات على مطابقة الإصدار الصحيح."
         : "Send the product name, brand, exact model or part number, quantity, specifications and delivery location. A nameplate photograph can help identify the correct variant.") +
       '</p></section>' +
+      '<section class="static-home-enquiry"><h2>' + (arabic ? "أرسل استفسارك إلى الصفوة للتجارة" : "Send an enquiry to Al Safwa Trading") + '</h2><p>' +
+      (arabic ? "أدخل نوع المنتج أو الخدمة والطراز المطلوب للانتقال إلى نموذج عرض السعر. يمكن إرسال تفاصيل الكمية والموقع والمواصفات في النموذج الكامل." :
+        "Start a quotation request with the product or service and exact model. Add quantity, site location and specifications in the full enquiry form.") +
+      '</p><form class="static-quote-start" action="' + prefix + '/request-quote/" method="get">' +
+      '<label for="static-home-product">' + (arabic ? "المنتج أو الخدمة" : "Product or service") + '</label>' +
+      '<input id="static-home-product" name="product" type="text" maxlength="180" required placeholder="' + (arabic ? "المعدة أو الخدمة المطلوبة" : "Product, equipment or service") + '" />' +
+      '<label for="static-home-model">' + (arabic ? "رقم الطراز أو القطعة" : "Model or part number") + '</label>' +
+      '<input id="static-home-model" name="model" type="text" maxlength="120" placeholder="' + (arabic ? "رقم الطراز إن وجد" : "Exact model, if known") + '" />' +
+      '<button type="submit">' + (arabic ? "متابعة إلى نموذج عرض السعر" : "Continue to quotation form") + '</button></form></section>' +
       '<section><h2>' + (arabic ? "الفئات الرئيسية" : "Main categories") + '</h2><ul>' + categoryLinks.slice(0, 14000) + '</ul></section>' +
       '<section><h2>' + (arabic ? "منتجات مختارة من الكتالوج" : "Selected catalogue products") + '</h2><ul>' + productLinks.slice(0, 18000) + '</ul></section>';
   } else if (section === "contact") {
