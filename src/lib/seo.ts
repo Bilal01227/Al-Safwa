@@ -50,8 +50,12 @@ upsertMeta('meta[property="og:type"]',{property:"og:type"},type==="product"?"pro
 upsertMeta('meta[property="og:url"]',{property:"og:url"},canonicalUrl);
 upsertMeta('meta[property="og:site_name"]',{property:"og:site_name"},business.name);
 upsertMeta('meta[property="og:locale"]',{property:"og:locale"},isArabic?"ar_OM":"en_OM");
-document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(node=>node.remove());
-if(effectiveIndexable){[{lang:"en",href:localizedUrl(englishPath)},{lang:"ar",href:localizedUrl(arabicPath)},{lang:"x-default",href:localizedUrl(englishPath)}].forEach(({lang,href})=>{const link=document.createElement("link");link.rel="alternate";link.hreflang=lang;link.href=href;document.head.appendChild(link);});}
+const staticallyGeneratedAlternates = staticIndexabilityRoute === canonicalPath &&
+  Boolean(document.querySelector('link[rel="alternate"][hreflang="x-default"]'));
+if (!staticallyGeneratedAlternates) {
+  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(node=>node.remove());
+  if(effectiveIndexable){[{lang:"en",href:localizedUrl(englishPath)},{lang:"ar",href:localizedUrl(arabicPath)},{lang:"x-default",href:localizedUrl(englishPath)}].forEach(({lang,href})=>{const link=document.createElement("link");link.rel="alternate";link.hreflang=lang;link.href=href;document.head.appendChild(link);});}
+}
 if(image)upsertMeta('meta[property="og:image"]',{property:"og:image"},image);
 upsertMeta('meta[name="twitter:card"]',{name:"twitter:card"},"summary_large_image");
 upsertMeta('meta[name="twitter:title"]',{name:"twitter:title"},title);
