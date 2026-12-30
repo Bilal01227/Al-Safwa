@@ -229,23 +229,12 @@ function hasSubstantiveCatalogueText(value, minimumLength) {
 }
 
 function hasArabicProductTranslation(record) {
-  const completeStoredArabic = Boolean(
+  return Boolean(
     cleanText(record.name_ar) &&
     cleanText(record.description_ar) &&
     cleanText(record.meta_title_ar) &&
-    cleanText(record.meta_description_ar) &&
-    cleanText(record.quick_summary_ar) &&
-    Array.isArray(record.faq_ar) && record.faq_ar.length >= 3
+    cleanText(record.meta_description_ar)
   );
-  if (completeStoredArabic) return true;
-  const identity = cleanText(record.name || record.slug);
-  const stableCode = cleanText(record.model_number || record.sku || record.slug);
-  const description = hasSubstantiveCatalogueText(record.full_description, 180);
-  const shortDescription = hasSubstantiveCatalogueText(record.short_description, 90);
-  const recordedFacts = productRecordedTechnicalFacts(record);
-  return Boolean(identity.length >= 5 && stableCode && (
-    recordedFacts.length >= 2 || description || shortDescription
-  ));
 }
 function hasArabicCollectionTranslation(record, isBrand) {
   // Arabic collection copy is assembled from active catalogue records below.
@@ -515,8 +504,9 @@ function htmlEscape(value) {
 function cleanVisibleProductText(value) {
   return cleanText(value)
     .replace(/real product photo not assigned yet/gi, "")
-    .replace(/(?:^|[;|,])\\s*(?:source|product_family|contact_for_availability)\\s*[:=][^;|,]*/gi, "")
-    .replace(/\\s+/g, " ").trim();
+    .replace(/(?:^|[;|,])\s*(?:source|product_family|contact_for_availability)\s*[:=][^;|,]*/gi, "")
+    .replace(/\b([A-Z][A-Za-z]{2,})(\s+\1\b)+/g, "$1")
+    .replace(/\s+/g, " ").trim();
 }
 
 function normalizeInternalAnchorHrefs(html) {
@@ -919,7 +909,7 @@ function productSpecifications(record, arabic) {
     ? record.specifications_ar
     : record.specifications;
   const entries = specificationEntries(source).filter(([key, value]) => {
-    const normalized = cleanText(key).toLowerCase().replace(/[\\s-]+/g, "_");
+    const normalized = cleanText(key).toLowerCase().replace(/[\s-]+/g, "_");
     return cleanText(value).length > 0 &&
       !["source", "product_family", "contact_for_availability", "source_product_handle"].includes(normalized) &&
       !normalized.startsWith("source_") &&
@@ -939,7 +929,7 @@ function productSpecLedIntro(record, arabic) {
   const model = cleanText(record.model_number || record.sku || record.name || humanize(record.slug));
   const source = record.specifications && typeof record.specifications === "object" ? record.specifications : {};
   const entries = specificationEntries(source).filter(([label, value]) => {
-    const key = cleanText(label).toLowerCase().replace(/[\\s-]+/g, "_");
+    const key = cleanText(label).toLowerCase().replace(/[\s-]+/g, "_");
     return cleanText(value).length > 0 &&
       !["source", "product_family", "contact_for_availability", "source_product_handle"].includes(key) &&
       !key.startsWith("source_") &&
@@ -952,7 +942,7 @@ function productSpecLedIntro(record, arabic) {
   ];
   const chosen = [];
   for (const matcher of priorities) {
-    const found = entries.find(([label]) => matcher.test(cleanText(label).toLowerCase().replace(/[\\s-]+/g, "_")));
+    const found = entries.find(([label]) => matcher.test(cleanText(label).toLowerCase().replace(/[\s-]+/g, "_")));
     if (found && !chosen.some(([label]) => label === found[0])) chosen.push(found);
   }
   const facts = chosen.slice(0, 6).map(([label, value]) =>
@@ -1175,7 +1165,7 @@ function renderStaticProductContent(record, route) {
       '<p><a rel="nofollow" href="/request-quote/?product=' + encodeURIComponent(record.slug) + '">Request a product quotation</a></p></article></main>';
   const verifiedProperties = specificationEntries(arabic && record.specifications_ar
     ? record.specifications_ar : record.specifications).filter(([key, value]) => {
-      const normalized = cleanText(key).toLowerCase().replace(/[\\s-]+/g, "_");
+      const normalized = cleanText(key).toLowerCase().replace(/[\s-]+/g, "_");
       return cleanText(value).length > 0 &&
         !["source", "product_family", "contact_for_availability", "source_product_handle"].includes(normalized) &&
         !normalized.startsWith("source_") &&
@@ -1380,7 +1370,7 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
   const categoryLinks = categoryRecords.map((record) =>
     '<li><a href="' + prefix + '/categories/' + String(record.slug).toLowerCase() + '/">' +
     htmlEscape(arabic
-      ? (/[\\u0600-\\u06FF]/.test(cleanText(record.name_ar)) ? record.name_ar : arabicCategoryName(record.name))
+      ? (/[\u0600-\u06FF]/.test(cleanText(record.name_ar)) ? record.name_ar : arabicCategoryName(record.name))
       : record.name) + '</a></li>'
   ).join("");
   const brandLinks = brandRecords.map((record) =>
