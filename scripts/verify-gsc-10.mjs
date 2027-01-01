@@ -130,7 +130,7 @@ const returnPolicyWords = returnPolicyText.split(" ").filter(Boolean).length;
 if (returnPolicyWords < 900) fail("return-policy static prerender is too short: " + returnPolicyWords + " words");
 if (!returnPolicyHtml.includes('name="robots" content="index, follow')) fail("return-policy must remain index, follow");
 if (!returnPolicyHtml.includes('rel="canonical" href="https://alsafwaoman.com/return-policy/"')) fail("return-policy self-canonical missing");
-for (const term of ["fifteen (15) days", "change-of-mind", "natural or legal person", "new commodities only", "without additional cost", "80079009", "Consumer Protection Authority of Oman"]) {
+for (const term of ["fifteen (15) days", "change-of-mind", "natural or legal person", "new commodities only", "without additional cost", "similar replacement product free of charge", "re-maintenance", "compensation for damage incurred", "80079009", "Consumer Protection Authority of Oman"]) {
   if (!returnPolicyStatic.toLowerCase().includes(term.toLowerCase())) fail("return-policy static content missing: " + term);
 }
 if (!returnPolicyStatic.includes("cpa.gov.om")) fail("return-policy must link to the official Omani consumer-protection source");
@@ -138,7 +138,7 @@ const arabicReturnPolicyHtml = await readRoute("/ar/return-policy/");
 const arabicReturnPolicyStatic = routeMain(arabicReturnPolicyHtml);
 const arabicReturnPolicyText = arabicReturnPolicyStatic.replace(/<[^>]+>/g, " ").replace(/  +/g, " ").trim();
 if (arabicReturnPolicyText.split(" ").filter(Boolean).length < 700) fail("Arabic return-policy static prerender is too short");
-for (const term of ["خمسة عشر (15) يوماً", "شخص طبيعي أو اعتباري", "المعدات والأدوات الصناعية", "80079009", "هيئة حماية المستهلك"]) {
+for (const term of ["خمسة عشر (15) يوماً", "شخص طبيعي أو اعتباري", "المعدات والأدوات الصناعية", "منتج بديل مماثل", "التعويض عن الأضرار", "دون تأخير أو رفض غير مبرر", "80079009", "هيئة حماية المستهلك"]) {
   if (!arabicReturnPolicyStatic.includes(term)) fail("Arabic return-policy static content missing: " + term);
 }
 if (!arabicReturnPolicyHtml.includes('name="robots" content="index, follow')) fail("Arabic return-policy must remain index, follow");
