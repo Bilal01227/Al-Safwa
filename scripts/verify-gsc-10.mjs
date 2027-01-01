@@ -12,7 +12,7 @@ const routes = [
   "/products/borewell-submersible-pump-100-hhf-1312-12-5-hp-three-phase-415-volts-size-50-mm/",
   "/products/cat-diesel-generator-d100-gc/",
   "/products/self-priming-sewage-dewatering-pump-sp-2h-cs-3-hp-three-phase-415-volts-size-50-mm-x-50-mm/",
-  "/brands/american-safety/", "/ar/brands/prakash/", "/faq/", "/ar/faq/", "/categories/", "/ar/categories/",
+  "/brands/american-safety/", "/ar/brands/prakash/", "/faq/", "/ar/faq/", "/categories/", "/ar/categories/", "/return-policy/", "/ar/return-policy/",
 ];
 const fail = (message) => { throw new Error("[verify-gsc-10] " + message); };
 
@@ -107,6 +107,7 @@ const staticContentChecks = [
   ["/rental/", "rental start date", "written quotation"],
   ["/repair/", "fault symptoms", "before repair work begins"],
   ["/return-policy/", "Your rights under Omani consumer-protection rules", "Contractors, companies, BOQs and corporate orders"],
+  ["/ar/return-policy/", "حقوقك بموجب قوانين حماية المستهلك", "المقاولون والشركات وجداول الكميات والطلبات التجارية"],
   ["/catalogue-qr/", "Scan the QR code", "live stock"],
   ["/services/", "preventive maintenance", "spare-parts sourcing"],
   ["/services/equipment-repair/", "Fault diagnosis", "before a booking or work begins"],
@@ -133,6 +134,19 @@ for (const term of ["fifteen (15) days", "change-of-mind", "natural or legal per
   if (!returnPolicyStatic.toLowerCase().includes(term.toLowerCase())) fail("return-policy static content missing: " + term);
 }
 if (!returnPolicyStatic.includes("cpa.gov.om")) fail("return-policy must link to the official Omani consumer-protection source");
+const arabicReturnPolicyHtml = await readRoute("/ar/return-policy/");
+const arabicReturnPolicyStatic = routeMain(arabicReturnPolicyHtml);
+const arabicReturnPolicyText = arabicReturnPolicyStatic.replace(/<[^>]+>/g, " ").replace(/  +/g, " ").trim();
+if (arabicReturnPolicyText.split(/\\s+/).filter(Boolean).length < 700) fail("Arabic return-policy static prerender is too short");
+for (const term of ["خمسة عشر (15) يوماً", "شخص طبيعي أو اعتباري", "المعدات والأدوات الصناعية", "80079009", "هيئة حماية المستهلك"]) {
+  if (!arabicReturnPolicyStatic.includes(term)) fail("Arabic return-policy static content missing: " + term);
+}
+if (!arabicReturnPolicyHtml.includes('name="robots" content="index, follow')) fail("Arabic return-policy must remain index, follow");
+if (!arabicReturnPolicyHtml.includes('rel="canonical" href="https://alsafwaoman.com/ar/return-policy/"')) fail("Arabic return-policy self-canonical missing");
+if (!sitemapContents.some((xml) => xml.includes(origin + "/return-policy/")) ||
+    !sitemapContents.some((xml) => xml.includes(origin + "/ar/return-policy/"))) {
+  fail("English and Arabic return-policy URLs must both be in a child sitemap");
+}
 const genmacHtml = await readRoute("/brands/genmac/");
 if (!genmacHtml.includes('"@type":"ItemList"') && !genmacHtml.includes('"@type": "ItemList"')) {
   fail("brand/category collection ItemList schema missing");
