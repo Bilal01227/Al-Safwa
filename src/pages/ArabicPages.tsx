@@ -11,6 +11,7 @@ import { categories, fetchCategories } from "../lib/data/categories";
 import { services } from "../lib/data/services";
 import { saveSubmission } from "../lib/submissions";
 import { faqContent } from "../lib/faqContent";
+import returnPolicyContent from "../lib/returnPolicyContent.json";
 import type { Product, Brand, RentalItem, Category } from "../lib/types";
 
 const categoryNames: Record<string,string> = {
@@ -356,7 +357,7 @@ export default function ArabicPages() {
   },[section,slug,isProductDetail,isBrandDetail,isCategoryDetail,location.pathname]);
 
   const pageMeta = useMemo(()=>{
-    const title = section==="faq" ? "الأسئلة الشائعة حول المعدات الصناعية" : section==="about" ? "من نحن" : section==="products" ? (isProductDetail
+    const title = section==="return-policy" ? returnPolicyContent.arTitle : section==="faq" ? "الأسئلة الشائعة حول المعدات الصناعية" : section==="about" ? "من نحن" : section==="products" ? (isProductDetail
       ? (product ? arabicProductName(product) + (product.modelNumber && product.modelNumber!=="—" ? " | رقم الطراز " + product.modelNumber : "") + " | تفاصيل المنتج" : "تفاصيل المنتج")
       : "كتالوج المنتجات")
       : section==="brands" ? (isBrandDetail ? (brand ? arabicBrandName(brand) : undefined) || (slug === "american-safety" ? "American Safety" : "العلامة التجارية") : "العلامات التجارية")
@@ -364,7 +365,7 @@ export default function ArabicPages() {
       : section==="rental" ? "تأجير المعدات والآليات"
       : section==="services" ? (isServiceDetail ? serviceNames[slug] || service?.name || "الخدمات" : "خدمات المعدات")
       : isRepair ? "طلب إصلاح أو صيانة" : isQuote ? (isRental ? "طلب عرض سعر للتأجير" : "طلب عرض سعر") : section === "contact" ? "تواصل مع الصفوة للتجارة في نزوى" : "تواصل معنا";
-    const description = section === "faq" ? "إجابات عن توريد المعدات الصناعية والأدوات الكهربائية وتأجير الآلات وقطع الغيار والإصلاح وطلبات عروض الأسعار من الصفوة للتجارة في نزوى، سلطنة عُمان." : section === "about" ? "الصفوة للتجارة مورّد للأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ويقع مقر عملها في نزوى. يشمل الكتالوج أدوات ومعدات صناعية وقطع غيار، كما تتوفر قنوات للاستفسار عن التأجير والإصلاح والصيانة. يتم تأكيد المواصفات والسعر والتوفر لكل طلب." : isProductDetail && product
+    const description = section === "return-policy" ? "دليل العملاء والشركات في عُمان بشأن إرجاع المنتجات المعيبة والاستبدال والاسترداد والضمان والتأجير والطلبات التجارية." : section === "faq" ? "إجابات عن توريد المعدات الصناعية والأدوات الكهربائية وتأجير الآلات وقطع الغيار والإصلاح وطلبات عروض الأسعار من الصفوة للتجارة في نزوى، سلطنة عُمان." : section === "about" ? "الصفوة للتجارة مورّد للأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ويقع مقر عملها في نزوى. يشمل الكتالوج أدوات ومعدات صناعية وقطع غيار، كما تتوفر قنوات للاستفسار عن التأجير والإصلاح والصيانة. يتم تأكيد المواصفات والسعر والتوفر لكل طلب." : isProductDetail && product
       ? arabicProductDescription(product).slice(0, 300)
       : isCategoryDetail
         ? (activeCategory?.seoDescriptionAr || activeCategory?.descriptionAr || activeCategory?.blurbAr || ("تصفح " + (categoryNames[slug] || "المنتجات الصناعية") + " المدرجة لدى الصفوة للتجارة في عُمان. راجع بيانات الطراز والمواصفات، وتواصل معنا لتأكيد السعر والتوفر."))
@@ -552,6 +553,45 @@ export default function ArabicPages() {
     } catch(e) {setError(e instanceof Error ? e.message : "تعذر إرسال الطلب. يرجى المحاولة مرة أخرى أو التواصل عبر واتساب.");}
     finally {setSending(false);}
   }
+
+  if (section === "return-policy") return <Page title={returnPolicyContent.arTitle} lead={returnPolicyContent.arIntro}>
+    <div className="grid gap-8 lg:grid-cols-[270px_1fr]">
+      <aside className="h-fit border border-ink/15 bg-card p-5 lg:sticky lg:top-28">
+        <h2 className="mb-4 font-semibold text-safety">محتويات السياسة</h2>
+        <nav aria-label="أقسام سياسة الإرجاع" className="space-y-3">
+          {returnPolicyContent.arSections.map((item) => <a key={item.id} href={"#policy-" + item.id} className="block text-sm leading-7 text-smoke underline-offset-4 hover:text-safety hover:underline">{item.title}</a>)}
+          <a href="#official-legal-reference" className="block text-sm leading-7 text-smoke underline-offset-4 hover:text-safety hover:underline">المرجع القانوني الرسمي</a>
+        </nav>
+      </aside>
+      <div className="space-y-9">
+        <p className="text-xs text-smoke">آخر مراجعة: {returnPolicyContent.lastReviewed}</p>
+        {returnPolicyContent.arSections.map((item, index) => <section key={item.id} id={"policy-" + item.id} className="scroll-mt-28 border-b border-ink/15 pb-8">
+          <div className="mb-3 flex items-baseline gap-3"><span className="font-mono text-sm text-safety">{String(index + 1).padStart(2, "0")}</span><h2 className="font-display text-xl font-bold leading-tight md:text-2xl">{item.title}</h2></div>
+          <div className="space-y-3 text-sm leading-8 text-smoke">
+            {item.paragraphs.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
+            {item.items.length > 0 && (item.listType === "ordered"
+              ? <ol className="mr-5 list-decimal space-y-2">{item.items.map((entry, entryIndex) => <li key={entryIndex}>{entry}</li>)}</ol>
+              : <ul className="mr-5 list-disc space-y-2">{item.items.map((entry, entryIndex) => <li key={entryIndex}>{entry}</li>)}</ul>)}
+            {("links" in item ? item.links : []).map((link) => <p key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer" className="text-safety underline underline-offset-4">{link.label}</a></p>)}
+          </div>
+        </section>)}
+        <section id="official-legal-reference" className="border-b border-ink/15 pb-8">
+          <h2 className="mb-3 font-display text-xl font-bold">المرجع القانوني الرسمي</h2>
+          <p className="text-sm leading-8 text-smoke">هذه الصفحة دليل عملي وليست استشارة قانونية. يُرجى الرجوع إلى القانون واللائحة التنفيذية المنشورين رسمياً، وعند اختلاف أي ملخص هنا مع حكم قانوني إلزامي تكون الأولوية للنص القانوني.</p>
+          <a href={returnPolicyContent.legalSourceUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-safety underline underline-offset-4">{returnPolicyContent.legalSourceLabelAr}</a>
+        </section>
+        <section className="bg-coal p-6 text-white md:p-8">
+          <h2 className="font-display text-2xl font-bold">هل تحتاج إلى مساعدة بشأن طلبك؟</h2>
+          <p className="mt-3 leading-8 text-mist">يمكنك التواصل معنا حتى إن لم تكن جميع المستندات متوفرة لديك. اذكر رقم الطلب أو الفاتورة إن أمكن.</p>
+          <p className="mt-3 font-semibold" dir="ltr">{business.phone}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={waHref()} target="_blank" rel="noopener noreferrer" className="bg-safety px-5 py-3 font-semibold text-white">واتساب</a>
+            <Link to="/ar/contact/" className="border border-white/30 px-5 py-3 font-semibold text-white">صفحة التواصل</Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  </Page>;
 
   if (section === "faq") return <Page title="الأسئلة الشائعة حول المعدات الصناعية" lead="إجابات عملية للمقاولين والورش وفرق الصيانة ومشتري المعدات والأدوات وقطع الغيار والخدمات في سلطنة عُمان.">
     <div className="space-y-12">
