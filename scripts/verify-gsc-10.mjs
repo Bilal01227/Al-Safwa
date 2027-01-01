@@ -129,7 +129,7 @@ const returnPolicyWords = returnPolicyText.split(" ").filter(Boolean).length;
 if (returnPolicyWords < 900) fail("return-policy static prerender is too short: " + returnPolicyWords + " words");
 if (!returnPolicyHtml.includes('name="robots" content="index, follow')) fail("return-policy must remain index, follow");
 if (!returnPolicyHtml.includes('rel="canonical" href="https://alsafwaoman.com/return-policy/"')) fail("return-policy self-canonical missing");
-for (const term of ["fifteen (15) days", "change-of-mind", "business procurement", "without additional cost", "Consumer Protection Authority of Oman"]) {
+for (const term of ["fifteen (15) days", "change-of-mind", "natural or legal person", "new commodities only", "without additional cost", "80079009", "Consumer Protection Authority of Oman"]) {
   if (!returnPolicyStatic.toLowerCase().includes(term.toLowerCase())) fail("return-policy static content missing: " + term);
 }
 if (!returnPolicyStatic.includes("cpa.gov.om")) fail("return-policy must link to the official Omani consumer-protection source");
@@ -157,6 +157,11 @@ for (const file of allHtml) {
   if (html.includes(".xml</a>") || html.includes(".xml\">")) fail("HTML XML link detected: " + path.relative(dist, file));
 }
 const robots = await readFile(path.join(dist, "robots.txt"), "utf8");
+const sitemapIndex = await readFile(path.join(dist, "sitemap.xml"), "utf8");
+if (!/<sitemapindex\\b/i.test(sitemapIndex)) fail("sitemap.xml must be a valid sitemap index");
+if (!sitemapIndex.includes("sitemap-pages.xml") || !sitemapIndex.includes("sitemap-products-en.xml")) fail("sitemap index must include page and English product sitemaps");
+if (sitemapContents.some((xml) => xml.includes(origin + "/sitemap.xml</loc>"))) fail("sitemap index must not list sitemap.xml as an ordinary page URL");
+if (!sitemapContents.some((xml) => xml.includes(origin + "/return-policy/"))) fail("return-policy is missing from all child sitemaps");
 if (robots.split("Sitemap:").length !== 2 || !robots.includes("Sitemap: " + origin + "/sitemap.xml")) fail("robots.txt must have one canonical sitemap directive");
 const report = JSON.parse(await readFile(path.join(dist, "seo-title-length-report.json"), "utf8"));
 if (!Array.isArray(report.rows) || report.rows.some((row) => row.length > 65)) fail("generated title report has >65 character title");
