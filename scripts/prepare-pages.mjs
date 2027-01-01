@@ -3,6 +3,7 @@ import path from "node:path";
 
 const dist = path.resolve("dist");
 const site = "https://alsafwaoman.com";
+// Keep the English/Arabic storefront policy and crawler-visible HTML in sync from one reviewed source.
 const returnPolicyContent = JSON.parse(await readFile("src/lib/returnPolicyContent.json", "utf8"));
 const supabaseBuildUrl = String(process.env.VITE_SUPABASE_URL || "").trim();
 const supabaseBuildKey = String(process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "").trim();
