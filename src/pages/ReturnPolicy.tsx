@@ -41,14 +41,14 @@ export default function ReturnPolicyPage() {
             </nav>
           </aside>
           <div className="space-y-10">
-            {policy.sections.map((section) => <section key={section.id} id={"policy-" + section.id} className="scroll-mt-28 border-b border-ink/15 pb-8 last:border-0">
-              <div className="mb-3 flex items-baseline gap-4"><span className="font-mono text-sm text-safety">{String(policy.sections.indexOf(section) + 1).padStart(2, "0")}</span><h2 className="font-display text-xl font-semibold uppercase leading-tight text-ink md:text-2xl">{section.title}</h2></div>
+            {policy.sections.map((section, sectionIndex) => <section key={section.id} id={"policy-" + section.id} className="scroll-mt-28 border-b border-ink/15 pb-8 last:border-0">
+              <div className="mb-3 flex items-baseline gap-4"><span className="font-mono text-sm text-safety">{String(sectionIndex + 1).padStart(2, "0")}</span><h2 className="font-display text-xl font-semibold uppercase leading-tight text-ink md:text-2xl">{section.title}</h2></div>
               <div className="max-w-4xl text-sm leading-7 text-smoke">
                 {section.paragraphs.map((paragraph, index) => <p key={index} className={index ? "mt-3" : ""}>{paragraph}</p>)}
                 {section.items.length > 0 && (section.listType === "ordered"
                   ? <ol className="ml-5 mt-3 list-decimal space-y-2">{section.items.map((item, index) => <li key={index}>{item}</li>)}</ol>
                   : <ul className="ml-5 mt-3 list-disc space-y-2">{section.items.map((item, index) => <li key={index}>{item}</li>)}</ul>)}
-                {section.links?.map((link) => <p key={link.url} className="mt-3"><a href={link.url} target={link.url.startsWith("https://cpa.gov.om/") ? "_blank" : undefined} rel={link.url.startsWith("https://cpa.gov.om/") ? "noopener noreferrer" : undefined} className="text-safety underline underline-offset-4">{link.label}</a></p>)}
+                {("links" in section ? section.links : []).map((link) => <p key={link.url} className="mt-3"><a href={link.url} target={link.url.startsWith("https://cpa.gov.om/") ? "_blank" : undefined} rel={link.url.startsWith("https://cpa.gov.om/") ? "noopener noreferrer" : undefined} className="text-safety underline underline-offset-4">{link.label}</a></p>)}
               </div>
             </section>)}
             <section id="official-legal-reference" className="border-b border-ink/15 pb-8">
