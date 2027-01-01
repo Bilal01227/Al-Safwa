@@ -158,7 +158,7 @@ for (const file of allHtml) {
 }
 const robots = await readFile(path.join(dist, "robots.txt"), "utf8");
 const sitemapIndex = await readFile(path.join(dist, "sitemap.xml"), "utf8");
-if (!/<sitemapindex\\b/i.test(sitemapIndex)) fail("sitemap.xml must be a valid sitemap index");
+if (!/<sitemapindex\b/i.test(sitemapIndex)) fail("sitemap.xml must be a valid sitemap index");
 if (!sitemapIndex.includes("sitemap-pages.xml") || !sitemapIndex.includes("sitemap-products-en.xml")) fail("sitemap index must include page and English product sitemaps");
 if (sitemapContents.some((xml) => xml.includes(origin + "/sitemap.xml</loc>"))) fail("sitemap index must not list sitemap.xml as an ordinary page URL");
 if (!sitemapContents.some((xml) => xml.includes(origin + "/return-policy/"))) fail("return-policy is missing from all child sitemaps");
