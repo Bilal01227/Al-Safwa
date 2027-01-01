@@ -11,6 +11,7 @@ import { categories, fetchCategories } from "../lib/data/categories";
 import { services } from "../lib/data/services";
 import { saveSubmission } from "../lib/submissions";
 import { faqContent } from "../lib/faqContent";
+// Keep the Arabic React page aligned with the bilingual static policy generated at build time.
 import returnPolicyContent from "../lib/returnPolicyContent.json";
 import type { Product, Brand, RentalItem, Category } from "../lib/types";
 
