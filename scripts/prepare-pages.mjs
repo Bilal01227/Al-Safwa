@@ -3,6 +3,7 @@ import path from "node:path";
 
 const dist = path.resolve("dist");
 const site = "https://alsafwaoman.com";
+const returnPolicyContent = JSON.parse(await readFile("src/lib/returnPolicyContent.json", "utf8"));
 const supabaseBuildUrl = String(process.env.VITE_SUPABASE_URL || "").trim();
 const supabaseBuildKey = String(process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "").trim();
 let supabaseBuildHost = "";
@@ -65,7 +66,7 @@ const pages = new Map([
   ["/", ["Power Tools in Nizwa | Al Safwa Trading", "Power tools, industrial equipment, safety gear, motors and pumps in Nizwa, Oman. Al Safwa Trading provides equipment rental, repair and maintenance across Oman."]],
   ["/about", ["About Al Safwa Trading — Industrial Supply in Oman", "Learn about Al Safwa Trading, an Oman-based supplier of industrial tools, equipment and machinery operating from Nizwa, Sinaya. Explore product, rental, repair and maintenance enquiries."]],
   ["/faq", ["Industrial Equipment FAQs in Oman | Al Safwa Trading", "Answers about industrial equipment supply, power tools, machinery rental, spare parts, repairs and quotations from Al Safwa Trading in Nizwa, Oman."]],
-  ["/return-policy", ["Returns & Refunds Policy | Al Safwa Trading Oman", "Read Al Safwa Trading returns, refunds, defective goods, warranty and return-request procedures for purchases in Oman."]],
+  ["/return-policy", ["Returns, Refunds & Warranty Policy | Al Safwa Oman", "Clear returns, refunds, defective product, warranty and business-order guidance from Al Safwa Trading in Nizwa, Oman."]],
   ["/products", ["Power Tools & Industrial Equipment Catalogue in Nizwa, Oman — Al Safwa Trading", "Browse industrial power tools, safety equipment, motors, pumps and spare parts in Nizwa, Oman. Al Safwa Trading supplies contractors across the Sultanate."]],
   ["/brands", ["Industrial & Power Tool Brands in Oman — Al Safwa Trading", "Explore power tool and industrial equipment brands listed by Al Safwa Trading in Nizwa, Oman. Contact the shop to confirm model availability and request a quotation."]],
   ["/rental", ["Equipment Rental Enquiries in Nizwa, Oman — Al Safwa Trading", "Request an equipment rental quotation from Al Safwa Trading in Nizwa, Oman. Enquire about listed tools, generators, pumps, compressors and site equipment; exact models, sourcing, availability, delivery and rental terms are confirmed per request."]],
@@ -1626,18 +1627,30 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       '</p><p><a href="' + businessWhatsAppHref + '">' + (arabic ? "إرسال صور عبر واتساب" : "Send equipment photos on WhatsApp") +
       '</a> · <a href="' + contactUrl + '">' + (arabic ? "معلومات التواصل" : "Contact details") + '</a></p></section>';
   } else if (section === "return-policy") {
-    sections = '<section><h2>' + (arabic ? "إجراءات الإرجاع والاسترداد" : "How to raise a return or refund request") + '</h2><p>' +
-      (arabic
-        ? "احتفظ بالفاتورة أو إثبات الشراء وتاريخ استلام المنتج وجميع الملحقات والمستندات. تواصل مع الصفوة للتجارة فور ملاحظة تلف أو اختلاف أو عيب، وأرسل وصفاً واضحاً وصوراً عند الإمكان."
-        : "Keep your invoice or proof of purchase, receipt date, accessories and delivery documents. Contact Al Safwa Trading promptly if an item is damaged, incorrect or appears defective, and provide a clear description and photographs where possible.") +
-      '</p><ol>' +
-      (arabic
-        ? '<li>أرسل تفاصيل الطلب وإثبات الشراء.</li><li>وضح المشكلة ورقم الطراز أو الرقم التسلسلي.</li><li>انتظر تعليمات الفحص أو الإرجاع قبل نقل المنتج أو تعديله.</li><li>سيتم توضيح الإجراء المتاح وفق ظروف الشراء والقانون العُماني المعمول به.</li>'
-        : '<li>Send the order details and proof of purchase.</li><li>Describe the issue and include the model or serial number.</li><li>Wait for inspection or return instructions before transporting or modifying the item.</li><li>The available resolution will be explained in line with the purchase and applicable Omani law.</li>') +
-      '</ol><p>' + (arabic
-        ? "قد تختلف ضمانات المصنع حسب العلامة التجارية والطراز. تخضع حجوزات التأجير وأعمال الإصلاح والصيانة للنطاق والشروط المتفق عليها لكل طلب، مع عدم الانتقاص من الحقوق القانونية الإلزامية."
-        : "Manufacturer warranty coverage can vary by brand and model. Rental bookings, repair work and maintenance services follow the scope and terms agreed for the individual request; mandatory legal rights are not removed by this policy.") +
-      '</p><p><a href="' + contactUrl + '">' + (arabic ? "التواصل بخصوص الإرجاع" : "Contact us about a return") + '</a></p></section>';
+    const policySections = returnPolicyContent.sections.map((entry) => {
+      const paragraphs = (entry.paragraphs || []).map((paragraph) => '<p>' + htmlEscape(paragraph) + '</p>').join("");
+      const list = (entry.items || []).length
+        ? '<' + (entry.listType === "ordered" ? "ol" : "ul") + '>' +
+          entry.items.map((item) => '<li>' + htmlEscape(item) + '</li>').join("") +
+          '</' + (entry.listType === "ordered" ? "ol" : "ul") + '>'
+        : "";
+      const links = (entry.links || []).map((link) =>
+        '<p><a href="' + htmlEscape(link.url) + '">' + htmlEscape(link.label) + '</a></p>'
+      ).join("");
+      return '<section id="policy-' + htmlEscape(entry.id) + '"><h2>' + htmlEscape(entry.title) + '</h2>' +
+        paragraphs + list + links + '</section>';
+    }).join("");
+    sections =
+      '<section class="return-policy-overview"><h2>Our approach</h2><p>' + htmlEscape(returnPolicyContent.intro) + '</p>' +
+      '<p>Last reviewed: ' + htmlEscape(returnPolicyContent.lastReviewed) + '</p></section>' +
+      policySections +
+      '<section><h2>Official legal reference</h2><p>This page is a practical customer guide, not legal advice. Read the official law and Executive Regulation for the legal text. Where a mandatory legal requirement differs from this summary, the law prevails.</p>' +
+      '<p><a href="' + htmlEscape(returnPolicyContent.legalSourceUrl) + '" target="_blank" rel="noopener noreferrer">' +
+      htmlEscape(returnPolicyContent.legalSourceLabel) + '</a></p></section>' +
+      '<section><h2>Shop contact details</h2><p>' + htmlEscape(businessConfig.name) + '</p><p>' +
+      htmlEscape(businessConfig.addressLine1 + ", " + businessConfig.addressLine2) + '</p><p>Telephone / WhatsApp: ' +
+      htmlEscape(businessConfig.phone) + '</p><p><a href="' + businessWhatsAppHref + '">Contact us on WhatsApp</a> · ' +
+      '<a href="' + contactUrl + '">Website contact page</a></p></section>';
   } else if (section === "catalogue-qr") {
     sections = '<section><h2>' + (arabic ? "استخدام رمز كتالوج الصفوة" : "Using the Al Safwa catalogue QR code") + '</h2><p>' +
       (arabic
