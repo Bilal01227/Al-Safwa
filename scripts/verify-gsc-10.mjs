@@ -137,7 +137,7 @@ if (!returnPolicyStatic.includes("cpa.gov.om")) fail("return-policy must link to
 const arabicReturnPolicyHtml = await readRoute("/ar/return-policy/");
 const arabicReturnPolicyStatic = routeMain(arabicReturnPolicyHtml);
 const arabicReturnPolicyText = arabicReturnPolicyStatic.replace(/<[^>]+>/g, " ").replace(/  +/g, " ").trim();
-if (arabicReturnPolicyText.split(/\\s+/).filter(Boolean).length < 700) fail("Arabic return-policy static prerender is too short");
+if (arabicReturnPolicyText.split(" ").filter(Boolean).length < 700) fail("Arabic return-policy static prerender is too short");
 for (const term of ["خمسة عشر (15) يوماً", "شخص طبيعي أو اعتباري", "المعدات والأدوات الصناعية", "80079009", "هيئة حماية المستهلك"]) {
   if (!arabicReturnPolicyStatic.includes(term)) fail("Arabic return-policy static content missing: " + term);
 }
