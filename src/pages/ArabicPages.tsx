@@ -590,7 +590,7 @@ export default function ArabicPages() {
             {item.items.length > 0 && (item.listType === "ordered"
               ? <ol className="mr-5 list-decimal space-y-2">{item.items.map((entry, entryIndex) => <li key={entryIndex}>{entry}</li>)}</ol>
               : <ul className="mr-5 list-disc space-y-2">{item.items.map((entry, entryIndex) => <li key={entryIndex}>{entry}</li>)}</ul>)}
-            {("links" in item ? item.links : []).map((link) => <p key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer" className="text-safety underline underline-offset-4">{link.label}</a></p>)}
+            {("links" in item ? item.links ?? [] : []).map((link) => <p key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer" className="text-safety underline underline-offset-4">{link.label}</a></p>)}
           </div>
         </section>)}
         <section id="official-legal-reference" className="border-b border-ink/15 pb-8">
