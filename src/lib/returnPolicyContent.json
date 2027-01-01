@@ -21,10 +21,11 @@
       "listType": "none",
       "items": [],
       "paragraphs": [
-        "This policy must be read together with the laws of the Sultanate of Oman. In particular, Article 16 of the Consumer Protection Law issued by Royal Decree 66/2014 is read with the Consumer Protection Law Executive Regulation issued by Ministerial Decision 77/2017. The Regulation identifies the categories of goods to which the specific replacement, return, refund and repair procedures apply.",
-        "The Regulation's Appendix 2 includes categories relevant to this business, such as industrial equipment and tools, heavy machinery and equipment and their spare parts, building tools and materials, and petroleum equipment and tools. For goods that fall within the applicable list, where the goods are defective, do not conform to the required specifications or are unfit for the purpose for which they were contracted, the consumer may request replacement or return and refund within fifteen (15) days from receipt, or request repair within the applicable warranty period, subject to the legal conditions.",
-        "The statutory process requires proof of purchase and does not apply where the defect resulted from consumer misuse. Where the law requires a return, replacement or refund without additional cost, we will not add a return charge. The exact legal route depends on the item category, the facts, the purchase and the applicable regulation.",
-        "The fifteen-day rule described above is not a blanket promise that every purchase can be returned simply because a buyer has changed their mind. Equally, no wording in this policy is intended to remove a mandatory right that applies to you. Where the law gives you a right that is more protective than a general business term, the law takes priority."
+        "This policy must be read together with the laws of the Sultanate of Oman. The Consumer Protection Law was issued by Royal Decree 66/2014 and its Executive Regulation by Ministerial Decision 77/2017. The Consumer Protection Authority's second edition (2025) publishes the Law and Executive Regulation together.",
+        "Article 16 of the Law provides a right to exchange or return a defective, non-conforming or unsuitable good and receive a refund within fifteen (15) days from receipt, without additional cost, subject to proof of purchase, the absence of consumer misuse and the goods covered by the Regulation. Article 15 of the Executive Regulation applies the specific procedure to goods listed in Annex 2: the consumer may request replacement or refund within fifteen (15) days from receipt, or request repair within the applicable warranty period. Annex 2 expressly lists industrial equipment and tools, heavy machinery and equipment and their spare parts, building tools and materials, engines, petroleum equipment and tools, among other categories. The Annex states that it applies to new commodities only. Whether a particular product and transaction fall within a listed category must be checked against the actual item and the current law.",
+        "Article 17 of the Law recognises a consumer's right to a supplier warranty for goods. For goods covered by Annex 2, the Regulation also sets out the specific replacement, refund and repair process described above. Proof of purchase is required for the Article 15 process, and the defect must not have resulted from consumer misuse. The exact remedy depends on the product category, the evidence, the warranty and the applicable legal provisions.",
+        "The Law also prohibits agreements or notices that reduce statutory consumer rights. A general store term such as 'sold goods are not returnable' cannot remove a mandatory legal right. Where the law requires a return, replacement or refund without additional cost, Al Safwa Trading will not add a return charge.",
+        "The fifteen-day statutory route concerns defective, non-conforming or unsuitable goods within the applicable legal scope. It is not an unconditional change-of-mind return period for every purchase. At the same time, no wording in this policy, quotation, invoice or purchase order is intended to waive a right that the Law or Regulation gives the customer. Where a mandatory legal rule gives the customer greater protection than a general business term, the legal rule prevails."
       ]
     },
     {
@@ -138,7 +139,7 @@
       "listType": "none",
       "items": [],
       "paragraphs": [
-        "Warranty coverage can differ by brand, model, product category and supplier. The warranty document or written quotation should identify the applicable provider, duration, start date, covered components, claim route and any conditions that apply. Ask us to confirm the warranty information available for the exact item before purchase if it is important to your decision.",
+        "Article 17 of Oman's Consumer Protection Law recognises the consumer's right to a warranty from the supplier for goods. Additional warranty procedures and the exact scope, duration, covered components and claim route can depend on the product category, manufacturer documentation and applicable regulation. The warranty document or written quotation should identify the information available for the exact item. Ask us to confirm it before purchase if it is important to your decision.",
         "Keep the warranty card, invoice, serial number and service records. If a fault develops, contact us with the product details and a description of the issue. We will help identify whether the matter should be reviewed by Al Safwa Trading, the manufacturer, authorised service channel or supplier, based on the documentation for that product.",
         "A manufacturer warranty is not a replacement for mandatory rights under Omani law. Equally, the existence of a warranty does not mean every form of damage is covered. The cause of the issue and the actual written warranty terms will be reviewed without using an unsupported blanket exclusion."
       ]
@@ -163,7 +164,7 @@
       "paragraphs": [
         "We welcome enquiries from contractors, workshops, facilities teams, procurement departments and other business customers. For a project or repeat order, please send the approved bill of quantities (BOQ), exact make and model, technical specifications, quantities, accepted alternatives, delivery sequence, site location and required-on-site date. For equipment already installed, nameplate photographs and serial numbers can help prevent a mismatch.",
         "For LPO or purchase-order transactions, please make sure the quotation, purchase order and written acceptance identify the same product, quantity, specification, delivery point and agreed commercial terms. If your organisation needs vendor documents, VAT invoice details, submittals, packing records or staged delivery information, mention this before the order is confirmed so the team can review what can be provided.",
-        "Business procurement may involve contractual terms and legal rules that differ from a personal consumer purchase. We will review the purchasing entity, documents and circumstances rather than assuming that every corporate or project order has exactly the same statutory change-of-mind or consumer return period. This does not waive any mandatory right that applies to the transaction."
+        "Oman's Consumer Protection Law defines a consumer to include a natural or legal person. A company or other business customer is therefore not automatically excluded from consumer protection merely because it purchases in a corporate name. The application of a particular right depends on the purchasing entity, product, transaction and applicable law. Project contracts, BOQs and LPO terms can address commercial scope and delivery, but they cannot remove mandatory statutory rights. We will review the actual transaction rather than assume that all business purchases are outside consumer protection."
       ]
     },
     {
@@ -184,12 +185,16 @@
       "items": [],
       "paragraphs": [
         "If you do not understand our response, believe important information was missed or have additional evidence, reply to the same conversation and ask us to review the case again. Include the original invoice or job reference so the history is not lost. We will explain what has been checked and what, if anything, is still unresolved.",
-        "If a matter cannot be resolved directly, you may contact the Consumer Protection Authority of Oman through its official channels and follow its current complaint process. Keep your invoice, proof of payment, correspondence, photographs, warranty documents and any inspection or delivery records so you can explain the issue."
+        "If a matter cannot be resolved directly, you may contact the Consumer Protection Authority of Oman through its official channels and follow its current complaint process. The Authority's published FAQ lists its consumer hotline numbers as 80079009 and 80077997; please check the Authority's website for current contact options. Keep your invoice, proof of payment, correspondence, photographs, warranty documents and any inspection or delivery records so you can explain the issue."
       ],
       "links": [
         {
-          "label": "Consumer Protection Authority of Oman",
+          "label": "Consumer Protection Authority of Oman — official website and complaint guidance",
           "url": "https://cpa.gov.om/"
+        },
+        {
+          "label": "Consumer Protection Authority — published FAQs and hotline information",
+          "url": "https://cpa.gov.om/en/pages/faq.aspx"
         }
       ]
     },
