@@ -373,7 +373,25 @@ export default function ArabicPages() {
         ? "تواصل مع الصفوة للتجارة في نزوى، محافظة الداخلية، سلطنة عُمان عبر الهاتف أو واتساب لاستفسارات المنتجات والتأجير والإصلاح وطلب عروض الأسعار."
         : isBrandDetail && brand ? (brand.metaDescriptionAr || brand.descriptionAr || `منتجات ${arabicBrandName(brand)} المدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات المتاحة وراجع أرقام الطراز، ثم تواصل معنا لتأكيد المواصفات والتوفر وطلب عرض سعر.`) : isBrandDetail && slug === "american-safety" ? "منتجات American Safety لمعدات الوقاية الشخصية والحماية من السقوط، مدرجة لدى الصفوة للتجارة في سلطنة عُمان. تصفح المنتجات وتواصل معنا لتأكيد المواصفات والتوفر." : "الصفوة للتجارة في نزوى، سلطنة عُمان. تصفح الأدوات والمعدات والخدمات واطلب عرض سعر بعد تأكيد المواصفات والتوفر.";
     const path = location.pathname.replace(/\/$/,"") || "/ar";
-    const jsonLd = section === "faq" ? [
+    const jsonLd = section === "return-policy" ? [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": "https://alsafwaoman.com/ar/return-policy/#webpage",
+        name: "سياسة الإرجاع والاسترداد والضمان | الصفوة للتجارة",
+        description: "دليل العملاء والشركات في عُمان بشأن إرجاع المنتجات المعيبة والاستبدال والاسترداد والضمان والتأجير والطلبات التجارية.",
+        url: "https://alsafwaoman.com/ar/return-policy/",
+        inLanguage: "ar-OM",
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: "https://alsafwaoman.com/ar/" },
+          { "@type": "ListItem", position: 2, name: "سياسة الإرجاع والاسترداد والضمان", item: "https://alsafwaoman.com/ar/return-policy/" },
+        ],
+      },
+    ] : section === "faq" ? [
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
