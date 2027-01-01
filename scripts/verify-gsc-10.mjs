@@ -124,7 +124,7 @@ for (const [route, requiredOne, requiredTwo] of staticContentChecks) {
 }
 const returnPolicyHtml = await readRoute("/return-policy/");
 const returnPolicyStatic = routeMain(returnPolicyHtml);
-const returnPolicyText = returnPolicyStatic.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replaceAll("\\n", " ").replaceAll("\\r", " ").replaceAll("\\t", " ").replace(/  +/g, " ").trim();
+const returnPolicyText = returnPolicyStatic.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replaceAll(String.fromCharCode(10), " ").replaceAll(String.fromCharCode(13), " ").replaceAll(String.fromCharCode(9), " ").replace(/  +/g, " ").trim();
 const returnPolicyWords = returnPolicyText.split(" ").filter(Boolean).length;
 if (returnPolicyWords < 900) fail("return-policy static prerender is too short: " + returnPolicyWords + " words");
 if (!returnPolicyHtml.includes('name="robots" content="index, follow')) fail("return-policy must remain index, follow");
