@@ -1627,7 +1627,8 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
       '</p><p><a href="' + businessWhatsAppHref + '">' + (arabic ? "إرسال صور عبر واتساب" : "Send equipment photos on WhatsApp") +
       '</a> · <a href="' + contactUrl + '">' + (arabic ? "معلومات التواصل" : "Contact details") + '</a></p></section>';
   } else if (section === "return-policy") {
-    const policySections = returnPolicyContent.sections.map((entry) => {
+    const sourceSections = arabic ? returnPolicyContent.arSections : returnPolicyContent.sections;
+    const policySections = sourceSections.map((entry) => {
       const paragraphs = (entry.paragraphs || []).map((paragraph) => '<p>' + htmlEscape(paragraph) + '</p>').join("");
       const list = (entry.items || []).length
         ? '<' + (entry.listType === "ordered" ? "ol" : "ul") + '>' +
@@ -1641,16 +1642,22 @@ function renderStaticGenericContent(route, pageTitle, pageDescription) {
         paragraphs + list + links + '</section>';
     }).join("");
     sections =
-      '<section class="return-policy-overview"><h2>Our approach</h2><p>' + htmlEscape(returnPolicyContent.intro) + '</p>' +
-      '<p>Last reviewed: ' + htmlEscape(returnPolicyContent.lastReviewed) + '</p></section>' +
+      '<section class="return-policy-overview"><h2>' + (arabic ? "نهجنا في خدمة العملاء" : "Our approach") + '</h2><p>' +
+      htmlEscape(arabic ? returnPolicyContent.arIntro : returnPolicyContent.intro) + '</p>' +
+      '<p>' + (arabic ? "آخر مراجعة: " : "Last reviewed: ") + htmlEscape(returnPolicyContent.lastReviewed) + '</p></section>' +
       policySections +
-      '<section><h2>Official legal reference</h2><p>This page is a practical customer guide, not legal advice. Read the official law and Executive Regulation for the legal text. Where a mandatory legal requirement differs from this summary, the law prevails.</p>' +
-      '<p><a href="' + htmlEscape(returnPolicyContent.legalSourceUrl) + '" target="_blank" rel="noopener noreferrer">' +
-      htmlEscape(returnPolicyContent.legalSourceLabel) + '</a></p></section>' +
-      '<section><h2>Shop contact details</h2><p>' + htmlEscape(businessConfig.name) + '</p><p>' +
-      htmlEscape(businessConfig.addressLine1 + ", " + businessConfig.addressLine2) + '</p><p>Telephone / WhatsApp: ' +
-      htmlEscape(businessConfig.phone) + '</p><p><a href="' + businessWhatsAppHref + '">Contact us on WhatsApp</a> · ' +
-      '<a href="' + contactUrl + '">Website contact page</a></p></section>';
+      '<section><h2>' + (arabic ? "المرجع القانوني الرسمي" : "Official legal reference") + '</h2><p>' +
+      (arabic
+        ? "هذه الصفحة دليل عملي للعملاء وليست استشارة قانونية. يرجى الرجوع إلى القانون واللائحة التنفيذية المنشورين رسمياً. وعند اختلاف أي ملخص هنا مع حكم قانوني إلزامي، تكون الأولوية للنص القانوني."
+        : "This page is a practical customer guide, not legal advice. Read the official law and Executive Regulation for the legal text. Where a mandatory legal requirement differs from this summary, the law prevails.") +
+      '</p><p><a href="' + htmlEscape(returnPolicyContent.legalSourceUrl) + '" target="_blank" rel="noopener noreferrer">' +
+      htmlEscape(arabic ? returnPolicyContent.legalSourceLabelAr : returnPolicyContent.legalSourceLabel) + '</a></p></section>' +
+      '<section><h2>' + (arabic ? "بيانات التواصل مع المتجر" : "Shop contact details") + '</h2><p>' +
+      htmlEscape(businessConfig.name) + '</p><p>' +
+      htmlEscape(businessConfig.addressLine1 + ", " + businessConfig.addressLine2) + '</p><p>' +
+      (arabic ? "الهاتف وواتساب: " : "Telephone / WhatsApp: ") + htmlEscape(businessConfig.phone) +
+      '</p><p><a href="' + businessWhatsAppHref + '">' + (arabic ? "تواصل معنا عبر واتساب" : "Contact us on WhatsApp") + '</a> · ' +
+      '<a href="' + contactUrl + '">' + (arabic ? "صفحة التواصل" : "Website contact page") + '</a></p></section>';
   } else if (section === "catalogue-qr") {
     sections = '<section><h2>' + (arabic ? "استخدام رمز كتالوج الصفوة" : "Using the Al Safwa catalogue QR code") + '</h2><p>' +
       (arabic
@@ -1748,6 +1755,7 @@ const arabicStaticPages = new Map([
   ["/ar/products", ["كتالوج الأدوات والمعدات الصناعية في نزوى | الصفوة للتجارة", "تصفح الأدوات الكهربائية ومعدات السلامة والمحركات والمضخات وقطع الغيار في نزوى، سلطنة عُمان. تواصل معنا لطلب عرض سعر."]],
   ["/ar/about", ["من نحن | الصفوة للتجارة في عُمان", "تعرّف على الصفوة للتجارة، مورّد الأدوات والمعدات والآلات الصناعية في سلطنة عُمان، ومقره في نزوى. تعرّف على مجالات التوريد وطلبات التأجير والإصلاح والصيانة وآلية طلب عرض السعر."]],
   ["/ar/faq", ["الأسئلة الشائعة حول المعدات الصناعية | الصفوة للتجارة", "إجابات عن توريد المعدات الصناعية والأدوات الكهربائية وتأجير الآلات وقطع الغيار والإصلاح وطلبات عروض الأسعار من الصفوة للتجارة في نزوى، سلطنة عُمان."]],
+  ["/ar/return-policy", ["سياسة الإرجاع والاسترداد والضمان | الصفوة للتجارة", "دليل العملاء والشركات في عُمان بشأن إرجاع المنتجات المعيبة والاستبدال والاسترداد والضمان والتأجير والطلبات التجارية."]],
   ["/ar/brands", ["العلامات التجارية للأدوات الصناعية في عُمان | الصفوة للتجارة", "تصفح العلامات التجارية للأدوات والمعدات الصناعية المدرجة لدى الصفوة للتجارة في نزوى، سلطنة عُمان."]],
   ["/ar/rental", ["تأجير المعدات في نزوى وعُمان | الصفوة للتجارة", "استفسر عن تأجير الأدوات والمولدات ومعدات المواقع من الصفوة للتجارة في نزوى، سلطنة عُمان، لمشاريعك في مختلف المحافظات."]],
   ["/ar/services", ["إصلاح المعدات والصيانة في نزوى | الصفوة للتجارة", "خدمات إصلاح المعدات والأدوات الكهربائية والصيانة الوقائية وقطع الغيار والدعم الميداني في نزوى، سلطنة عُمان."]],
