@@ -106,7 +106,7 @@ const staticContentChecks = [
   ["/contact/", "exact model or part number", "quotation request"],
   ["/rental/", "rental start date", "written quotation"],
   ["/repair/", "fault symptoms", "before repair work begins"],
-  ["/return-policy/", "proof of purchase", "applicable Omani law"],
+  ["/return-policy/", "Your rights under Omani consumer-protection rules", "Contractors, companies, BOQs and corporate orders"],
   ["/catalogue-qr/", "Scan the QR code", "live stock"],
   ["/services/", "preventive maintenance", "spare-parts sourcing"],
   ["/services/equipment-repair/", "Fault diagnosis", "before a booking or work begins"],
@@ -122,6 +122,17 @@ for (const [route, requiredOne, requiredTwo] of staticContentChecks) {
   if (!staticMatch[0].toLowerCase().includes(requiredOne.toLowerCase())) fail("expected static answer-engine context missing on " + route + ": " + requiredOne);
   if (!staticMatch[0].toLowerCase().includes(requiredTwo.toLowerCase())) fail("expected conversion/trust context missing on " + route + ": " + requiredTwo);
 }
+const returnPolicyHtml = await readRoute("/return-policy/");
+const returnPolicyStatic = routeMain(returnPolicyHtml);
+const returnPolicyText = returnPolicyStatic.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\\s+/g, " ").trim();
+const returnPolicyWords = returnPolicyText.split(" ").filter(Boolean).length;
+if (returnPolicyWords < 900) fail("return-policy static prerender is too short: " + returnPolicyWords + " words");
+if (!returnPolicyHtml.includes('name="robots" content="index, follow')) fail("return-policy must remain index, follow");
+if (!returnPolicyHtml.includes('rel="canonical" href="https://alsafwaoman.com/return-policy/"')) fail("return-policy self-canonical missing");
+for (const term of ["fifteen (15) days", "change-of-mind", "business procurement", "without additional cost", "Consumer Protection Authority of Oman"]) {
+  if (!returnPolicyStatic.toLowerCase().includes(term.toLowerCase())) fail("return-policy static content missing: " + term);
+}
+if (!returnPolicyStatic.includes("cpa.gov.om")) fail("return-policy must link to the official Omani consumer-protection source");
 const genmacHtml = await readRoute("/brands/genmac/");
 if (!genmacHtml.includes('"@type":"ItemList"') && !genmacHtml.includes('"@type": "ItemList"')) {
   fail("brand/category collection ItemList schema missing");
